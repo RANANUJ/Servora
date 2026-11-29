@@ -1,14 +1,10 @@
-
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
 <!-- HERO SECTION -->
 <section class="hero-section">
-
     <div class="container">
-
         <div class="row align-items-center">
 
-            <!-- LEFT CONTENT -->
             <div class="col-lg-6 hero-content">
 
                 <div class="hero-badge">
@@ -27,53 +23,55 @@
                 </p>
 
                 <!-- SEARCH BOX -->
-                <div class="hero-search-box">
-
+                <form
+                    action="<?= APP_URL ?>/services"
+                    method="GET"
+                    class="hero-search-box"
+                    id="serviceSearchForm"
+                >
                     <div class="search-input-group">
                         <i class="bi bi-search"></i>
-
                         <input
                             type="text"
                             id="serviceSearch"
+                            name="q"
                             placeholder="What service are you looking for?"
+                            autocomplete="off"
+                            maxlength="100"
+                            required
                         >
                     </div>
 
                     <div class="search-location-group">
                         <i class="bi bi-geo-alt"></i>
-
                         <input
                             type="text"
                             id="locationSearch"
-                            placeholder="Your city"
+                            name="location"
+                            placeholder="Your city or area"
+                            autocomplete="address-level2"
+                            maxlength="100"
+                            required
                         >
                     </div>
 
-                    <button type="button" id="searchServices">
+                    <button type="submit" id="searchServices">
                         Search
                         <i class="bi bi-arrow-right"></i>
                     </button>
-
-                </div>
+                </form>
 
                 <!-- POPULAR SEARCHES -->
                 <div class="popular-searches">
-
                     <span>Popular:</span>
-
-                    <a href="#services" data-search="Plumbing">Cleaning</a>
-
-                    <a href="#services" data-search="Cleaning">Tutor</a>
-
-                    <a href="#services" data-search="Electrician">  House for Rent</a>
-
-                    <a href="#services" data-search="AC Repair">AC Repair</a>
-
+                    <a href="<?= APP_URL ?>/services?q=Cleaning">Cleaning</a>
+                    <a href="<?= APP_URL ?>/services?q=Tutor">Tutor</a>
+                    <a href="<?= APP_URL ?>/services?q=House%20for%20Rent">House for Rent</a>
+                    <a href="<?= APP_URL ?>/services?q=AC%20Repair">AC Repair</a>
                 </div>
 
                 <!-- TRUST INFORMATION -->
                 <div class="hero-trust">
-
                     <div class="trust-item">
                         <i class="bi bi-patch-check-fill"></i>
                         Verified Professionals
@@ -83,14 +81,12 @@
                         <i class="bi bi-shield-check"></i>
                         Reliable Services
                     </div>
-
                 </div>
 
             </div>
 
             <!-- RIGHT IMAGE -->
             <div class="col-lg-6 hero-image-column">
-
                 <div class="hero-image-wrapper">
 
                     <img
@@ -100,7 +96,6 @@
                     >
 
                     <div class="hero-floating-card experience-card">
-
                         <div class="floating-icon">
                             <i class="bi bi-award-fill"></i>
                         </div>
@@ -109,11 +104,9 @@
                             <strong>Skilled Experts</strong>
                             <span>Quality you can trust</span>
                         </div>
-
                     </div>
 
                     <div class="hero-floating-card service-card">
-
                         <div class="service-card-icon">
                             <i class="bi bi-check-lg"></i>
                         </div>
@@ -122,25 +115,19 @@
                             <strong>Find Your Expert</strong>
                             <span>Just a few clicks away</span>
                         </div>
-
                     </div>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
-
 </section>
 
 
 <!-- TRUST STRIP -->
 <section class="trust-strip">
-
     <div class="container">
-
         <div class="row align-items-center text-center gy-3">
 
             <div class="col-md-3">
@@ -172,23 +159,12 @@
             </div>
 
         </div>
-
     </div>
-
 </section>
 
 
-<!-- =====================================
-     POPULAR SERVICE CATEGORIES
-====================================== -->
-
-
-
-<!-- BROWSE BY CATEGORIES -->
-
 <!-- BROWSE BY CATEGORIES -->
 <section class="categories-section" id="services">
-
     <div class="container">
 
         <div class="section-heading">
@@ -202,7 +178,6 @@
         <div class="row g-3">
 
             <?php
-            // Category images
             $categoryImages = [
                 'Home Services' => 'home-services.jpg',
                 'Property Sell / Rent' => 'property.jpg',
@@ -230,18 +205,15 @@
                 ?>
 
                 <div class="col-xl-3 col-lg-4 col-md-6">
-
                     <div class="category-directory-card">
 
                         <div class="category-image">
-
                             <img
                                 src="<?= APP_URL ?>/assets/images/<?= htmlspecialchars($imageName) ?>"
                                 alt="<?= htmlspecialchars($categoryName) ?>"
                                 loading="lazy"
                                 decoding="async"
                             >
-
                         </div>
 
                         <div class="category-details">
@@ -251,15 +223,11 @@
                             </h4>
 
                             <div class="subcategory-list">
-
                                 <?php foreach ($category['subcategories'] as $subcategory): ?>
-
                                     <span>
                                         <?= htmlspecialchars($subcategory['name']) ?>
                                     </span>
-
                                 <?php endforeach; ?>
-
                             </div>
 
                             <a
@@ -271,30 +239,23 @@
                             </a>
 
                         </div>
-
                     </div>
-
                 </div>
 
             <?php endforeach; ?>
 
         </div>
-
     </div>
-
 </section>
 
+
 <!-- HOW SERVORA WORKS -->
-
 <section class="how-it-works-section" id="how-it-works">
-
     <div class="container">
 
         <div class="text-center works-heading">
             <span class="section-label">SIMPLE & CONVENIENT</span>
-
             <h2>Getting help is <span>easy.</span></h2>
-
             <p>
                 Finding the right professional for your needs
                 takes just three simple steps.
@@ -303,80 +264,61 @@
 
         <div class="row g-4">
 
-            <!-- Step 1 -->
             <div class="col-md-4">
                 <div class="works-card">
-
                     <div class="works-icon">
                         <i class="bi bi-search"></i>
                         <span>01</span>
                     </div>
 
                     <h5>Find a Service</h5>
-
                     <p>
                         Explore available services and discover
                         professionals in your area.
                     </p>
-
                 </div>
             </div>
 
-            <!-- Step 2 -->
             <div class="col-md-4">
                 <div class="works-card">
-
                     <div class="works-icon">
                         <i class="bi bi-person-check"></i>
                         <span>02</span>
                     </div>
 
                     <h5>Choose Your Expert</h5>
-
                     <p>
                         Compare professional profiles and select
                         the right person for your requirements.
                     </p>
-
                 </div>
             </div>
 
-            <!-- Step 3 -->
             <div class="col-md-4">
                 <div class="works-card">
-
                     <div class="works-icon">
                         <i class="bi bi-calendar-check"></i>
                         <span>03</span>
                     </div>
 
                     <h5>Book Your Service</h5>
-
                     <p>
                         Send your booking request and get the help
                         you need at your convenience.
                     </p>
-
                 </div>
             </div>
 
         </div>
-
     </div>
-
 </section>
-
 <!-- WHY CHOOSE SERVORA -->
-
 <section class="why-servora-section" id="about">
-
     <div class="container">
 
         <div class="row align-items-center g-5">
 
-            <!-- LEFT CONTENT -->
             <div class="col-lg-5">
-
                 <span class="section-label">WHY SERVORA?</span>
 
                 <h2 class="why-heading">
@@ -394,13 +336,9 @@
                     Discover Servora
                     <i class="bi bi-arrow-up-right ms-2"></i>
                 </a>
-
             </div>
 
-
-            <!-- RIGHT FEATURES -->
             <div class="col-lg-7">
-
                 <div class="row g-4">
 
                     <div class="col-md-6">
@@ -408,9 +346,7 @@
                             <div class="why-feature-icon">
                                 <i class="bi bi-patch-check"></i>
                             </div>
-
                             <h5>Verified Professionals</h5>
-
                             <p>
                                 Find professionals whose profiles
                                 are reviewed by our team.
@@ -418,15 +354,12 @@
                         </div>
                     </div>
 
-
                     <div class="col-md-6">
                         <div class="why-feature-card">
                             <div class="why-feature-icon">
                                 <i class="bi bi-clock"></i>
                             </div>
-
                             <h5>Convenient Booking</h5>
-
                             <p>
                                 Discover services and send booking
                                 requests with ease.
@@ -434,15 +367,12 @@
                         </div>
                     </div>
 
-
                     <div class="col-md-6">
                         <div class="why-feature-card">
                             <div class="why-feature-icon">
                                 <i class="bi bi-shield-check"></i>
                             </div>
-
                             <h5>Reliable Experience</h5>
-
                             <p>
                                 Access clear professional profiles
                                 and service information.
@@ -450,15 +380,12 @@
                         </div>
                     </div>
 
-
                     <div class="col-md-6">
                         <div class="why-feature-card">
                             <div class="why-feature-icon">
                                 <i class="bi bi-headset"></i>
                             </div>
-
                             <h5>Customer Support</h5>
-
                             <p>
                                 Get assistance when you need help
                                 with your service experience.
@@ -467,19 +394,15 @@
                     </div>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
-
 </section>
 
+
 <!-- JOIN SERVORA CTA SECTION -->
-
 <section class="join-servora-section">
-
     <div class="container">
 
         <div class="join-servora-content">
@@ -514,20 +437,17 @@
             </div>
 
         </div>
-
     </div>
-
 </section>
 
+
 <!-- CONTACT SECTION -->
-
 <section class="contact-section" id="contact">
-
     <div class="container">
 
         <div class="row g-5 align-items-center">
 
-            <!-- Contact Information -->
+            <!-- CONTACT INFORMATION -->
             <div class="col-lg-5">
 
                 <span class="section-label">GET IN TOUCH</span>
@@ -567,16 +487,33 @@
             </div>
 
 
-            <!-- Contact Form -->
+            <!-- CONTACT FORM -->
             <div class="col-lg-7">
-
                 <div class="contact-form-card">
 
                     <h4>Send us a message</h4>
-
                     <p>Fill in the details below and we'll be in touch.</p>
 
-                    <form id="contactForm">
+                    <form
+                        id="contactForm"
+                        action="<?= APP_URL ?>/contact/store"
+                        method="POST"
+                    >
+
+                        <!-- AJAX SUCCESS / ERROR MESSAGE -->
+                        <div
+                            id="contactFormMessage"
+                            class="alert d-none"
+                            role="alert"
+                            aria-live="polite"
+                        ></div>
+
+                        <!-- CSRF TOKEN -->
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?= htmlspecialchars(Csrf::token()) ?>"
+                        >
 
                         <div class="row g-3">
 
@@ -589,6 +526,7 @@
                                     name="name"
                                     class="form-control"
                                     placeholder="Enter your name"
+                                    maxlength="120"
                                     required
                                 >
                             </div>
@@ -602,6 +540,7 @@
                                     name="email"
                                     class="form-control"
                                     placeholder="Enter your email"
+                                    maxlength="190"
                                     required
                                 >
                             </div>
@@ -615,6 +554,7 @@
                                     name="subject"
                                     class="form-control"
                                     placeholder="How can we help?"
+                                    maxlength="180"
                                     required
                                 >
                             </div>
@@ -627,30 +567,115 @@
                                     name="message"
                                     class="form-control"
                                     rows="5"
+                                    maxlength="10000"
                                     placeholder="Write your message..."
                                     required
                                 ></textarea>
                             </div>
 
                             <div class="col-12">
-                                <button type="submit" class="contact-submit-btn">
+                                <button
+                                    type="submit"
+                                    id="contactSubmitButton"
+                                    class="contact-submit-btn"
+                                >
                                     Send Message
                                     <i class="bi bi-arrow-right ms-2"></i>
                                 </button>
                             </div>
 
                         </div>
-
                     </form>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
-
 </section>
+<!-- CONTACT FORM AJAX -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const contactForm = document.getElementById('contactForm');
+    const messageBox = document.getElementById('contactFormMessage');
+    const submitButton = document.getElementById('contactSubmitButton');
+
+    if (!contactForm || !messageBox || !submitButton) {
+        return;
+    }
+
+    contactForm.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        if (!contactForm.checkValidity()) {
+            contactForm.reportValidity();
+            return;
+        }
+
+        const originalButtonContent = submitButton.innerHTML;
+        const formData = new FormData(contactForm);
+
+        messageBox.className = 'alert alert-info';
+        messageBox.textContent = 'Sending your message...';
+
+        submitButton.disabled = true;
+        submitButton.innerHTML = 'Sending...';
+
+        try {
+
+            const response = await fetch(contactForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (jsonError) {
+                throw new Error('Invalid server response.');
+            }
+
+            if (!response.ok || !result.success) {
+
+                messageBox.className = 'alert alert-danger';
+
+                messageBox.textContent = result.message
+                    || 'Unable to send your message. Please try again.';
+
+                return;
+            }
+
+            messageBox.className = 'alert alert-success';
+
+            messageBox.textContent = result.message
+                || 'Thank you! Your message has been sent successfully.';
+
+            contactForm.reset();
+
+        } catch (error) {
+
+            messageBox.className = 'alert alert-danger';
+
+            messageBox.textContent =
+                'Something went wrong. Please try again.';
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalButtonContent;
+
+        }
+
+    });
+
+});
+</script>
 
 <?php include APP_ROOT . '/app/views/layouts/footer.php'; ?>

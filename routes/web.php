@@ -163,6 +163,34 @@ $router->get('/dashboard/my-reviews', function () {
     $controller->myReviews();
 });
 
+$router->post('/contact/store', function () {
+    (new ContactController())->store();
+});
+
+
+// Edit an existing provider service
+$router->get('/provider/services/edit', function () {
+    $controller = new ProviderController();
+    $controller->editService();
+});
+
+// Save changes to an existing provider service
+$router->post('/provider/services/update', function () {
+    $controller = new ProviderController();
+    $controller->updateService();
+});
+
+// Pause or activate a provider service
+$router->post('/provider/services/toggle-status', function () {
+    $controller = new ProviderController();
+    $controller->toggleServiceStatus();
+});
+
+// Delete a provider service
+$router->post('/provider/services/delete', function () {
+    $controller = new ProviderController();
+    $controller->deleteService();
+});
 
 // Handle user logout
 $router->get('/logout', function () {

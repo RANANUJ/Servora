@@ -8,17 +8,17 @@ $hasServices = !empty($services);
 
 function servicePriceLabel($service)
 {
-    if ($service['price_type'] === 'negotiable') {
+    if (($service['price_type'] ?? '') === 'negotiable') {
         return 'Negotiable';
     }
 
-    $price = '₹' . number_format((float) $service['price'], 0);
+    $price = '₹' . number_format((float) ($service['price'] ?? 0), 0);
 
-    if ($service['price_type'] === 'starting_from') {
+    if (($service['price_type'] ?? '') === 'starting_from') {
         return 'Starting from ' . $price;
     }
 
-    if ($service['price_type'] === 'hourly') {
+    if (($service['price_type'] ?? '') === 'hourly') {
         return $price . ' / hour';
     }
 
@@ -32,6 +32,78 @@ function servicePriceLabel($service)
     min-height: 70vh;
 }
 
+/* CATEGORY SEARCH */
+.category-search-box {
+    max-width: 900px;
+    margin: 30px 0;
+    padding: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF3;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(23, 36, 58, 0.06);
+}
+
+.category-search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.category-search-field {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    padding: 0 14px;
+    height: 52px;
+    background: #F6F8FC;
+    border: 1px solid #E8EDF5;
+    border-radius: 10px;
+}
+
+.category-search-field i {
+    color: #6B7890;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.category-search-field input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #17243A;
+    font-size: 14px;
+}
+
+.category-search-field input::placeholder {
+    color: #8792A5;
+}
+
+.category-search-field:focus-within {
+    border-color: #2457D6;
+    background: #FFFFFF;
+}
+
+.category-search-button {
+    height: 52px;
+    padding: 0 25px;
+    border: none;
+    border-radius: 10px;
+    background: #2457D6;
+    color: #FFFFFF;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.category-search-button:hover {
+    background: #1744B5;
+}
+
+/* SERVICE CARDS */
 .service-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(175px, 195px));
@@ -150,6 +222,27 @@ function servicePriceLabel($service)
     color: #FFFFFF;
 }
 
+/* MOBILE */
+@media (max-width: 767px) {
+    .category-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .category-search-field {
+        width: 100%;
+        flex: none;
+    }
+
+    .category-search-button {
+        width: 100%;
+    }
+
+    .category-search-box {
+        margin: 25px 0;
+    }
+}
+
 @media (max-width: 480px) {
     .service-cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -171,7 +264,7 @@ function servicePriceLabel($service)
     <div class="container">
 
         <!-- PAGE HEADING -->
-        <div class="mb-5">
+        <div class="mb-4">
 
             <span class="section-label">EXPLORE SERVORA</span>
 
@@ -185,10 +278,62 @@ function servicePriceLabel($service)
                 for your everyday needs.
             </p>
 
+        </div>
+
+        <!-- CATEGORY SEARCH BAR -->
+        <div class="category-search-box">
+
+            <form
+                action="<?= APP_URL ?>/services"
+                method="GET"
+                class="category-search-form"
+            >
+
+                <div class="category-search-field">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="What service are you looking for?"
+                        value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        required
+                    >
+
+                </div>
+
+                <div class="category-search-field">
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    <input
+                        type="text"
+                        name="location"
+                        placeholder="Enter your city or area"
+                        value="<?= htmlspecialchars($_GET['location'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                </div>
+
+                <button type="submit" class="category-search-button">
+                    <i class="bi bi-search me-1"></i>
+                    Search
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- BACK TO CATEGORIES -->
+        <div class="mb-5">
+
             <a href="<?= APP_URL ?>/#services"
                class="text-decoration-none">
+
                 <i class="bi bi-arrow-left"></i>
                 Back to Categories
+
             </a>
 
         </div>
@@ -207,7 +352,9 @@ function servicePriceLabel($service)
 
                 <a href="<?= APP_URL ?>/#services"
                    class="btn btn-primary mt-2">
+
                     Browse Categories
+
                 </a>
 
             </div>
@@ -217,12 +364,18 @@ function servicePriceLabel($service)
             <!-- SERVICE COUNT -->
             <div class="d-flex justify-content-between align-items-center mb-4">
 
-                <h5 class="fw-bold mb-0">Available Services</h5>
+                <h5 class="fw-bold mb-0">
+                    Available Services
+                </h5>
 
                 <span class="text-muted small">
+
                     <?= count($services) ?>
+
                     <?= count($services) === 1 ? 'service' : 'services' ?>
+
                     found
+
                 </span>
 
             </div>
@@ -255,11 +408,23 @@ function servicePriceLabel($service)
                         <div class="service-mini-content">
 
                             <span class="service-mini-tag">
-                                <?= htmlspecialchars($service['subcategory_name'] ?? 'Service', ENT_QUOTES, 'UTF-8') ?>
+
+                                <?= htmlspecialchars(
+                                    $service['subcategory_name'] ?? 'Service',
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
                             </span>
 
                             <h3 class="service-mini-title">
-                                <?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>
+
+                                <?= htmlspecialchars(
+                                    $service['title'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
                             </h3>
 
                             <!-- CUSTOMER RATING -->
@@ -275,12 +440,20 @@ function servicePriceLabel($service)
                                     <i class="bi bi-star-fill rating-star"></i>
 
                                     <span class="rating-value">
-                                        <?= number_format((float) $averageRating, 1) ?>
+
+                                        <?= number_format(
+                                            (float) $averageRating,
+                                            1
+                                        ) ?>
+
                                     </span>
 
                                     <span class="rating-count">
+
                                         (<?= $reviewCount ?>
+
                                         <?= $reviewCount === 1 ? 'review' : 'reviews' ?>)
+
                                     </span>
 
                                 </div>
@@ -295,7 +468,13 @@ function servicePriceLabel($service)
 
                             <!-- PRICE -->
                             <div class="service-mini-price">
-                                <?= htmlspecialchars(servicePriceLabel($service), ENT_QUOTES, 'UTF-8') ?>
+
+                                <?= htmlspecialchars(
+                                    servicePriceLabel($service),
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
                             </div>
 
                             <!-- DETAILS BUTTON -->
@@ -303,8 +482,10 @@ function servicePriceLabel($service)
                                 href="<?= APP_URL ?>/service/details?id=<?= (int) $service['id'] ?>"
                                 class="service-mini-button"
                             >
+
                                 View Details
                                 <i class="bi bi-arrow-right ms-1"></i>
+
                             </a>
 
                         </div>
@@ -322,21 +503,30 @@ function servicePriceLabel($service)
 
                 <i class="bi bi-search display-1 text-secondary"></i>
 
-                <h3 class="fw-bold mt-3">No Services Found</h3>
+                <h3 class="fw-bold mt-3">
+                    No Services Found
+                </h3>
 
                 <p class="text-muted mx-auto" style="max-width:500px;">
 
                     We haven't received any service listings under
-                    <?= htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8') ?> yet.
 
-                    Please check back later.
+                    <?= htmlspecialchars(
+                        $categoryName,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+
+                    yet. Please check back later.
 
                 </p>
 
                 <a href="<?= APP_URL ?>/#services"
                    class="btn btn-primary mt-3">
+
                     <i class="bi bi-grid me-2"></i>
                     Explore Other Categories
+
                 </a>
 
             </div>
