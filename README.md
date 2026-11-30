@@ -436,12 +436,6 @@ If you would like to contribute:
 **GitHub:**  
 https://github.com/RANANUJ/Servora
 
-## License
-
-No license has been specified yet. All rights are reserved by the repository owner unless a license is added to the project.
-
----
-
 <p align="center">
   <strong>Servora — Your Local Services, Simplified.</strong>
   <br>
