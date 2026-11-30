@@ -95,4 +95,26 @@ public function findMainCategoryById($categoryId)
 
     return $stmt->fetch();
 }
+
+// Find the active main category of a subcategory
+public function findMainCategoryBySubcategoryId($subcategoryId)
+{
+    $sql = "SELECT main.id, main.name, main.slug
+            FROM categories AS sub
+            INNER JOIN categories AS main
+                ON sub.parent_id = main.id
+            WHERE sub.id = :subcategory_id
+            AND sub.status = 'active'
+            AND main.status = 'active'
+            AND main.parent_id IS NULL
+            LIMIT 1";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->execute([
+        ':subcategory_id' => $subcategoryId
+    ]);
+
+    return $stmt->fetch();
+}
 }

@@ -1,12 +1,19 @@
 
 <?php
 
-// Generate a CSRF token if one does not already exist
+// Generate customer profile CSRF token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $csrfToken = $_SESSION['csrf_token'];
+
+// Generate provider profile CSRF token
+if (empty($_SESSION['provider_profile_csrf_token'])) {
+    $_SESSION['provider_profile_csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$providerProfileCsrfToken = $_SESSION['provider_profile_csrf_token'];
 
 // Safely prepare customer information
 $customerName = htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8');
@@ -26,6 +33,12 @@ $profileImageUrl = !empty($user['profile_image'])
 // Customer bookings
 $bookings = $bookings ?? [];
 $bookingCount = count($bookings);
+
+// Provider profile
+$provider = $provider ?? null;
+
+// Normalize provider status
+$providerStatus = strtolower(trim($provider['status'] ?? ''));
 
 include APP_ROOT . '/app/views/layouts/header.php';
 
@@ -243,7 +256,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                         <div class="provider-card-content">
 
-                            <?php if (!empty($provider) && $provider['status'] === 'active'): ?>
+                            <?php if ($provider && $providerStatus === 'active'): ?>
 
                                 <span class="section-eyebrow provider-eyebrow">
                                     <i class="bi bi-briefcase"></i>
@@ -275,7 +288,45 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                                 </div>
 
-                            <?php elseif (!empty($provider) && $provider['status'] === 'suspended'): ?>
+                            <?php elseif ($provider && $providerStatus === 'inactive'): ?>
+
+                                <span class="section-eyebrow provider-eyebrow">
+                                    <i class="bi bi-pause-circle"></i>
+                                    PROVIDER ACCOUNT
+                                </span>
+
+                                <h2>Your provider account is inactive.</h2>
+
+                                <p>
+                                    Your business profile is saved, but your provider
+                                    account is currently inactive. Reactivate it whenever
+                                    you're ready to start offering your services again.
+                                </p>
+
+                                <div class="provider-card-bottom">
+
+                                    <form
+    action="<?= APP_URL ?>/provider/account/reactivate"
+    method="POST"
+>
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars(
+            $providerProfileCsrfToken,
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+    >
+
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Reactivate Provider Account
+    </button>
+</form>
+                                </div>
+
+                            <?php elseif ($provider && $providerStatus === 'suspended'): ?>
 
                                 <span class="section-eyebrow provider-eyebrow">
                                     <i class="bi bi-exclamation-circle"></i>
@@ -287,6 +338,20 @@ include APP_ROOT . '/app/views/layouts/header.php';
                                 <p>
                                     Your provider profile is currently unavailable.
                                     Please contact Servora support for assistance.
+                                </p>
+
+                            <?php elseif ($provider): ?>
+
+                                <span class="section-eyebrow provider-eyebrow">
+                                    <i class="bi bi-info-circle"></i>
+                                    PROVIDER ACCOUNT
+                                </span>
+
+                                <h2>Your provider account needs attention.</h2>
+
+                                <p>
+                                    Your provider profile exists, but its current status
+                                    is not recognized. Please contact Servora support.
                                 </p>
 
                             <?php else: ?>
@@ -522,42 +587,42 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                 </div>
 
-               <!-- MY REVIEWS -->
-<div class="col-md-6">
+                <!-- MY REVIEWS -->
+                <div class="col-md-6">
 
-    <a
-        href="<?= APP_URL ?>/dashboard/my-reviews"
-        class="dashboard-card activity-card"
-        style="display:block; text-decoration:none; color:inherit;"
-    >
+                    <a
+                        href="<?= APP_URL ?>/dashboard/my-reviews"
+                        class="dashboard-card activity-card"
+                        style="display:block; text-decoration:none; color:inherit;"
+                    >
 
-        <div class="activity-card-top">
+                        <div class="activity-card-top">
 
-            <span class="activity-icon activity-green">
-                <i class="bi bi-star"></i>
-            </span>
+                            <span class="activity-icon activity-green">
+                                <i class="bi bi-star"></i>
+                            </span>
 
-            <span class="activity-coming-soon">
-                View reviews
-            </span>
+                            <span class="activity-coming-soon">
+                                View reviews
+                            </span>
 
-        </div>
+                        </div>
 
-        <h3>My reviews</h3>
+                        <h3>My reviews</h3>
 
-        <p>
-            View all the ratings and reviews you've shared
-            about your completed services.
-        </p>
+                        <p>
+                            View all the ratings and reviews you've shared
+                            about your completed services.
+                        </p>
 
-        <span style="color:var(--primary); font-weight:600;">
-            View my reviews
-            <i class="bi bi-arrow-right ms-1"></i>
-        </span>
+                        <span style="color:var(--primary); font-weight:600;">
+                            View my reviews
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </span>
 
-    </a>
+                    </a>
 
-</div>
+                </div>
 
             </div>
 
@@ -628,7 +693,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                                 <div class="dashboard-card" style="height:100%;">
 
-                                    <!-- SERVICE INFORMATION -->
                                     <div style="display:flex; gap:15px; align-items:center; margin-bottom:20px;">
 
                                         <?php if ($serviceImage): ?>
@@ -739,7 +803,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                 <?php else: ?>
 
-                    <!-- EMPTY BOOKINGS STATE -->
                     <div class="dashboard-card" style="text-align:center; padding:45px 20px;">
 
                         <div style="font-size:45px; color:var(--primary); margin-bottom:15px;">
@@ -911,10 +974,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // =====================================
     // DISPLAY SUCCESS OR ERROR MESSAGES
-    // =====================================
-
     function showMessage(element, message, success) {
 
         if (!element) {
@@ -930,10 +990,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // =====================================
     // UPDATE CUSTOMER PROFILE
-    // =====================================
-
     const profileForm = document.getElementById('editProfileForm');
 
     if (profileForm) {
@@ -973,11 +1030,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 const result = await response.json();
 
                 if (!response.ok || !result.success) {
-
                     throw new Error(
                         result.message || 'Unable to update profile.'
                     );
-
                 }
 
                 const name = result.user.name;
@@ -985,31 +1040,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 const phone = result.user.phone || 'Not added yet';
                 const initial = name.charAt(0).toUpperCase();
 
-                // Update profile identity
                 document.getElementById('profileDisplayName').textContent = name;
                 document.getElementById('profileDisplayEmail').textContent = email;
 
-                // Update profile information
                 document.getElementById('profileInformationName').textContent = name;
                 document.getElementById('profileInformationEmail').textContent = email;
                 document.getElementById('profileInformationPhone').textContent = phone;
 
-                // Update dashboard welcome heading
                 document.getElementById('dashboardWelcomeName').textContent = name;
 
-                // Update profile initial
                 const initialElement = document.getElementById('dashboardProfileInitial');
 
                 if (initialElement) {
                     initialElement.textContent = initial;
                 }
 
-                // Update header profile names
                 document.querySelectorAll('.user-profile-name').forEach(function (element) {
                     element.textContent = name;
                 });
 
-                // Update header profile avatars
                 document.querySelectorAll('.user-profile-avatar').forEach(function (element) {
 
                     if (element.tagName !== 'IMG') {
@@ -1020,7 +1069,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 showMessage(message, result.message, true);
 
-                // Close modal after successful update
                 setTimeout(function () {
 
                     const modalElement = document.getElementById('editProfileModal');
@@ -1055,10 +1103,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // =====================================
     // UPLOAD PROFILE PHOTO
-    // =====================================
-
     const imageInput = document.getElementById('profileImageInput');
 
     if (imageInput) {
@@ -1079,7 +1124,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 'image/webp'
             ];
 
-            // Validate image format
             if (!allowedTypes.includes(file.type)) {
 
                 showMessage(
@@ -1093,7 +1137,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             }
 
-            // Validate image size
             if (file.size > 2 * 1024 * 1024) {
 
                 showMessage(
@@ -1140,14 +1183,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const result = await response.json();
 
                 if (!response.ok || !result.success) {
-
                     throw new Error(
                         result.message || 'Photo upload failed.'
                     );
-
                 }
 
-                // Update profile image
                 const image = document.getElementById('dashboardProfileImage');
                 const initial = document.getElementById('dashboardProfileInitial');
 

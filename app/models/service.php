@@ -212,48 +212,52 @@ class Service extends Model
 
 
     // Find one active service with its provider details
-    public static function findActiveById($id)
-    {
-        global $pdo;
+    // Find one active service with its provider details
+public static function findActiveById($id)
+{
+    global $pdo;
 
-        $sql = "SELECT
-                    s.*,
-                    sc.name AS subcategory_name,
-                    mc.name AS main_category_name,
-                    pp.business_name,
-                    pp.address AS provider_address,
-                    pp.city AS provider_city,
-                    pp.state AS provider_state,
-                    u.name AS provider_name
+    $sql = "SELECT
+                s.*,
+                sc.name AS subcategory_name,
+                mc.name AS main_category_name,
+                pp.business_name,
+                pp.address AS provider_address,
+                pp.city AS provider_city,
+                pp.state AS provider_state,
+                u.name AS provider_name
 
-                FROM services s
+            FROM services s
 
-                INNER JOIN categories sc
-                    ON s.category_id = sc.id
+            INNER JOIN categories sc
+                ON s.category_id = sc.id
 
-                INNER JOIN categories mc
-                    ON sc.parent_id = mc.id
+            INNER JOIN categories mc
+                ON sc.parent_id = mc.id
 
-                INNER JOIN provider_profiles pp
-                    ON s.provider_id = pp.id
+            INNER JOIN provider_profiles pp
+                ON s.provider_id = pp.id
 
-                INNER JOIN users u
-                    ON pp.user_id = u.id
+            INNER JOIN users u
+                ON pp.user_id = u.id
 
-                WHERE s.id = :id
-                AND s.status = 'active'
-                AND pp.status = 'active'
+            WHERE s.id = :id
+            AND s.status = 'active'
+            AND pp.status = 'active'
+            AND u.status = 'active'
+            AND sc.status = 'active'
+            AND mc.status = 'active'
 
-                LIMIT 1";
+            LIMIT 1";
 
-        $stmt = $pdo->prepare($sql);
+    $stmt = $pdo->prepare($sql);
 
-        $stmt->execute([
-            ':id' => $id
-        ]);
+    $stmt->execute([
+        ':id' => $id
+    ]);
 
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-    }
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
 
 
     // Get all services belonging to one provider

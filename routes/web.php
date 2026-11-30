@@ -91,6 +91,30 @@ $router->get('/provider/dashboard', function () {
     $controller->dashboard();
 });
 
+ // Edit provider business profile
+$router->get('/provider/profile/edit', function () {
+    $controller = new ProviderController();
+    $controller->editProfile();
+});
+
+// Save provider business profile changes
+$router->post('/provider/profile/update', function () {
+    $controller = new ProviderController();
+    $controller->updateProfile();
+});
+
+// Deactivate provider account
+$router->post('/provider/account/deactivate', function () {
+    $controller = new ProviderController();
+    $controller->deactivateAccount();
+});
+
+// Reactivate provider account
+$router->post('/provider/account/reactivate', function () {
+    $controller = new ProviderController();
+    $controller->reactivateAccount();
+});
+
 // Provider My Services
 $router->get('/provider/services', function () {
     $controller = new ProviderController();

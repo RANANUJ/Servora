@@ -3,7 +3,6 @@
 
 class AuthController extends Controller
 {
-
     // Display the login page
     public function login()
     {
@@ -81,13 +80,22 @@ class AuthController extends Controller
 
         // Create customer account
         try {
-            $userModel->create(
+            $created = $userModel->create(
                 $name,
                 $email,
                 $phone,
                 $password
             );
 
+            // Check whether account was created successfully
+            if (!$created) {
+                $this->json([
+                    'success' => false,
+                    'message' => 'Unable to create your account. Please try again.'
+                ], 500);
+            }
+
+            // Return successful registration response
             $this->json([
                 'success' => true,
                 'message' => 'Your account has been created successfully.',
@@ -95,8 +103,10 @@ class AuthController extends Controller
             ]);
 
         } catch (PDOException $e) {
+            // Save error in PHP error log
             error_log($e->getMessage());
 
+            // Return registration error
             $this->json([
                 'success' => false,
                 'message' => 'Unable to create your account. Your email or phone number may already be registered.'
@@ -178,5 +188,4 @@ class AuthController extends Controller
             'redirect' => $redirect
         ]);
     }
-
 }

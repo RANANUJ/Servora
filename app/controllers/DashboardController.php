@@ -57,48 +57,62 @@ public function index()
 
    
 // Display Become a Provider page
+
+// Display Become a Provider page
+
+
 public function becomeProvider()
 {
-    // Check login
     if (empty($_SESSION['user_id'])) {
         $this->redirect(APP_URL . '/login');
+        return;
     }
 
-    // Get logged-in user
     $userModel = new User();
-
     $user = $userModel->findById($_SESSION['user_id']);
 
-    // Check whether user exists and is active
     if (!$user || $user['status'] !== 'active') {
         $this->redirect(APP_URL . '/login');
+        return;
     }
 
-    // Admin cannot register as a provider
     if ($user['role'] === 'admin') {
         $this->redirect(APP_URL . '/admin/dashboard');
+        return;
     }
 
-    // Check whether provider profile already exists
     $providerModel = new Provider();
-
     $existingProvider = $providerModel->findByUserId($user['id']);
 
     if ($existingProvider) {
-        $this->redirect(APP_URL . '/provider/dashboard');
+
+        if ($existingProvider['status'] === 'active') {
+            $this->redirect(APP_URL . '/provider/dashboard');
+            return;
+        }
+
+        if ($existingProvider['status'] === 'inactive') {
+            $_SESSION['error'] = 'Your provider account is inactive. Please reactivate it to continue.';
+            $this->redirect(APP_URL . '/dashboard');
+            return;
+        }
+
+        if ($existingProvider['status'] === 'suspended') {
+            $_SESSION['error'] = 'Your provider account is suspended. Please contact support.';
+            $this->redirect(APP_URL . '/dashboard');
+            return;
+        }
     }
 
-    // Get main categories from database
     $categoryModel = new Category();
-
     $categories = $categoryModel->getMainCategories();
 
-    // Display Become a Provider form
     $this->view('provider.become', [
         'user' => $user,
         'categories' => $categories
     ]);
 }
+
 
 public function becomeProviderSubmit()
 {
@@ -412,6 +426,7 @@ public function becomeProviderSubmit()
             IMAGETYPE_JPEG => 'jpg',
             IMAGETYPE_PNG => 'png',
             IMAGETYPE_WEBP => 'webp'
+        
         ];
 
         $imageType = $imageInfo[2];

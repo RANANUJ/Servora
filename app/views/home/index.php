@@ -424,18 +424,20 @@
 
             <div class="join-buttons">
 
-                <a href="index.php?view=register" class="join-primary-btn">
-                    Find a Professional
-                    <i class="bi bi-arrow-right"></i>
-                </a>
+    <!-- FIND A PROFESSIONAL -->
+    <a href="<?= APP_URL ?>/services" class="join-primary-btn">
+        Find a Professional
+        <i class="bi bi-arrow-right"></i>
+    </a>
 
-                <a href="index.php?view=provider-register" class="join-secondary-btn">
-                    Become a Service Provider
-                    <i class="bi bi-arrow-up-right"></i>
-                </a>
+    <!-- BECOME A SERVICE PROVIDER -->
+    <a href="<?= APP_URL ?>/dashboard/become-provider"
+       class="join-secondary-btn">
+        Become a Service Provider
+        <i class="bi bi-arrow-up-right"></i>
+    </a>
 
-            </div>
-
+</div>
         </div>
     </div>
 </section>

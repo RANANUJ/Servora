@@ -396,4 +396,28 @@ class Booking extends Model
             throw $exception;
         }
     }
+
+
+    // Check whether a provider has bookings that are not finished
+    public function hasActiveBookings($providerId)
+    {
+        $sql = "SELECT id
+                FROM bookings
+                WHERE provider_id = :provider_id
+                AND status IN (
+                    'pending',
+                    'accepted',
+                    'in_progress'
+                )
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':provider_id' => $providerId
+        ]);
+
+        return (bool) $stmt->fetch();
+    }
+
 }

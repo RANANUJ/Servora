@@ -86,7 +86,12 @@ $providerState = htmlspecialchars(
                         </span>
 
                     </div>
-
+                    
+<a href="<?= APP_URL ?>/provider/profile/edit"
+   class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-pencil-square me-1"></i>
+    Edit Profile
+</a>
 
                     <div class="profile-information">
 

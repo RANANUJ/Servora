@@ -1159,4 +1159,349 @@ class ProviderController extends Controller
 
         $this->redirect(APP_URL . '/provider/services');
     }
+
+
+    // Display provider business profile edit form
+    public function editProfile()
+    {
+        $provider = $this->getProviderForServiceManagement();
+
+        if (!$provider) {
+            return;
+        }
+
+        $categoryModel = new Category();
+
+        // Find the provider's current main category
+        $mainCategory = $categoryModel->findMainCategoryBySubcategoryId(
+            $provider['category_id']
+        );
+
+        $categories = $categoryModel->getMainCategories();
+
+        $subcategories = [];
+
+        if ($mainCategory) {
+            $subcategories = $categoryModel->getSubcategories(
+                $mainCategory['id']
+            );
+        }
+
+        if (empty($_SESSION['provider_profile_csrf_token'])) {
+            $_SESSION['provider_profile_csrf_token'] =
+                bin2hex(random_bytes(32));
+        }
+
+        $profileMessage = $_SESSION['provider_profile_message'] ?? null;
+        $profileError = $_SESSION['provider_profile_error'] ?? null;
+
+        unset(
+            $_SESSION['provider_profile_message'],
+            $_SESSION['provider_profile_error']
+        );
+
+        $this->view('provider.profile.edit', [
+            'provider' => $provider,
+            'categories' => $categories,
+            'mainCategory' => $mainCategory,
+            'subcategories' => $subcategories,
+            'csrfToken' => $_SESSION['provider_profile_csrf_token'],
+            'profileMessage' => $profileMessage,
+            'profileError' => $profileError,
+            'pageTitle' => 'Edit Business Profile'
+        ]);
+    }
+
+
+    // Save updated provider business profile
+    public function updateProfile()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $provider = $this->getProviderForServiceManagement();
+
+        if (!$provider) {
+            return;
+        }
+
+        $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+        $submittedToken = $_POST['csrf_token'] ?? '';
+
+        if (
+            empty($sessionToken) ||
+            empty($submittedToken) ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Your session expired. Please try again.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $businessName = trim($_POST['business_name'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $address = trim($_POST['address'] ?? '');
+        $city = trim($_POST['city'] ?? '');
+        $state = trim($_POST['state'] ?? '');
+        $pincode = trim($_POST['pincode'] ?? '');
+
+        $mainCategoryId = filter_var(
+            $_POST['main_category_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        $categoryId = filter_var(
+            $_POST['category_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        // Required field validation
+        if (
+            $businessName === '' ||
+            $description === '' ||
+            $address === '' ||
+            $city === '' ||
+            $state === '' ||
+            $pincode === '' ||
+            !$mainCategoryId ||
+            !$categoryId
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Please complete all required fields.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        if (strlen($businessName) > 150) {
+            $_SESSION['provider_profile_error'] =
+                'Business name cannot exceed 150 characters.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        if (strlen($description) < 30 || strlen($description) > 2000) {
+            $_SESSION['provider_profile_error'] =
+                'Description must be between 30 and 2000 characters.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        if (
+            strlen($address) > 255 ||
+            strlen($city) > 100 ||
+            strlen($state) > 100
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Please check the length of your address details.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        if (!preg_match('/^[0-9]{6}$/', $pincode)) {
+            $_SESSION['provider_profile_error'] =
+                'Please enter a valid 6-digit pincode.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        // Validate main category and subcategory
+        $categoryModel = new Category();
+
+        $mainCategory = $categoryModel->findMainCategoryById(
+            $mainCategoryId
+        );
+
+        if (
+            !$mainCategory ||
+            !$categoryModel->subcategoryBelongsToParent(
+                $categoryId,
+                $mainCategoryId
+            )
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Please select a valid category and subcategory.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        try {
+            $providerModel = new Provider();
+
+            $updated = $providerModel->updateProfile(
+                $provider['id'],
+                $categoryId,
+                $businessName,
+                $description,
+                $address,
+                $city,
+                $state,
+                $pincode
+            );
+
+            if (!$updated) {
+                throw new RuntimeException(
+                    'Provider profile update failed.'
+                );
+            }
+
+            $_SESSION['provider_profile_message'] =
+                'Business profile updated successfully.';
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider profile update error: ' .
+                $exception->getMessage()
+            );
+
+            $_SESSION['provider_profile_error'] =
+                'Unable to update your business profile. Please try again.';
+        }
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+    }
+
+    // Deactivate provider profile while keeping the customer account active
+    public function deactivateAccount()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(APP_URL . '/provider/dashboard');
+            return;
+        }
+
+        $provider = $this->getProviderForServiceManagement();
+
+        if (!$provider) {
+            return;
+        }
+
+        // Verify CSRF token
+        $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+        $submittedToken = $_POST['csrf_token'] ?? '';
+
+        if (
+            empty($sessionToken) ||
+            empty($submittedToken) ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Your session expired. Please try again.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        try {
+            // Do not deactivate while bookings are unfinished
+            $bookingModel = new Booking();
+
+            if ($bookingModel->hasActiveBookings($provider['id'])) {
+                $_SESSION['provider_profile_error'] =
+                    'You cannot deactivate your provider profile while you have pending or ongoing bookings. Please finish or resolve them first.';
+
+                $this->redirect(APP_URL . '/provider/profile/edit');
+                return;
+            }
+
+            $providerModel = new Provider();
+
+            $deactivated = $providerModel->deactivate(
+                $provider['id']
+            );
+
+            if (!$deactivated) {
+                throw new RuntimeException(
+                    'Provider profile deactivation failed.'
+                );
+            }
+
+            // Keep the user account active as a customer
+            $_SESSION['provider_profile_message'] =
+                'Your provider profile has been deactivated. Your customer account is still active.';
+
+            $this->redirect(APP_URL . '/dashboard');
+            return;
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider deactivation error: ' .
+                $exception->getMessage()
+            );
+
+            $_SESSION['provider_profile_error'] =
+                'Unable to deactivate your provider profile. Please try again.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+    }
+
+    // Reactivate an inactive provider profile
+   
+public function reactivateAccount()
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Location: ' . APP_URL . '/dashboard');
+        exit;
+    }
+
+    if (empty($_SESSION['user_id'])) {
+        header('Location: ' . APP_URL . '/login');
+        exit;
+    }
+
+    $userModel = new User();
+    $user = $userModel->findById($_SESSION['user_id']);
+
+    if (!$user || $user['role'] === 'admin' || $user['status'] !== 'active') {
+        $_SESSION['error'] = 'You cannot reactivate this account.';
+        header('Location: ' . APP_URL . '/dashboard');
+        exit;
+    }
+
+    // Verify provider profile CSRF token
+    $token = $_POST['csrf_token'] ?? '';
+    $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+
+    if (
+        empty($token) ||
+        empty($sessionToken) ||
+        !hash_equals($sessionToken, $token)
+    ) {
+        $_SESSION['error'] = 'Invalid security token. Please try again.';
+        header('Location: ' . APP_URL . '/dashboard');
+        exit;
+    }
+
+    $providerModel = new Provider();
+    $provider = $providerModel->findByUserId($user['id']);
+
+    if (!$provider || $provider['status'] !== 'inactive') {
+        $_SESSION['error'] = 'Your provider account cannot be reactivated.';
+        header('Location: ' . APP_URL . '/dashboard');
+        exit;
+    }
+
+    $updated = $providerModel->reactivate($provider['id']);
+
+    if ($updated) {
+        $_SESSION['success'] = 'Your provider account has been reactivated successfully.';
+        header('Location: ' . APP_URL . '/provider/dashboard');
+        exit;
+    }
+
+    $_SESSION['error'] = 'Unable to reactivate your provider account.';
+    header('Location: ' . APP_URL . '/dashboard');
+    exit;
+}
+
 }

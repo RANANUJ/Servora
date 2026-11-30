@@ -70,4 +70,76 @@ class Provider extends Model
             ':pincode' => $pincode
         ]);
     }
+
+
+    // Update provider business profile
+    public function updateProfile(
+        $providerId,
+        $categoryId,
+        $businessName,
+        $description,
+        $address,
+        $city,
+        $state,
+        $pincode
+    ) {
+        $sql = "UPDATE provider_profiles
+                SET
+                    category_id = :category_id,
+                    business_name = :business_name,
+                    description = :description,
+                    address = :address,
+                    city = :city,
+                    state = :state,
+                    pincode = :pincode,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = :provider_id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':category_id' => $categoryId,
+            ':business_name' => $businessName,
+            ':description' => $description,
+            ':address' => $address,
+            ':city' => $city,
+            ':state' => $state,
+            ':pincode' => $pincode,
+            ':provider_id' => $providerId
+        ]);
+    }
+
+
+    // Deactivate provider profile without deleting customer account
+    public function deactivate($providerId)
+    {
+        $sql = "UPDATE provider_profiles
+                SET status = 'inactive',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = :provider_id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':provider_id' => $providerId
+        ]);
+    }
+    // Reactivate an existing provider account
+
+public function reactivate($providerId)
+{
+    $sql = "UPDATE provider_profiles
+            SET status = 'active'
+            WHERE id = :provider_id
+            AND status = 'inactive'";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->execute([
+        ':provider_id' => $providerId
+    ]);
+
+    return $stmt->rowCount() > 0;
+}
+
 }
