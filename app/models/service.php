@@ -213,6 +213,8 @@ class Service extends Model
 
     // Find one active service with its provider details
     // Find one active service with its provider details
+
+// Find one active service with its provider details
 public static function findActiveById($id)
 {
     global $pdo;
@@ -221,10 +223,14 @@ public static function findActiveById($id)
                 s.*,
                 sc.name AS subcategory_name,
                 mc.name AS main_category_name,
+
+                pp.id AS provider_id,
+                pp.user_id AS provider_user_id,
                 pp.business_name,
                 pp.address AS provider_address,
                 pp.city AS provider_city,
                 pp.state AS provider_state,
+
                 u.name AS provider_name
 
             FROM services s
@@ -259,6 +265,68 @@ public static function findActiveById($id)
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
+
+    // Get recently added active services for the homepage
+    public function getFeaturedServices($limit = 8)
+    {
+        $limit = max(1, min((int) $limit, 12));
+
+        $sql = "SELECT
+                    s.id,
+                    s.title,
+                    s.price,
+                    s.price_type,
+                    s.service_image,
+
+                    subcategory.name AS subcategory_name,
+                    main_category.name AS main_category_name,
+
+                    provider.business_name,
+                    users.name AS provider_name,
+
+                    (
+                        SELECT ROUND(AVG(r.rating), 1)
+                        FROM reviews r
+                        WHERE r.service_id = s.id
+                        AND r.status = 'published'
+                    ) AS average_rating,
+
+                    (
+                        SELECT COUNT(*)
+                        FROM reviews r
+                        WHERE r.service_id = s.id
+                        AND r.status = 'published'
+                    ) AS review_count
+
+                FROM services s
+
+                INNER JOIN categories subcategory
+                    ON s.category_id = subcategory.id
+
+                INNER JOIN categories main_category
+                    ON subcategory.parent_id = main_category.id
+
+                INNER JOIN provider_profiles provider
+                    ON s.provider_id = provider.id
+
+                INNER JOIN users
+                    ON provider.user_id = users.id
+
+                WHERE s.status = 'active'
+                AND subcategory.status = 'active'
+                AND main_category.status = 'active'
+                AND provider.status = 'active'
+                AND users.status = 'active'
+
+                ORDER BY s.created_at DESC
+
+                LIMIT {$limit}";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     // Get all services belonging to one provider
     public function getServicesByProvider($providerId)

@@ -1,35 +1,40 @@
 
+
 /* =========================================
    SERVORA - GLOBAL DESIGN SYSTEM
+   Premium Red, Navy and Coral Theme
 ========================================= */
 
 :root {
-    --primary: #2457D6;
-    --primary-dark: #1744B5;
-    --secondary: #F49A38;
-    --dark: #17243A;
-    --text: #64748B;
-    --light: #F6F8FC;
+    /* Primary brand colors */
+    --primary: #D21216;
+    --primary-dark: #B90F13;
+    --primary-light: #FCE8E8;
+
+    /* Secondary accent */
+    --secondary: #EF988F;
+    --secondary-light: #FBE5E2;
+
+    /* Dark colors */
+    --dark: #0E1A30;
+    --dark-secondary: #182842;
+
+    /* Text colors */
+    --text: #687080;
+    --text-primary: #0E1A30;
+    --text-secondary: #687080;
+
+    /* Background colors */
+    --light: #F5F2EE;
     --white: #FFFFFF;
-    --border: #E8EDF5;
-    --shadow: 0 15px 45px rgba(23, 36, 58, 0.08);
-}
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    /* Borders and shadows */
+    --border: #E5E5E5;
+    --shadow: 0 15px 45px rgba(14, 26, 48, 0.08);
 
-body {
-    font-family: 'DM Sans', sans-serif;
-    color: var(--dark);
-    background: var(--white);
-    overflow-x: hidden;
-}
-
-a {
-    text-decoration: none;
+    /* Common UI */
+    --border-radius: 12px;
+    --transition: all 0.25s ease;
 }
 
 
@@ -3274,4 +3279,2007 @@ a {
         top: 16px;
     }
 
+}
+
+/* =========================================
+   SERVORA - THEME CONSISTENCY OVERRIDES
+========================================= */
+
+/* General buttons */
+
+.btn-primary,
+.header-register-btn,
+.auth-submit,
+.contact-submit-btn,
+.why-button {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+}
+
+.btn-primary:hover,
+.header-register-btn:hover,
+.auth-submit:hover,
+.contact-submit-btn:hover,
+.why-button:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--white);
+}
+
+/* Navigation */
+
+.nav-link:hover,
+.nav-link.active,
+.login-link:hover {
+    color: var(--primary);
+}
+
+/* Hero section */
+
+.hero-section {
+    background: var(--light);
+}
+
+.hero-section::before {
+    background: rgba(210, 18, 22, 0.05);
+}
+
+.hero-badge {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.hero-content h1 span {
+    color: var(--primary);
+}
+
+.hero-search-box button {
+    background: var(--primary);
+}
+
+.hero-search-box button:hover {
+    background: var(--primary-dark);
+}
+
+/* Search */
+
+.search-input-group i,
+.search-location-group i {
+    color: var(--primary);
+}
+
+.popular-searches a:hover {
+    color: var(--primary);
+}
+
+/* Category section */
+
+.categories-section {
+    background: var(--light);
+}
+
+.category-directory-card:hover {
+    border-color: rgba(210, 18, 22, 0.25);
+}
+
+.category-details {
+    background: linear-gradient(
+        135deg,
+        #FBE5E2,
+        #FFFFFF
+    );
+}
+
+.category-details h4 {
+    color: var(--dark);
+}
+
+.category-arrow {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.category-arrow:hover {
+    background: var(--primary-dark);
+}
+
+/* Section headings */
+
+.section-label,
+.section-heading h2 span,
+.works-heading h2 span,
+.why-heading span,
+.contact-heading span {
+    color: var(--primary);
+}
+
+/* How Servora works */
+
+.works-icon {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.works-icon span {
+    background: var(--secondary);
+}
+
+/* Why choose Servora */
+
+.why-servora-section,
+.contact-section {
+    background: var(--light);
+}
+
+.why-feature-icon,
+.contact-info-icon {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* Join section */
+
+.join-servora-content {
+    background: linear-gradient(
+        120deg,
+        var(--dark),
+        var(--primary-dark)
+    );
+}
+
+.join-servora-content h2 span {
+    color: var(--secondary);
+}
+
+.join-primary-btn {
+    color: var(--primary);
+}
+
+.join-primary-btn:hover {
+    color: var(--primary-dark);
+}
+
+/* Authentication */
+
+.auth-page {
+    background: var(--light);
+}
+
+.auth-brand-logo {
+    color: var(--primary);
+}
+
+.auth-brand-logo .brand-dot {
+    color: var(--secondary);
+}
+
+.auth-tab:hover,
+.auth-tab.active {
+    color: var(--primary);
+}
+
+.auth-tab-indicator {
+    background: var(--primary);
+}
+
+.auth-form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.10);
+}
+
+.auth-forgot a {
+    color: var(--primary);
+}
+
+.auth-forgot a:hover {
+    color: var(--primary-dark);
+}
+
+/* Customer dashboard */
+
+.customer-dashboard {
+    background: var(--light);
+}
+
+.dashboard-eyebrow,
+.section-eyebrow {
+    color: var(--primary);
+}
+
+.card-heading-icon {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.profile-avatar {
+    background: linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+    );
+}
+
+.profile-information-icon {
+    background: var(--light);
+    color: var(--primary);
+}
+
+.profile-footer-note i {
+    color: var(--primary);
+}
+
+/* Provider promotion card */
+
+.customer-dashboard .provider-card {
+    background: linear-gradient(
+        115deg,
+        #FFFFFF 0%,
+        var(--primary-light) 100%
+    );
+    border-color: #F2D5D5;
+}
+
+.provider-eyebrow {
+    color: var(--primary);
+}
+
+.provider-coming-soon {
+    border-color: #F2D5D5;
+    color: var(--primary);
+}
+
+/* Dashboard links */
+
+.activity-explore-link {
+    color: var(--primary);
+}
+
+.activity-explore-link:hover {
+    color: var(--primary-dark);
+}
+
+/* User profile dropdown */
+
+.user-profile-button:hover,
+.user-profile-button:focus {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.user-profile-avatar {
+    background: var(--primary);
+}
+
+.user-profile-menu .dropdown-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* Profile editing */
+
+.profile-photo-button {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.profile-photo-button:hover {
+    background: #F7DADA;
+}
+
+.profile-edit-modal .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.10);
+}
+
+/* Booking details */
+
+.booking-back-link:hover {
+    color: var(--primary);
+}
+
+.booking-eyebrow {
+    color: var(--primary);
+}
+
+.booking-status.accepted {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.booking-reference-icon,
+.booking-heading-icon {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.booking-service-info p i,
+.booking-address > i {
+    color: var(--primary);
+}
+
+.booking-progress-step.active .booking-progress-icon {
+    background: var(--primary);
+}
+
+.booking-progress-step.active span {
+    color: var(--primary);
+}
+
+.booking-total-row strong {
+    color: var(--primary);
+}
+
+/* Form controls */
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.08);
+}
+
+/* Links */
+
+a {
+    transition: var(--transition);
+}
+
+/* Keep status colors meaningful */
+.status-dot {
+    background: #28A66A;
+}
+
+.booking-status.completed {
+    background: #E3F7EC;
+    color: #16834A;
+}
+
+.booking-status.cancelled {
+    background: #FDE8E8;
+    color: #C43D3D;
+}
+
+/* =========================================
+   SERVORA PROFESSIONAL HOMEPAGE
+========================================= */
+
+.servora-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 70px 0 65px;
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(239, 152, 143, 0.20),
+            transparent 35%
+        ),
+        linear-gradient(135deg, #ffffff 0%, #f5f2ee 100%);
+}
+
+.servora-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.servora-eyebrow,
+.servora-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 9px 15px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.servora-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.servora-hero h1 {
+    max-width: 650px;
+    margin: 25px 0 20px;
+    color: var(--dark);
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -2.5px;
+}
+
+.servora-hero h1 span {
+    color: var(--primary);
+}
+
+.servora-hero-description {
+    max-width: 560px;
+    margin-bottom: 28px;
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.75;
+}
+
+/* SEARCH FORM */
+
+.servora-search-form {
+    max-width: 700px;
+}
+
+.servora-search-fields {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 7px;
+    background: #ffffff;
+    border: 1px solid rgba(14, 26, 48, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(14, 26, 48, 0.09);
+}
+
+.servora-search-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    padding: 12px 16px;
+}
+
+.servora-search-field i {
+    color: var(--dark);
+    font-size: 18px;
+}
+
+.servora-search-field input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--dark);
+    font-size: 14px;
+}
+
+.servora-search-field input::placeholder {
+    color: #8a91a0;
+}
+
+.servora-search-field.location-field {
+    border-left: 1px solid var(--border);
+}
+
+.servora-search-fields button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 15px 25px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.servora-search-fields button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* POPULAR SEARCHES */
+
+.servora-popular-searches {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 18px;
+    font-size: 12px;
+}
+
+.servora-popular-searches > span {
+    color: var(--dark);
+    font-weight: 700;
+}
+
+.servora-popular-searches a {
+    padding: 7px 12px;
+    border-radius: 50px;
+    background: rgba(14, 26, 48, 0.06);
+    color: var(--dark);
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.servora-popular-searches a:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* HERO TRUST */
+
+.servora-hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 28px;
+}
+
+.servora-hero-trust div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.servora-hero-trust i {
+    color: var(--primary);
+    font-size: 17px;
+}
+
+/* HERO IMAGE */
+
+.servora-hero-visual {
+    position: relative;
+    padding: 15px 0 25px 20px;
+}
+
+.servora-hero-image {
+    position: relative;
+    overflow: hidden;
+    height: 470px;
+    border-radius: 30px 30px 30px 100px;
+    background: #e8e8e8;
+}
+
+.servora-hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.servora-hero-info-card {
+    position: absolute;
+    left: -5px;
+    bottom: 55px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    max-width: 290px;
+    padding: 18px 20px;
+    border: 1px solid rgba(14, 26, 48, 0.06);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 15px 45px rgba(14, 26, 48, 0.13);
+}
+
+.servora-info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 21px;
+}
+
+.servora-hero-info-card strong,
+.servora-hero-info-card span {
+    display: block;
+}
+
+.servora-hero-info-card strong {
+    color: var(--dark);
+    font-size: 13px;
+}
+
+.servora-hero-info-card span {
+    margin-top: 4px;
+    color: var(--text);
+    font-size: 11px;
+}
+
+.servora-hero-decoration {
+    position: absolute;
+    top: 0;
+    right: -10px;
+    z-index: -1;
+    width: 140px;
+    height: 140px;
+    border: 25px solid rgba(210, 18, 22, 0.08);
+    border-radius: 50%;
+}
+
+/* CATEGORY SECTION */
+
+.servora-categories-section {
+    padding: 75px 0;
+    background: #ffffff;
+}
+
+.servora-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.servora-section-heading h2 {
+    margin: 15px 0 10px;
+    color: var(--dark);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+.servora-section-heading h2 span {
+    color: var(--primary);
+}
+
+.servora-section-heading p {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.servora-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.servora-view-all:hover {
+    color: var(--primary-dark);
+}
+
+/* CATEGORY CARDS */
+
+.servora-category-card {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #ececf0;
+    border-radius: 18px;
+    background: #ffffff;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 8px 25px rgba(14, 26, 48, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.servora-category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 35px rgba(14, 26, 48, 0.10);
+}
+
+.servora-category-image {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+    background: #f2f2f2;
+}
+
+.servora-category-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.servora-category-card:hover .servora-category-image img {
+    transform: scale(1.06);
+}
+
+.servora-category-image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(14, 26, 48, 0.16),
+        transparent 45%
+    );
+}
+
+.servora-category-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+}
+
+.servora-category-card-content h3 {
+    margin: 0 0 7px;
+    color: var(--dark);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.servora-category-card-content p {
+    margin: 0;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.servora-category-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    transition: 0.25s ease;
+}
+
+.servora-category-card:hover .servora-category-arrow {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+    .servora-hero {
+        padding: 50px 0;
+    }
+
+    .servora-hero h1 {
+        font-size: 48px;
+    }
+
+    .servora-hero-image {
+        height: 390px;
+    }
+
+    .servora-hero-visual {
+        padding-left: 10px;
+    }
+
+    .servora-hero-info-card {
+        left: 0;
+    }
+
+    .servora-categories-section {
+        padding: 55px 0;
+    }
+}
+
+@media (max-width: 575px) {
+    .servora-hero {
+        padding: 35px 0 45px;
+    }
+
+    .servora-hero h1 {
+        font-size: 38px;
+        letter-spacing: -1.5px;
+    }
+
+    .servora-hero-description {
+        font-size: 15px;
+    }
+
+    .servora-search-fields {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+    }
+
+    .servora-search-field {
+        width: 100%;
+        padding: 13px 10px;
+    }
+
+    .servora-search-field.location-field {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+    }
+
+    .servora-search-fields button {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .servora-hero-trust {
+        gap: 12px;
+        flex-direction: column;
+    }
+
+    .servora-hero-image {
+        height: 320px;
+        border-radius: 22px 22px 22px 65px;
+    }
+
+    .servora-hero-info-card {
+        bottom: 35px;
+        max-width: 260px;
+        padding: 13px;
+    }
+
+    .servora-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .servora-category-image {
+        height: 180px;
+    }
+
+    .servora-category-card-content {
+        padding: 16px;
+    }
+}
+
+/* =========================================
+   SERVORA PREMIUM HEADER
+========================================= */
+
+.servora-main-header {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(14, 26, 48, 0.07);
+}
+
+.servora-main-header .navbar {
+    min-height: 76px;
+    padding: 10px 0;
+}
+
+.servora-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    text-decoration: none;
+}
+
+.servora-brand .brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 23px;
+}
+
+.servora-brand .brand-name {
+    color: var(--dark);
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -1.4px;
+}
+
+.servora-brand .brand-name span {
+    color: var(--primary);
+}
+
+/* NAVIGATION */
+
+.servora-nav {
+    align-items: center;
+    gap: 5px;
+}
+
+.servora-nav .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 13px 12px !important;
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.servora-nav .nav-link i {
+    color: var(--primary);
+    font-size: 10px;
+}
+
+.servora-nav .nav-link:hover,
+.servora-nav .nav-link.active {
+    color: var(--primary);
+}
+
+.servora-nav .nav-link.active::after {
+    position: absolute;
+    right: 12px;
+    bottom: 3px;
+    left: 12px;
+    height: 2px;
+    background: var(--primary);
+    content: "";
+}
+
+/* HEADER ACTIONS */
+
+.servora-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+/* HEADER SEARCH */
+
+.servora-header-search {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 250px;
+    height: 43px;
+    padding: 0 14px;
+    border: 1px solid #e6e7ec;
+    border-radius: 50px;
+    background: #ffffff;
+    transition: 0.2s ease;
+}
+
+.servora-header-search:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.servora-header-search i {
+    color: var(--dark);
+    font-size: 16px;
+}
+
+.servora-header-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--dark);
+    font-size: 12px;
+}
+
+.servora-header-search input::placeholder {
+    color: #858b98;
+}
+
+/* LOGIN */
+
+.servora-login-link {
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.servora-login-link:hover {
+    color: var(--primary);
+}
+
+/* NOTIFICATION */
+
+.servora-notification-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: var(--dark);
+    font-size: 19px;
+    text-decoration: none;
+}
+
+.servora-notification-link:hover {
+    color: var(--primary);
+}
+
+/* USER PROFILE */
+
+.servora-user-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.servora-user-button::after {
+    display: none;
+}
+
+.servora-user-button > i {
+    color: var(--primary);
+    font-size: 10px;
+}
+
+.servora-user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.servora-profile-menu {
+    min-width: 220px;
+    padding: 9px;
+    border: 1px solid #eeeeee;
+    border-radius: 13px;
+    box-shadow: 0 12px 35px rgba(14, 26, 48, 0.12);
+}
+
+.servora-profile-menu .dropdown-header {
+    color: var(--text);
+    font-size: 11px;
+}
+
+.servora-profile-menu .dropdown-header strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--dark);
+    font-size: 13px;
+}
+
+.servora-profile-menu .dropdown-item {
+    padding: 10px;
+    border-radius: 8px;
+    color: var(--dark);
+    font-size: 13px;
+}
+
+.servora-profile-menu .dropdown-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.servora-profile-menu .logout-menu-item {
+    color: #c62828;
+}
+
+/* POST SERVICE BUTTON */
+
+.servora-post-service-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 19px;
+    border-radius: 11px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 15px rgba(210, 18, 22, 0.15);
+    transition: 0.25s ease;
+}
+
+.servora-post-service-btn:hover {
+    background: var(--primary-dark);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* MOBILE MENU */
+
+.servora-navbar-toggler {
+    border: 0;
+    box-shadow: none !important;
+}
+
+@media (max-width: 1199px) {
+
+    .servora-main-header .navbar-collapse {
+        padding: 18px 0;
+    }
+
+    .servora-nav {
+        align-items: stretch;
+        margin-bottom: 15px;
+    }
+
+    .servora-nav .nav-link {
+        padding: 11px 5px !important;
+    }
+
+    .servora-header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .servora-main-header .navbar {
+        min-height: 66px;
+    }
+
+    .servora-brand .brand-name {
+        font-size: 25px;
+    }
+
+    .servora-header-actions {
+        gap: 12px;
+    }
+
+    .servora-header-search {
+        width: 100%;
+        order: -1;
+    }
+
+    .servora-post-service-btn {
+        padding: 0 13px;
+        font-size: 12px;
+    }
+
+    .servora-user-name {
+        max-width: 75px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+}
+
+/* =========================================
+   SERVORA HERO BACKGROUND IMAGE
+========================================= */
+
+.servora-hero {
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+
+    background-color: #ffffff;
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.05) 0%,
+            rgba(255, 255, 255, 0) 65%
+        ),
+        url("../images/servora-hero.png");
+
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+}
+
+.servora-hero > .container {
+    position: relative;
+    z-index: 2;
+}
+
+.servora-hero-content {
+    max-width: 680px;
+    padding: 55px 0;
+}
+
+.servora-hero h1 {
+    color: #0E1A30;
+    font-size: clamp(42px, 4.5vw, 65px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 22px 0;
+}
+
+.servora-hero h1 span {
+    color: #D21216;
+}
+
+.servora-hero-description {
+    max-width: 560px;
+    color: #263653;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+/* Search */
+.servora-search-form {
+    max-width: 680px;
+    margin-top: 25px;
+}
+
+.servora-search-fields {
+    display: flex;
+    align-items: center;
+    padding: 7px;
+    gap: 0;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(14, 26, 48, 0.12);
+}
+
+.servora-search-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+}
+
+.servora-search-field i {
+    color: #0E1A30;
+    font-size: 18px;
+}
+
+.servora-search-field input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #0E1A30;
+    font-size: 14px;
+}
+
+.servora-search-field input::placeholder {
+    color: #687080;
+}
+
+.servora-search-field.location-field {
+    border-left: 1px solid #E5E5E5;
+}
+
+.servora-search-fields button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 16px 27px;
+    border: none;
+    border-radius: 12px;
+    background: #D21216;
+    color: #ffffff;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.servora-search-fields button:hover {
+    background: #B90F13;
+}
+
+/* Popular searches */
+.servora-popular-searches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.servora-popular-searches strong {
+    color: #0E1A30;
+}
+
+.servora-popular-searches a {
+    padding: 7px 13px;
+    border-radius: 30px;
+    background: rgba(14, 26, 48, 0.06);
+    color: #0E1A30;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.servora-popular-searches a:hover {
+    background: #FCE8E8;
+    color: #D21216;
+}
+
+/* Trust information */
+.servora-hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-top: 27px;
+}
+
+.servora-hero-trust div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #0E1A30;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.servora-hero-trust i {
+    color: #D21216;
+    font-size: 18px;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+    .servora-hero {
+        min-height: 650px;
+        background-position: 65% center;
+    }
+
+    .servora-hero-content {
+        max-width: 600px;
+        padding: 45px 0;
+    }
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+    .servora-hero {
+        min-height: 720px;
+        align-items: flex-start;
+        background-size: auto 330px;
+        background-position: right bottom;
+        background-color: #ffffff;
+    }
+
+    .servora-hero-content {
+        padding: 35px 0 20px;
+    }
+
+    .servora-hero h1 {
+        font-size: 37px;
+        letter-spacing: -1.4px;
+    }
+
+    .servora-hero-description {
+        font-size: 14px;
+    }
+
+    .servora-search-fields {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+    }
+
+    .servora-search-field {
+        width: 100%;
+        padding: 13px 10px;
+    }
+
+    .servora-search-field.location-field {
+        border-left: none;
+        border-top: 1px solid #E5E5E5;
+    }
+
+    .servora-search-fields button {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .servora-hero-trust {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+/* =========================================
+   SERVORA HERO - FINAL IMAGE POSITIONING
+========================================= */
+
+.servora-hero {
+    position: relative;
+    min-height: 450px;
+    overflow: hidden;
+
+    background-color: #ffffff;
+    background-image: url("../images/servora-hero.png");
+    background-repeat: no-repeat;
+
+    /* Keep the professional on the right */
+    background-position: right center;
+
+    /* Prevent the photograph from becoming oversized */
+    background-size: auto 100%;
+}
+
+.servora-hero > .container {
+    position: relative;
+    z-index: 2;
+}
+
+.servora-hero .row {
+    min-height: 450px;
+}
+
+.servora-hero-content {
+    max-width: 680px;
+    padding: 40px 0;
+}
+
+.servora-hero h1 {
+    max-width: 680px;
+    font-size: clamp(42px, 4.3vw, 62px);
+    line-height: 1.06;
+    letter-spacing: -2px;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+    .servora-hero {
+        min-height: 680px;
+        background-size: auto 390px;
+        background-position: right bottom;
+    }
+
+    .servora-hero .row {
+        min-height: 680px;
+    }
+
+    .servora-hero-content {
+        max-width: 100%;
+        padding-top: 35px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+    .servora-hero {
+        min-height: 730px;
+        background-size: auto 300px;
+        background-position: right bottom;
+    }
+
+    .servora-hero .row {
+        min-height: 730px;
+    }
+
+    .servora-hero h1 {
+        font-size: 37px;
+        letter-spacing: -1px;
+    }
+}
+
+/* =========================================
+   SERVORA - PREMIUM SERVICE CATEGORIES
+========================================= */
+
+.servora-categories-section {
+    position: relative;
+    padding: 75px 0 85px;
+    background: #F8F9FC;
+}
+
+/* SECTION HEADING */
+
+.servora-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.servora-section-heading > div {
+    max-width: 650px;
+}
+
+.servora-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #FCE8E8;
+    color: #D21216;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.servora-section-heading h2 {
+    margin: 15px 0 10px;
+    color: #0E1A30;
+    font-size: clamp(29px, 3vw, 39px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+.servora-section-heading h2 span {
+    color: #D21216;
+}
+
+.servora-section-heading p {
+    margin: 0;
+    color: #687080;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* VIEW ALL LINK */
+
+.servora-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    margin-bottom: 5px;
+    padding: 11px 17px;
+    border: 1px solid #E5E5E5;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #D21216;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.servora-view-all:hover {
+    border-color: #D21216;
+    background: #D21216;
+    color: #ffffff;
+}
+
+.servora-view-all i {
+    font-size: 15px;
+    transition: transform 0.25s ease;
+}
+
+.servora-view-all:hover i {
+    transform: translate(3px, -3px);
+}
+
+/* CATEGORY CARD */
+
+.servora-category-card {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #E9EBF0;
+    border-radius: 15px;
+    background: #ffffff;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(14, 26, 48, 0.035);
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.servora-category-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(210, 18, 22, 0.25);
+    box-shadow: 0 16px 35px rgba(14, 26, 48, 0.10);
+}
+
+/* CATEGORY IMAGE */
+
+.servora-category-image {
+    position: relative;
+    height: 185px;
+    overflow: hidden;
+    background: #EDEFF3;
+}
+
+.servora-category-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.servora-category-card:hover .servora-category-image img {
+    transform: scale(1.055);
+}
+
+.servora-category-image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(14, 26, 48, 0.02) 45%,
+        rgba(14, 26, 48, 0.18) 100%
+    );
+}
+
+/* CATEGORY DETAILS */
+
+.servora-category-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-height: 90px;
+    padding: 17px 19px;
+    background: #ffffff;
+}
+
+.servora-category-card-content h3 {
+    margin: 0 0 7px;
+    color: #0E1A30;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 750;
+    transition: color 0.2s ease;
+}
+
+.servora-category-card:hover .servora-category-card-content h3 {
+    color: #D21216;
+}
+
+.servora-category-card-content p {
+    margin: 0;
+    color: #7A8392;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* CATEGORY ARROW */
+
+.servora-category-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border: 1px solid #F6DADA;
+    border-radius: 50%;
+    background: #FCE8E8;
+    color: #D21216;
+    font-size: 16px;
+    transition: all 0.25s ease;
+}
+
+.servora-category-card:hover .servora-category-arrow {
+    border-color: #D21216;
+    background: #D21216;
+    color: #ffffff;
+    transform: rotate(45deg);
+}
+
+/* GRID SPACING */
+
+.servora-categories-section .row {
+    --bs-gutter-x: 24px;
+    --bs-gutter-y: 24px;
+}
+
+/* TABLET */
+
+@media (max-width: 991px) {
+    .servora-categories-section {
+        padding: 60px 0;
+    }
+
+    .servora-category-image {
+        height: 175px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 575px) {
+    .servora-categories-section {
+        padding: 45px 0 55px;
+    }
+
+    .servora-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .servora-section-heading h2 {
+        font-size: 29px;
+    }
+
+    .servora-section-heading p {
+        font-size: 13px;
+    }
+
+    .servora-category-image {
+        height: 190px;
+    }
+
+    .servora-category-card-content {
+        min-height: 82px;
+        padding: 15px;
+    }
+
+    .servora-categories-section .row {
+        --bs-gutter-x: 14px;
+        --bs-gutter-y: 16px;
+    }
+}
+
+/* =========================================
+   SERVORA - POPULAR SERVICES FIX
+========================================= */
+
+.featured-services-section {
+    padding: 60px 0;
+    background: #F5F2EE;
+    overflow: hidden;
+}
+
+.featured-services-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Section heading */
+.featured-services-heading {
+    margin-bottom: 28px;
+}
+
+.featured-services-heading h2 {
+    color: #0E1A30;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.featured-services-heading p {
+    color: #687080;
+    font-size: 15px;
+    margin-bottom: 16px;
+}
+
+.featured-view-all {
+    color: #D21216 !important;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.featured-view-all:hover {
+    color: #0E1A30 !important;
+}
+
+/* Services layout */
+.featured-services-section .row {
+    align-items: stretch;
+}
+
+/* Individual service card */
+.featured-service-card {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-width: 0;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E5E5 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 16px rgba(14, 26, 48, 0.06);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.featured-service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(14, 26, 48, 0.12);
+}
+
+/* Service image */
+.featured-service-image {
+    display: block !important;
+    width: 100% !important;
+    height: 135px !important;
+    min-height: 135px !important;
+    max-height: 135px !important;
+    overflow: hidden !important;
+    background: #F0F1F3;
+    flex-shrink: 0;
+}
+
+.featured-service-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    object-position: center;
+}
+
+/* Service information */
+.featured-service-content {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 !important;
+    min-width: 0;
+    padding: 16px !important;
+    background: #FFFFFF !important;
+}
+
+/* Category */
+.featured-service-category {
+    display: inline-block;
+    color: #D21216;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+/* Service title */
+.featured-service-content h3,
+.featured-service-content h4,
+.featured-service-content .featured-service-title {
+    color: #0E1A30 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    margin: 0 0 10px !important;
+}
+
+.featured-service-content a {
+    text-decoration: none !important;
+}
+
+.featured-service-content a:hover {
+    color: #D21216 !important;
+}
+
+/* Provider name */
+.featured-service-provider {
+    color: #687080 !important;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+/* Rating */
+.featured-service-rating {
+    color: #687080;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.featured-service-rating i {
+    color: #F49A38;
+}
+
+/* Price and arrow */
+.featured-service-footer {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto !important;
+    padding-top: 12px;
+    border-top: 1px solid #EEEEEE;
+}
+
+.featured-service-footer a {
+    color: #D21216 !important;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.featured-service-arrow {
+    color: #D21216;
+    font-size: 18px;
+}
+
+/* Empty state */
+.featured-services-empty {
+    padding: 30px;
+    text-align: center;
+    color: #687080;
+    background: #FFFFFF;
+    border-radius: 14px;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .featured-services-heading h2 {
+        font-size: 28px;
+    }
+
+    .featured-service-image {
+        height: 125px !important;
+        min-height: 125px !important;
+        max-height: 125px !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .featured-services-section {
+        padding: 40px 0;
+    }
+
+    .featured-services-heading h2 {
+        font-size: 25px;
+    }
+
+    .featured-service-content {
+        padding: 14px !important;
+    }
+}
+
+/* =========================================
+   SERVORA - REMOVE UNDERLINES FROM SERVICE CARDS
+========================================= */
+
+/* Remove default link styling from service cards */
+.featured-service-card a,
+.featured-service-card a:visited,
+.featured-service-card a:hover,
+.featured-service-card a:focus,
+.featured-service-card a:active {
+    text-decoration: none !important;
+}
+
+/* Service category */
+.featured-service-card .featured-service-category {
+    color: #D21216 !important;
+    text-decoration: none !important;
+}
+
+/* Service title */
+.featured-service-card .featured-service-content h3,
+.featured-service-card .featured-service-content h4,
+.featured-service-card .featured-service-title {
+    color: #0E1A30 !important;
+    text-decoration: none !important;
+}
+
+/* Provider name */
+.featured-service-card .featured-service-provider {
+    color: #687080 !important;
+    text-decoration: none !important;
+}
+
+/* Rating and review text */
+.featured-service-card .featured-service-rating {
+    color: #687080 !important;
+    text-decoration: none !important;
+}
+
+/* Price */
+.featured-service-card .featured-service-footer a {
+    color: #D21216 !important;
+    text-decoration: none !important;
+}
+
+/* Arrow */
+.featured-service-card .featured-service-arrow {
+    color: #D21216 !important;
+    text-decoration: none !important;
+}
+
+/* Keep service card links clean on hover */
+.featured-service-card a:hover {
+    text-decoration: none !important;
 }

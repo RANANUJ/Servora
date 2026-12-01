@@ -13,17 +13,17 @@ $headerInitial = $headerUserName !== ''
     ? strtoupper(substr($headerUserName, 0, 1))
     : 'U';
 
-// Default dashboard URL
+// Dashboard URL
 $dashboardUrl = $headerUserRole === 'admin'
     ? APP_URL . '/admin/dashboard'
     : APP_URL . '/dashboard';
 
-// Default provider account settings
+// Provider account settings
 $hasProviderProfile = false;
 $providerAccountUrl = APP_URL . '/dashboard/become-provider';
 $providerAccountLabel = 'Become a Provider';
 
-// Check whether the logged-in customer has a provider profile
+// Check provider profile
 if ($isLoggedIn && $headerUserRole !== 'admin') {
 
     try {
@@ -48,7 +48,6 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
             $hasProviderProfile = true;
 
             $providerAccountUrl = APP_URL . '/provider/dashboard';
-
             $providerAccountLabel = 'Provider Account';
         }
 
@@ -58,6 +57,15 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
 
     }
 }
+
+// Header action
+$postServiceUrl = $hasProviderProfile
+    ? APP_URL . '/provider/services/create'
+    : $providerAccountUrl;
+
+$postServiceLabel = $hasProviderProfile
+    ? 'Post Service'
+    : 'Become a Provider';
 
 ?>
 
@@ -70,195 +78,263 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Servora helps you find trusted local professionals for everyday services.">
+    <meta name="description"
+          content="Servora helps you find trusted local professionals for everyday services.">
 
     <title>Servora - Find Trusted Local Professionals</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
 
-    <!-- Servora Custom CSS -->
+    <!-- Servora CSS -->
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/style.css">
 
 </head>
 
 <body>
 
-    <!-- WEBSITE HEADER -->
-    <header class="main-header">
+<header class="servora-main-header">
 
-        <nav class="navbar navbar-expand-lg">
+    <nav class="navbar navbar-expand-xl">
 
-            <div class="container">
+        <div class="container">
 
-                <!-- Servora Brand -->
-                <a class="navbar-brand" href="<?= APP_URL ?>/">
+            <!-- SERVORA BRAND -->
+            <a class="navbar-brand servora-brand"
+               href="<?= APP_URL ?>/">
 
-                    <span class="brand-icon">
-                        <i class="bi bi-geo-alt-fill"></i>
-                    </span>
+                <span class="brand-icon">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </span>
 
-                    <span class="brand-name">Servora<span>.</span></span>
+                <span class="brand-name">
+                    Servora<span>.</span>
+                </span>
 
-                </a>
+            </a>
 
-                <!-- Mobile Menu Button -->
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavbar"
-                    aria-controls="mainNavbar"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
+            <!-- MOBILE TOGGLE -->
+            <button
+                class="navbar-toggler servora-navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
 
-                    <span class="navbar-toggler-icon"></span>
+                <span class="navbar-toggler-icon"></span>
 
-                </button>
+            </button>
 
-                <!-- Navigation -->
-                <div class="collapse navbar-collapse" id="mainNavbar">
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
-                    <ul class="navbar-nav mx-auto">
+                <!-- MAIN NAVIGATION -->
+                <ul class="navbar-nav servora-nav mx-auto">
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= APP_URL ?>/">
-                                Home
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link active"
+                           href="<?= APP_URL ?>/">
+                            Home
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= APP_URL ?>/#services">
-                                Explore Services
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="<?= APP_URL ?>/#services">
+                            Services
+                            <i class="bi bi-chevron-down"></i>
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= APP_URL ?>/#how-it-works">
-                                How It Works
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="<?= APP_URL ?>/#how-it-works">
+                            How It Works
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= APP_URL ?>/#about">
-                                About Us
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="<?= APP_URL ?>/#about">
+                            About
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= APP_URL ?>/#contact">
-                                Contact
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="<?= APP_URL ?>/#contact">
+                            Contact
+                        </a>
+                    </li>
 
-                    </ul>
+                </ul>
 
-                    <!-- HEADER ACTIONS -->
-                    <div class="header-actions">
+                <!-- HEADER RIGHT SIDE -->
+                <div class="servora-header-actions">
 
-                        <?php if ($isLoggedIn): ?>
+                    <!-- HEADER SEARCH -->
+                    <form
+                        action="<?= APP_URL ?>/services"
+                        method="GET"
+                        class="servora-header-search">
 
-                            <div class="dropdown">
+                        <i class="bi bi-search"></i>
 
-                                <button
-                                    class="user-profile-button dropdown-toggle"
-                                    type="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false">
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Search for services..."
+                            maxlength="100"
+                            aria-label="Search for services"
+                        >
 
-                                    <span class="user-profile-avatar">
-                                        <?= htmlspecialchars($headerInitial, ENT_QUOTES, 'UTF-8') ?>
-                                    </span>
+                    </form>
 
-                                    <span class="user-profile-name">
+                    <?php if ($isLoggedIn): ?>
+
+                        <!-- NOTIFICATIONS SHORTCUT -->
+                        <a
+                            href="<?= htmlspecialchars($dashboardUrl) ?>"
+                            class="servora-notification-link"
+                            aria-label="Open dashboard">
+
+                            <i class="bi bi-bell"></i>
+
+                        </a>
+
+                        <!-- USER PROFILE -->
+                        <div class="dropdown">
+
+                            <button
+                                class="servora-user-button dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+
+                                <span class="servora-user-avatar">
+                                    <?= htmlspecialchars($headerInitial, ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+
+                                <span class="servora-user-name">
+                                    <?= htmlspecialchars($headerUserName, ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+
+                                <i class="bi bi-chevron-down"></i>
+
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end servora-profile-menu">
+
+                                <li class="dropdown-header">
+                                    Signed in as
+
+                                    <strong>
                                         <?= htmlspecialchars($headerUserName, ENT_QUOTES, 'UTF-8') ?>
-                                    </span>
+                                    </strong>
+                                </li>
 
-                                </button>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
 
-                                <ul class="dropdown-menu dropdown-menu-end user-profile-menu">
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="<?= htmlspecialchars($dashboardUrl) ?>">
 
-                                    <li class="dropdown-header">
+                                        <i class="bi bi-grid me-2"></i>
+                                        My Dashboard
 
-                                        Signed in as
+                                    </a>
+                                </li>
 
-                                        <strong>
-                                            <?= htmlspecialchars($headerUserName, ENT_QUOTES, 'UTF-8') ?>
-                                        </strong>
-
-                                    </li>
+                                <?php if ($headerUserRole !== 'admin'): ?>
 
                                     <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
+                                        <a class="dropdown-item"
+                                           href="<?= htmlspecialchars($providerAccountUrl) ?>">
 
-                                    <li>
-                                        <a class="dropdown-item" href="<?= $dashboardUrl ?>">
-                                            <i class="bi bi-grid me-2"></i>
-                                            My Dashboard
+                                            <i class="bi bi-briefcase me-2"></i>
+
+                                            <?= htmlspecialchars($providerAccountLabel, ENT_QUOTES, 'UTF-8') ?>
+
                                         </a>
                                     </li>
 
-                                    <?php if ($headerUserRole !== 'admin'): ?>
+                                <?php endif; ?>
 
-                                        <li>
-                                            <a class="dropdown-item" href="<?= $providerAccountUrl ?>">
-                                                <i class="bi bi-briefcase me-2"></i>
-                                                <?= htmlspecialchars($providerAccountLabel, ENT_QUOTES, 'UTF-8') ?>
-                                            </a>
-                                        </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
 
-                                    <?php endif; ?>
+                                <li>
+                                    <a class="dropdown-item logout-menu-item"
+                                       href="<?= APP_URL ?>/logout">
 
-                                    <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
+                                        <i class="bi bi-box-arrow-right me-2"></i>
+                                        Logout
 
-                                    <li>
-                                        <a class="dropdown-item logout-menu-item" href="<?= APP_URL ?>/logout">
-                                            <i class="bi bi-box-arrow-right me-2"></i>
-                                            Logout
-                                        </a>
-                                    </li>
+                                    </a>
+                                </li>
 
-                                </ul>
+                            </ul>
 
-                            </div>
+                        </div>
 
-                        <?php else: ?>
+                    <?php else: ?>
 
-                            <a href="<?= APP_URL ?>/login" class="login-link">
-                                Log In
-                            </a>
+                        <a href="<?= APP_URL ?>/login"
+                           class="servora-login-link">
+                            Log In
+                        </a>
 
-                            <a href="<?= APP_URL ?>/register" class="btn btn-primary header-register-btn">
-                                Get Started
-                                <i class="bi bi-arrow-up-right ms-1"></i>
-                            </a>
+                    <?php endif; ?>
 
-                        <?php endif; ?>
+                    <!-- PRIMARY HEADER ACTION -->
+                    <?php if ($headerUserRole !== 'admin'): ?>
 
-                    </div>
+                        <a
+                            href="<?= htmlspecialchars(
+                                $isLoggedIn
+                                    ? $postServiceUrl
+                                    : APP_URL . '/register'
+                            ) ?>"
+                            class="servora-post-service-btn">
+
+                            <?= htmlspecialchars(
+                                $isLoggedIn
+                                    ? $postServiceLabel
+                                    : 'Get Started'
+                            ) ?>
+
+                            <i class="bi bi-arrow-up-right"></i>
+
+                        </a>
+
+                    <?php endif; ?>
 
                 </div>
 
             </div>
 
-        </nav>
+        </div>
 
-    </header>
+    </nav>
 
-    <!-- Page content is rendered after this file. -->
+</header>
 
+<!-- PAGE CONTENT STARTS BELOW -->
 </body>
 </html>
