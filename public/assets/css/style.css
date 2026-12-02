@@ -1384,11 +1384,7 @@
     margin-bottom: 22px;
 }
 
-.footer-links {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
+
 
 .footer-links li {
     margin-bottom: 13px;
@@ -1796,7 +1792,7 @@
     background: #F5F7FB;
     min-height: 100vh;
     padding: 42px 0 75px;
-    font-family: 'DM Sans', sans-serif;
+    font-family: "DM Sans", sans-serif;
     color: #17243A;
 }
 
@@ -2455,7 +2451,7 @@
     border: 1px solid #E8EDF5;
     border-radius: 30px;
     color: #17243A;
-    font-family: 'DM Sans', sans-serif;
+    font-family: "DM Sans", sans-serif;
     font-size: 14px;
     font-weight: 700;
 }
@@ -3349,9 +3345,7 @@
     color: var(--primary);
 }
 
-.popular-searches a:hover {
-    color: var(--primary);
-}
+
 
 /* Category section */
 
@@ -3574,9 +3568,7 @@
 
 /* Booking details */
 
-.booking-back-link:hover {
-    color: var(--primary);
-}
+
 
 .booking-eyebrow {
     color: var(--primary);
@@ -3602,9 +3594,7 @@
     background: var(--primary);
 }
 
-.booking-progress-step.active span {
-    color: var(--primary);
-}
+
 
 .booking-total-row strong {
     color: var(--primary);
@@ -3629,15 +3619,9 @@ a {
     background: #28A66A;
 }
 
-.booking-status.completed {
-    background: #E3F7EC;
-    color: #16834A;
-}
 
-.booking-status.cancelled {
-    background: #FDE8E8;
-    color: #C43D3D;
-}
+
+
 
 /* =========================================
    SERVORA PROFESSIONAL HOMEPAGE
@@ -4708,10 +4692,7 @@ a {
     background-size: auto 100%;
 }
 
-.servora-hero > .container {
-    position: relative;
-    z-index: 2;
-}
+
 
 .servora-hero .row {
     min-height: 450px;
@@ -4777,13 +4758,7 @@ a {
 
 /* SECTION HEADING */
 
-.servora-section-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 25px;
-    margin-bottom: 35px;
-}
+
 
 .servora-section-heading > div {
     max-width: 650px;
@@ -5282,4 +5257,782 @@ a {
 /* Keep service card links clean on hover */
 .featured-service-card a:hover {
     text-decoration: none !important;
+}
+
+/* =========================================
+   SERVORA HERO - FIX LEFT SPACE & RESPONSIVE
+========================================= */
+
+/* Use the available width instead of a narrow/fixed container */
+.hero-section .container,
+.servora-hero .container {
+    width: 100% !important;
+    max-width: 1320px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+/* Keep hero content aligned to the left */
+.hero-content {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0 !important;
+}
+
+/* Prevent hero text from overflowing */
+.hero-content h1 {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+/* Make the search area fit its column */
+.hero-search-box {
+    width: 100%;
+    max-width: 660px;
+    box-sizing: border-box;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+    .hero-section .container,
+    .servora-hero .container {
+        max-width: 100% !important;
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+
+    .hero-content {
+        margin-bottom: 35px !important;
+    }
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+    .hero-section .container,
+    .servora-hero .container {
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(32px, 8vw, 42px) !important;
+        line-height: 1.12 !important;
+        letter-spacing: -1.5px !important;
+    }
+
+    .hero-description {
+        font-size: 14px !important;
+        line-height: 1.7 !important;
+    }
+
+    .hero-search-box {
+        max-width: 100% !important;
+    }
+
+    .hero-trust {
+        gap: 12px !important;
+    }
+}
+
+/* =========================================
+   SERVORA HEADER - FULL WIDTH & LOGIN ONLY
+========================================= */
+
+/* Allow header to use more screen width */
+.main-header .container,
+.main-header .container-fluid {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 35px !important;
+    padding-right: 35px !important;
+}
+
+/* Keep navbar elements aligned */
+.main-header .navbar {
+    width: 100%;
+}
+
+/* Hide Get Started / Register button */
+.header-register-btn,
+.header-actions .btn-primary,
+.header-actions a[href*="register"],
+.header-actions a[href*="signup"] {
+    display: none !important;
+}
+
+/* Keep only the Login button/link */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0 !important;
+}
+
+/* Make login link clear and visible */
+.login-link {
+    display: inline-flex !important;
+    align-items: center;
+    color: var(--dark) !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Desktop spacing */
+@media (min-width: 992px) {
+    .main-header .navbar {
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .main-header .navbar-nav {
+        gap: 8px;
+    }
+}
+
+/* Smaller side spacing on mobile */
+@media (max-width: 767px) {
+    .main-header .container,
+    .main-header .container-fluid {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+}
+
+/* =========================================
+   SERVORA HEADER - FULL SCREEN WIDTH
+========================================= */
+
+.servora-main-header {
+    width: 100%;
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* Remove Bootstrap's fixed container width */
+.servora-main-header .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+
+    padding-left: 35px !important;
+    padding-right: 35px !important;
+}
+
+/* Navbar uses the complete available width */
+.servora-main-header .navbar {
+    width: 100%;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+/* Keep logo from shrinking */
+.servora-main-header .navbar-brand {
+    flex-shrink: 0;
+}
+
+/* Navigation alignment */
+.servora-main-header .servora-nav {
+    align-items: center;
+}
+
+/* Header right side */
+.servora-main-header .servora-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+}
+
+/* Search box */
+.servora-main-header .servora-header-search {
+    width: 250px;
+    max-width: 25vw;
+}
+
+/* Tablet and mobile spacing */
+@media (max-width: 1199px) {
+    .servora-main-header .container {
+        padding-left: 22px !important;
+        padding-right: 22px !important;
+    }
+
+    .servora-main-header .servora-header-actions {
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .servora-main-header .servora-header-search {
+        max-width: 100%;
+    }
+}
+
+/* Small mobile screens */
+@media (max-width: 575px) {
+    .servora-main-header .container {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+}
+
+
+/* =========================================================
+   SERVORA HERO - RESPONSIVE FIX FOR DESKTOP, TABLET & MOBILE
+   Text and hero image stay together in one hero section.
+========================================================= */
+
+/* Remove horizontal overflow */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* Main hero section */
+.servora-hero {
+    position: relative;
+    width: 100%;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 25px 0 30px !important;
+
+    display: block !important;
+    overflow: hidden;
+
+    background-color: #ffffff;
+    background-image: url("../images/servora-hero.png");
+    background-repeat: no-repeat;
+
+    /* Image stays on the right */
+    background-position: right center;
+
+    /* Image scales according to hero height */
+    background-size: auto 95%;
+}
+
+/* Hero container */
+.servora-hero > .container {
+    position: relative;
+    z-index: 2;
+}
+
+/* Hero row */
+.servora-hero .row {
+    display: flex;
+    align-items: center;
+
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+/* Hero text */
+.servora-hero-content {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 650px;
+
+    margin: 0 !important;
+    padding: 25px 0 !important;
+}
+
+/* Hero heading */
+.servora-hero h1 {
+    max-width: 650px;
+
+    font-size: clamp(38px, 4.2vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -1.7px;
+
+    margin: 15px 0 20px;
+}
+
+/* Hero description */
+.servora-hero-description {
+    max-width: 550px;
+
+    font-size: clamp(14px, 1.3vw, 17px);
+    line-height: 1.7;
+
+    margin-bottom: 20px;
+}
+
+/* Search area */
+.servora-search-form {
+    width: 100%;
+    max-width: 650px;
+    margin-top: 20px;
+}
+
+.servora-search-fields {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.servora-search-field {
+    min-width: 0;
+}
+
+.servora-search-field input {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Trust items */
+.servora-hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 12px 20px;
+    margin-top: 22px;
+}
+
+
+/* =========================================================
+   TABLETS
+   iPad Mini portrait, Surface Pro portrait, etc.
+   Keep text and image side by side.
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 991px) {
+
+    .servora-hero {
+        min-height: 520px !important;
+        padding: 20px 0 !important;
+
+        background-position: right center;
+
+        /*
+           Keep the image on the right side.
+           Do not move it to the bottom.
+        */
+        background-size: 48% auto;
+    }
+
+    .servora-hero .row {
+        min-height: 480px !important;
+        align-items: center;
+    }
+
+    .servora-hero-content {
+        width: 58%;
+        max-width: 58%;
+
+        padding: 20px 0 !important;
+    }
+
+    .servora-hero h1 {
+        font-size: clamp(34px, 4.5vw, 44px);
+        line-height: 1.12;
+        letter-spacing: -1.2px;
+
+        margin: 12px 0 16px;
+    }
+
+    .servora-hero-description {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .servora-search-form {
+        max-width: 100%;
+        margin-top: 18px;
+    }
+
+    .servora-search-fields {
+        flex-wrap: wrap;
+        padding: 8px;
+    }
+
+    .servora-search-field {
+        flex: 1 1 100%;
+        padding: 10px;
+    }
+
+    .servora-search-field.location-field {
+        border-left: none;
+        border-top: 1px solid #E5E5E5;
+    }
+
+    .servora-search-fields button {
+        width: 100%;
+        margin-top: 5px;
+        padding: 13px 16px;
+    }
+
+    .servora-hero-trust {
+        gap: 10px 15px;
+        margin-top: 18px;
+    }
+
+    .servora-hero-trust div {
+        font-size: 11px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+   Below 768px, image moves below the text but stays
+   inside the same hero section.
+========================================================= */
+
+@media (max-width: 767px) {
+
+    .servora-hero {
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 15px 0 0 !important;
+
+        background-position: right bottom;
+        background-size: min(100%, 420px) auto;
+    }
+
+    .servora-hero .row {
+        min-height: 0 !important;
+        height: auto !important;
+
+        align-items: flex-start;
+    }
+
+    .servora-hero-content {
+        width: 100%;
+        max-width: 100%;
+
+        padding: 10px 0 25px !important;
+    }
+
+    .servora-hero h1 {
+        font-size: clamp(32px, 7.5vw, 42px);
+        line-height: 1.12;
+        letter-spacing: -1px;
+
+        margin: 12px 0 16px;
+    }
+
+    .servora-hero-description {
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .servora-search-form {
+        max-width: 100%;
+        margin-top: 18px;
+    }
+
+    .servora-search-fields {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+
+        padding: 9px;
+    }
+
+    .servora-search-field {
+        width: 100%;
+        flex: 1 1 100%;
+
+        padding: 12px 10px;
+    }
+
+    .servora-search-field.location-field {
+        border-left: none;
+        border-top: 1px solid #E5E5E5;
+    }
+
+    .servora-search-fields button {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .servora-hero-trust {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 10px;
+        margin-top: 18px;
+    }
+}
+
+
+/* =========================================================
+   SMALL MOBILE PHONES
+========================================================= */
+
+@media (max-width: 400px) {
+
+    .servora-hero h1 {
+        font-size: 32px;
+    }
+
+    .servora-hero {
+        background-size: 100% auto;
+    }
+
+    .servora-hero-content {
+        padding-bottom: 20px !important;
+    }
+
+}
+
+/* =========================================================
+   SERVORA - PREMIUM SERVICES DROPDOWN
+   Improves dropdown colors, spacing, and appearance
+========================================================= */
+
+/* Dropdown menu */
+.servora-main-header .dropdown-menu {
+    min-width: 240px;
+    padding: 10px;
+    margin-top: 10px !important;
+
+    background: #ffffff;
+    border: 1px solid #E8EAF0;
+    border-radius: 14px;
+
+    box-shadow: 0 14px 35px rgba(14, 26, 48, 0.12);
+
+    overflow: hidden;
+}
+
+/* Dropdown links */
+.servora-main-header .dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+
+    padding: 11px 14px;
+    margin-bottom: 3px;
+
+    color: #29384E;
+    font-size: 14px;
+    font-weight: 500;
+
+    border-radius: 9px;
+    background: transparent;
+
+    transition: all 0.2s ease;
+}
+
+/* Remove spacing from last item */
+.servora-main-header .dropdown-menu .dropdown-item:last-child {
+    margin-bottom: 0;
+}
+
+/* Hover effect */
+.servora-main-header .dropdown-menu .dropdown-item:hover,
+.servora-main-header .dropdown-menu .dropdown-item:focus {
+    color: #D21216;
+    background: #FFF1F1;
+
+    padding-left: 18px;
+}
+
+/* Active dropdown item */
+.servora-main-header .dropdown-menu .dropdown-item.active,
+.servora-main-header .dropdown-menu .dropdown-item:active {
+    color: #D21216;
+    background: #FFF1F1;
+    font-weight: 600;
+}
+
+/* Dropdown divider */
+.servora-main-header .dropdown-menu .dropdown-divider {
+    border-color: #E8EAF0;
+    margin: 8px 5px;
+}
+
+/* Services dropdown button */
+.servora-main-header .nav-item.dropdown > .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Dropdown arrow */
+.servora-main-header .nav-item.dropdown > .nav-link::after {
+    margin-left: 4px;
+    transition: transform 0.2s ease;
+}
+
+/* Rotate arrow when dropdown is open */
+.servora-main-header .nav-item.dropdown.show > .nav-link::after {
+    transform: rotate(180deg);
+}
+
+/* Dropdown animation */
+.servora-main-header .dropdown-menu.show {
+    animation: servoraDropdownAppear 0.18s ease;
+}
+
+@keyframes servoraDropdownAppear {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile dropdown */
+@media (max-width: 991px) {
+    .servora-main-header .dropdown-menu {
+        margin-top: 5px !important;
+        border-radius: 12px;
+        box-shadow: none;
+        border: 1px solid #E8EAF0;
+    }
+}
+/* =========================================
+   EXPLORE ALL SERVICES SECTION
+========================================= */
+
+.explore-services-content {
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    padding: 38px 25px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(23, 36, 58, 0.05);
+    margin-top: 25px;
+}
+
+.explore-services-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 18px;
+    background: #fff0f0;
+    color: #d21216;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    margin: 0 auto 18px;
+}
+
+.explore-services-content h3 {
+    color: #17243a;
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.explore-services-content p {
+    max-width: 650px;
+    margin: 0 auto 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.explore-services-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #d21216;
+    color: #ffffff;
+    padding: 12px 22px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+.explore-services-button:hover {
+    background: #ad1014;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 576px) {
+    .explore-services-content {
+        padding: 28px 18px;
+    }
+
+    .explore-services-content h3 {
+        font-size: 20px;
+    }
+}
+
+/* =========================================
+   SERVORA RED LOGIN BUTTON
+========================================= */
+
+
+/* =========================================
+   SERVORA RED LOGIN BUTTON
+========================================= */
+
+.servora-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 11px 24px;
+
+    background: #E53935;
+    color: #ffffff !important;
+
+    border: 1px solid #E53935;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+
+    white-space: nowrap;
+
+    box-shadow: 0 5px 15px rgba(229, 57, 53, 0.20);
+
+    transition: all 0.2s ease;
+}
+
+/* Hover effect */
+.servora-login-link:hover {
+    background: #C62828;
+    border-color: #C62828;
+    color: #ffffff !important;
+
+    box-shadow: 0 7px 18px rgba(229, 57, 53, 0.28);
+
+    transform: translateY(-1px);
+}
+
+/* Keyboard focus */
+.servora-login-link:focus-visible {
+    outline: 3px solid rgba(229, 57, 53, 0.30);
+    outline-offset: 3px;
+}
+
+/* Hover effect */
+.servora-login-link:hover {
+    background: #C62828;
+    border-color: #C62828;
+    color: #ffffff !important;
+
+    box-shadow: 0 7px 18px rgba(229, 57, 53, 0.28);
+
+    transform: translateY(-1px);
+}
+
+/* Keyboard focus */
+.servora-login-link:focus-visible {
+    outline: 3px solid rgba(229, 57, 53, 0.30);
+    outline-offset: 3px;
 }

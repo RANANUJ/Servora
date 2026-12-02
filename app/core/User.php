@@ -34,21 +34,66 @@ class User extends Model
     }
 
     // Create a new customer account
-    public function create($name, $email, $phone, $password)
-    {
-        $sql = "INSERT INTO users
-                (name, email, phone, password, role, status)
-                VALUES
-                (:name, :email, :phone, :password, 'customer', 'active')";
+   
+    // Create a new user account
+    public function create(
+        $name,
+        $email,
+        $phone,
+        $password,
+        $role = 'customer'
+    ) {
+
+        // Public registration may create only customer or provider accounts.
+        // Admin accounts must never be created through public registration.
+        if (!in_array($role, ['customer', 'provider'], true)) {
+            throw new InvalidArgumentException(
+                'Invalid account type selected.'
+            );
+        }
+
+        // Hash the password before storing it in the database.
+        $hashedPassword = password_hash(
+            $password,
+            PASSWORD_DEFAULT
+        );
+
+        // Insert the new user account.
+        $sql = "
+            INSERT INTO users (
+                name,
+                email,
+                phone,
+                password,
+                role,
+                status,
+                created_at,
+                updated_at
+            )
+            VALUES (
+                :name,
+                :email,
+                :phone,
+                :password,
+                :role,
+                'active',
+                NOW(),
+                NOW()
+            )
+        ";
 
         $stmt = $this->db->prepare($sql);
 
-        return $stmt->execute([
+        $stmt->execute([
             ':name' => $name,
             ':email' => $email,
             ':phone' => $phone,
-            ':password' => password_hash($password, PASSWORD_DEFAULT)
+            ':password' => $hashedPassword,
+            ':role' => $role
         ]);
+
+        // Return the ID of the newly created user.
+        return (int) $this->db->lastInsertId();
     }
 
     // Check whether another user already uses this email

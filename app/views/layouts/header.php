@@ -58,15 +58,6 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
     }
 }
 
-// Header action
-$postServiceUrl = $hasProviderProfile
-    ? APP_URL . '/provider/services/create'
-    : $providerAccountUrl;
-
-$postServiceLabel = $hasProviderProfile
-    ? 'Post Service'
-    : 'Become a Provider';
-
 ?>
 
 <!DOCTYPE html>
@@ -144,6 +135,7 @@ $postServiceLabel = $hasProviderProfile
                 <!-- MAIN NAVIGATION -->
                 <ul class="navbar-nav servora-nav mx-auto">
 
+                    <!-- HOME -->
                     <li class="nav-item">
                         <a class="nav-link active"
                            href="<?= APP_URL ?>/">
@@ -151,14 +143,15 @@ $postServiceLabel = $hasProviderProfile
                         </a>
                     </li>
 
+                    <!-- SERVICES -->
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="<?= APP_URL ?>/#services">
+                           href="<?= APP_URL ?>/services">
                             Services
-                            <i class="bi bi-chevron-down"></i>
                         </a>
                     </li>
 
+                    <!-- HOW IT WORKS -->
                     <li class="nav-item">
                         <a class="nav-link"
                            href="<?= APP_URL ?>/#how-it-works">
@@ -166,6 +159,7 @@ $postServiceLabel = $hasProviderProfile
                         </a>
                     </li>
 
+                    <!-- ABOUT -->
                     <li class="nav-item">
                         <a class="nav-link"
                            href="<?= APP_URL ?>/#about">
@@ -173,6 +167,7 @@ $postServiceLabel = $hasProviderProfile
                         </a>
                     </li>
 
+                    <!-- CONTACT -->
                     <li class="nav-item">
                         <a class="nav-link"
                            href="<?= APP_URL ?>/#contact">
@@ -207,7 +202,7 @@ $postServiceLabel = $hasProviderProfile
 
                         <!-- NOTIFICATIONS SHORTCUT -->
                         <a
-                            href="<?= htmlspecialchars($dashboardUrl) ?>"
+                            href="<?= htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8') ?>"
                             class="servora-notification-link"
                             aria-label="Open dashboard">
 
@@ -250,9 +245,10 @@ $postServiceLabel = $hasProviderProfile
                                     <hr class="dropdown-divider">
                                 </li>
 
+                                <!-- DASHBOARD -->
                                 <li>
                                     <a class="dropdown-item"
-                                       href="<?= htmlspecialchars($dashboardUrl) ?>">
+                                       href="<?= htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8') ?>">
 
                                         <i class="bi bi-grid me-2"></i>
                                         My Dashboard
@@ -260,11 +256,12 @@ $postServiceLabel = $hasProviderProfile
                                     </a>
                                 </li>
 
+                                <!-- PROVIDER ACCOUNT -->
                                 <?php if ($headerUserRole !== 'admin'): ?>
 
                                     <li>
                                         <a class="dropdown-item"
-                                           href="<?= htmlspecialchars($providerAccountUrl) ?>">
+                                           href="<?= htmlspecialchars($providerAccountUrl, ENT_QUOTES, 'UTF-8') ?>">
 
                                             <i class="bi bi-briefcase me-2"></i>
 
@@ -279,6 +276,7 @@ $postServiceLabel = $hasProviderProfile
                                     <hr class="dropdown-divider">
                                 </li>
 
+                                <!-- LOGOUT -->
                                 <li>
                                     <a class="dropdown-item logout-menu-item"
                                        href="<?= APP_URL ?>/logout">
@@ -295,31 +293,12 @@ $postServiceLabel = $hasProviderProfile
 
                     <?php else: ?>
 
-                        <a href="<?= APP_URL ?>/login"
-                           class="servora-login-link">
-                            Log In
-                        </a>
-
-                    <?php endif; ?>
-
-                    <!-- PRIMARY HEADER ACTION -->
-                    <?php if ($headerUserRole !== 'admin'): ?>
-
+                        <!-- LOGIN BUTTON -->
                         <a
-                            href="<?= htmlspecialchars(
-                                $isLoggedIn
-                                    ? $postServiceUrl
-                                    : APP_URL . '/register'
-                            ) ?>"
-                            class="servora-post-service-btn">
+                            href="<?= APP_URL ?>/login"
+                            class="servora-login-link">
 
-                            <?= htmlspecialchars(
-                                $isLoggedIn
-                                    ? $postServiceLabel
-                                    : 'Get Started'
-                            ) ?>
-
-                            <i class="bi bi-arrow-up-right"></i>
+                            Log In
 
                         </a>
 
@@ -336,5 +315,3 @@ $postServiceLabel = $hasProviderProfile
 </header>
 
 <!-- PAGE CONTENT STARTS BELOW -->
-</body>
-</html>

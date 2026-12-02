@@ -49,6 +49,68 @@ class Router
         // Treat an empty path as the homepage
         $uri = $uri ?: '/';
 
+        // Restrict pending and rejected provider applicants.
+        if (
+            !empty($_SESSION['user_id']) &&
+            ($_SESSION['user_role'] ?? '') === 'provider'
+        ) {
+
+            $providerModel = new Provider();
+
+            $provider = $providerModel->findByUserId(
+                $_SESSION['user_id']
+            );
+
+            // These routes are allowed while the application
+            // is pending or rejected.
+            $allowedRoutes = [
+                'GET' => [
+                    '/provider/application/status',
+                    '/provider/application/edit'
+                ],
+                'POST' => [
+                    '/provider/application/resubmit'
+                ]
+            ];
+
+            // Allow logout using either GET or POST.
+            if (
+                $uri === '/logout' &&
+                in_array($method, ['GET', 'POST'], true)
+            ) {
+                // Logout is always allowed.
+            } else {
+
+                $isAllowedRoute =
+                    isset($allowedRoutes[$method]) &&
+                    in_array(
+                        $uri,
+                        $allowedRoutes[$method],
+                        true
+                    );
+
+                // If the provider application is missing,
+                // pending, or rejected, restrict access.
+                if (
+                    !$provider ||
+                    in_array(
+                        $provider['application_status'] ?? 'pending',
+                        ['pending', 'rejected'],
+                        true
+                    )
+                ) {
+                    if (!$isAllowedRoute) {
+                        header(
+                            'Location: ' .
+                            APP_URL .
+                            '/provider/application/status'
+                        );
+                        exit;
+                    }
+                }
+            }
+        }
+
         // Find the matching route
         $callback = $this->routes[$method][$uri] ?? null;
 

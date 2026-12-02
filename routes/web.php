@@ -216,6 +216,66 @@ $router->post('/provider/services/delete', function () {
     $controller->deleteService();
 });
 
+
+$router->get(
+    '/provider/application/status',
+    [new ProviderApplicationController(), 'status']
+);
+
+
+$adminController = new AdminController();
+
+$router->get(
+    '/admin/dashboard',
+    [$adminController, 'dashboard']
+);
+
+$router->get(
+    '/admin/provider-applications',
+    [$adminController, 'providerApplications']
+);
+
+$router->get(
+    '/admin/provider-application/details',
+    [$adminController, 'providerApplicationDetails']
+);
+
+$router->post(
+    '/admin/provider-application/approve',
+    [$adminController, 'approveProviderApplication']
+);
+
+$router->post(
+    '/admin/provider-application/reject',
+    [$adminController, 'rejectProviderApplication']
+);
+
+
+// Customer bookings
+$router->get('/dashboard/bookings', function () {
+    $controller = new DashboardController();
+    $controller->myBookings();
+});
+
+// Customer notifications
+$router->get('/dashboard/notifications', function () {
+    $controller = new DashboardController();
+    $controller->notifications();
+});
+
+// Mark one notification as read
+$router->post('/dashboard/notifications/read', function () {
+    $controller = new DashboardController();
+    $controller->markNotificationRead();
+});
+
+// Mark all notifications as read
+$router->post('/dashboard/notifications/read-all', function () {
+    $controller = new DashboardController();
+    $controller->markAllNotificationsRead();
+});
+
+
 // Handle user logout
 $router->get('/logout', function () {
 

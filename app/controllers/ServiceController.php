@@ -3,36 +3,110 @@
 
 class ServiceController extends Controller
 {
-    // Display category services or search results
+    /*
+    |--------------------------------------------------------------------------
+    | Load main categories and their subcategories
+    |--------------------------------------------------------------------------
+    */
+
+    private function getCategoryData()
+    {
+        global $pdo;
+
+        $query = $pdo->prepare("
+            SELECT id, name, slug, parent_id
+            FROM categories
+            ORDER BY name ASC
+        ");
+
+        $query->execute();
+
+        $allCategories = $query->fetchAll(PDO::FETCH_ASSOC);
+
+        $mainCategories = [];
+        $subcategories = [];
+
+        // First, collect main categories.
+        foreach ($allCategories as $category) {
+
+            $parentId = (int) ($category['parent_id'] ?? 0);
+
+            if ($parentId === 0) {
+
+                $category['id'] = (int) $category['id'];
+                $category['parent_id'] = 0;
+                $category['subcategories'] = [];
+
+                $mainCategories[$category['id']] = $category;
+            }
+        }
+
+        // Next, collect subcategories and attach them to parents.
+        foreach ($allCategories as $category) {
+
+            $parentId = (int) ($category['parent_id'] ?? 0);
+
+            if ($parentId > 0) {
+
+                $category['id'] = (int) $category['id'];
+                $category['parent_id'] = $parentId;
+
+                $subcategories[] = $category;
+
+                if (isset($mainCategories[$parentId])) {
+                    $mainCategories[$parentId]['subcategories'][] = $category;
+                }
+            }
+        }
+
+        return [
+            'categories' => array_values($mainCategories),
+            'subcategories' => $subcategories
+        ];
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display category services or search results
+    |--------------------------------------------------------------------------
+    */
+
     public function index()
     {
         $searchQuery = trim($_GET['q'] ?? '');
         $location = trim($_GET['location'] ?? '');
         $categorySlug = trim($_GET['category'] ?? '');
 
-        // SEARCH SERVICES
+        $categoryData = $this->getCategoryData();
+
+        $categories = $categoryData['categories'];
+        $mainCategories = $categories;
+        $subcategories = $categoryData['subcategories'];
+
+        /*
+        |--------------------------------------------------------------------------
+        | SEARCH SERVICES
+        |--------------------------------------------------------------------------
+        */
+
+        
+        // SEARCH SERVICES - USE THE SAME SERVICES LISTING SCREEN
         if ($searchQuery !== '') {
 
-            // Basic input limits
-            if (strlen($searchQuery) > 100) {
-                $searchQuery = substr($searchQuery, 0, 100);
-            }
-
-            if (strlen($location) > 100) {
-                $location = substr($location, 0, 100);
-            }
+            $searchQuery = substr($searchQuery, 0, 100);
+            $location = substr($location, 0, 100);
 
             $serviceModel = new Service();
 
-            // Search active services using original spelling
             $services = $serviceModel->searchServices(
                 $searchQuery,
                 $location
             );
 
-            // Prepare spelling suggestion
             $suggestion = null;
 
+            // Find a spelling suggestion if no services are found
             if (empty($services)) {
 
                 $searchableTerms = $serviceModel->getSearchableTerms();
@@ -44,7 +118,6 @@ class ServiceController extends Controller
 
                 foreach ($searchableTerms as $term) {
 
-                    // Support both string terms and database rows
                     if (is_array($term)) {
                         $term = $term['title']
                             ?? $term['name']
@@ -60,33 +133,25 @@ class ServiceController extends Controller
 
                     $normalizedTerm = strtolower($term);
 
-                    // Ignore exact matches
                     if ($normalizedTerm === $normalizedQuery) {
                         continue;
                     }
 
-                    // Ignore very different term lengths
-                    $lengthDifference = abs(
-                        strlen($normalizedQuery) -
-                        strlen($normalizedTerm)
-                    );
-
-                    if ($lengthDifference > 3) {
+                    if (
+                        abs(
+                            strlen($normalizedQuery) -
+                            strlen($normalizedTerm)
+                        ) > 3
+                    ) {
                         continue;
                     }
 
-                    // Compare complete search term
                     $distance = levenshtein(
                         $normalizedQuery,
                         $normalizedTerm
                     );
 
-                    // Also compare individual words
-                    // Example: "AC repir" -> "AC Repair"
-                    $words = preg_split(
-                        '/\s+/',
-                        $normalizedTerm
-                    );
+                    $words = preg_split('/\s+/', $normalizedTerm);
 
                     foreach ($words as $word) {
 
@@ -99,19 +164,16 @@ class ServiceController extends Controller
                             $word
                         );
 
-                        if ($wordDistance < $distance) {
-                            $distance = $wordDistance;
-                        }
+                        $distance = min($distance, $wordDistance);
                     }
 
-                    // Keep the closest matching term
                     if ($distance < $bestDistance) {
+
                         $bestDistance = $distance;
                         $bestSuggestion = $term;
                     }
                 }
 
-                // Allow reasonable spelling mistakes
                 $queryLength = strlen($normalizedQuery);
 
                 if ($queryLength <= 3) {
@@ -122,21 +184,12 @@ class ServiceController extends Controller
                     $allowedDistance = 3;
                 }
 
-                // Set suggestion if it is close enough
                 if (
                     $bestSuggestion !== null &&
-                    $bestDistance <= $allowedDistance &&
-                    strtolower($bestSuggestion) !== $normalizedQuery
+                    $bestDistance <= $allowedDistance
                 ) {
-                    $suggestion = $bestSuggestion;
-                }
 
-                /*
-                 * IMPORTANT:
-                 * Search again using the suggested term.
-                 * This is what allows typo searches to show results.
-                 */
-                if (!empty($suggestion)) {
+                    $suggestion = $bestSuggestion;
 
                     $services = $serviceModel->searchServices(
                         $suggestion,
@@ -145,29 +198,58 @@ class ServiceController extends Controller
                 }
             }
 
-            // Display search results
-            $this->view('services.search', [
+            // IMPORTANT: Render the SAME services.index page
+            $this->view('services.index', [
                 'pageTitle' => 'Search Services',
-                'searchQuery' => $searchQuery,
-                'location' => $location,
+
+                'category' => null,
+
+                'categories' => $categories,
+                'mainCategories' => $mainCategories,
+                'subcategories' => $subcategories,
+
                 'services' => $services,
+
+                'searchQuery' => $searchQuery,
+                'searchLocation' => $location,
+
                 'suggestion' => $suggestion
             ]);
 
             return;
         }
 
-        // EXISTING CATEGORY BROWSING
+        /*
+        |--------------------------------------------------------------------------
+        | ALL SERVICES
+        |--------------------------------------------------------------------------
+        */
+
         if ($categorySlug === '') {
+
+            $serviceModel = new Service();
+
+            $services = $serviceModel->searchServices('', '');
 
             $this->view('services.index', [
                 'pageTitle' => 'Browse Services',
                 'category' => null,
-                'services' => []
+                'categories' => $categories,
+                'mainCategories' => $mainCategories,
+                'subcategories' => $subcategories,
+                'services' => $services,
+                'searchQuery' => '',
+                'searchLocation' => ''
             ]);
 
             return;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | CATEGORY PAGE
+        |--------------------------------------------------------------------------
+        */
 
         $categoryModel = new Category();
 
@@ -195,12 +277,22 @@ class ServiceController extends Controller
         $this->view('services.index', [
             'pageTitle' => $category['name'] . ' Services',
             'category' => $category,
-            'services' => $services
+            'categories' => $categories,
+            'mainCategories' => $mainCategories,
+            'subcategories' => $subcategories,
+            'services' => $services,
+            'searchQuery' => '',
+            'searchLocation' => ''
         ]);
     }
 
 
-    // Display complete details of one service
+    /*
+    |--------------------------------------------------------------------------
+    | Display service details
+    |--------------------------------------------------------------------------
+    */
+
     public function details()
     {
         $serviceId = filter_var(
@@ -234,19 +326,12 @@ class ServiceController extends Controller
             return;
         }
 
-        // Fetch published customer reviews
         $reviewModel = new Review();
 
-        $reviews = $reviewModel->getPublishedByServiceId(
-            $serviceId
-        );
+        $reviews = $reviewModel->getPublishedByServiceId($serviceId);
 
-        // Fetch average rating and review count
-        $ratingSummary = $reviewModel->getServiceRatingSummary(
-            $serviceId
-        );
+        $ratingSummary = $reviewModel->getServiceRatingSummary($serviceId);
 
-        // Display service details and customer reviews
         $this->view('services.details', [
             'pageTitle' => $service['title'],
             'service' => $service,

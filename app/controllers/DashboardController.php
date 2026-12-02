@@ -3,285 +3,229 @@
 
 class DashboardController extends Controller
 {
-    // Display customer dashboard
-   
-// Display customer dashboard
-
-public function index()
-{
-    if (empty($_SESSION['user_id'])) {
-        $this->redirect(APP_URL . '/login');
-    }
-
-    $userModel = new User();
-
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    if (!$user) {
-        $_SESSION = [];
-        session_destroy();
-
-        $this->redirect(APP_URL . '/login');
-    }
-
-    if ($user['role'] === 'admin') {
-        $this->redirect(APP_URL . '/admin/dashboard');
-    }
-
-    if ($user['status'] !== 'active') {
-        $_SESSION = [];
-        session_destroy();
-
-        $this->redirect(APP_URL . '/login');
-    }
-
-    $_SESSION['user_name'] = $user['name'];
-
-    // Load provider profile if one exists
-    $providerModel = new Provider();
-
-    $provider = $providerModel->findByUserId($user['id']);
-
-    // Load bookings belonging to this customer
-    $bookingModel = new Booking();
-
-    $bookings = $bookingModel->getBookingsByCustomer($user['id']);
-
-    // Display customer dashboard
-    $this->view('dashboard.index', [
-        'user' => $user,
-        'provider' => $provider,
-        'bookings' => $bookings
-    ]);
-}
-
-   
-// Display Become a Provider page
-
-// Display Become a Provider page
-
-
-public function becomeProvider()
-{
-    if (empty($_SESSION['user_id'])) {
-        $this->redirect(APP_URL . '/login');
-        return;
-    }
-
-    $userModel = new User();
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    if (!$user || $user['status'] !== 'active') {
-        $this->redirect(APP_URL . '/login');
-        return;
-    }
-
-    if ($user['role'] === 'admin') {
-        $this->redirect(APP_URL . '/admin/dashboard');
-        return;
-    }
-
-    $providerModel = new Provider();
-    $existingProvider = $providerModel->findByUserId($user['id']);
-
-    if ($existingProvider) {
-
-        if ($existingProvider['status'] === 'active') {
-            $this->redirect(APP_URL . '/provider/dashboard');
-            return;
+    /**
+     * Check whether the logged-in user can access customer pages.
+     */
+    private function getActiveCustomer()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->redirect(APP_URL . '/login');
+            exit;
         }
 
-        if ($existingProvider['status'] === 'inactive') {
-            $_SESSION['error'] = 'Your provider account is inactive. Please reactivate it to continue.';
-            $this->redirect(APP_URL . '/dashboard');
-            return;
+        $userModel = new User();
+        $user = $userModel->findById($_SESSION['user_id']);
+
+        if (!$user) {
+            $_SESSION = [];
+            session_destroy();
+
+            $this->redirect(APP_URL . '/login');
+            exit;
         }
 
-        if ($existingProvider['status'] === 'suspended') {
-            $_SESSION['error'] = 'Your provider account is suspended. Please contact support.';
-            $this->redirect(APP_URL . '/dashboard');
-            return;
+        if ($user['role'] === 'admin') {
+            $this->redirect(APP_URL . '/admin/dashboard');
+            exit;
         }
+
+        if ($user['status'] !== 'active') {
+            $_SESSION = [];
+            session_destroy();
+
+            $this->redirect(APP_URL . '/login');
+            exit;
+        }
+
+        $_SESSION['user_name'] = $user['name'];
+
+        return $user;
     }
 
-    $categoryModel = new Category();
-    $categories = $categoryModel->getMainCategories();
+    /**
+     * Display the customer dashboard.
+     */
+    public function index()
+    {
+        $user = $this->getActiveCustomer();
 
-    $this->view('provider.become', [
-        'user' => $user,
-        'categories' => $categories
-    ]);
-}
+        $bookingModel = new Booking();
+        $reviewModel = new Review();
+        $notificationModel = new Notification();
 
+        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
+        $reviews = $reviewModel->getByCustomerId($user['id']);
 
-public function becomeProviderSubmit()
-{
-    // Check login
-    if (empty($_SESSION['user_id'])) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please log in to continue.'
-        ], 401);
-    }
-
-    // Verify CSRF token
-    if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-        $this->json([
-            'success' => false,
-            'message' => 'Invalid security token. Please refresh the page.'
-        ], 403);
-    }
-
-    // Get logged-in user
-    $userModel = new User();
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    if (!$user || $user['status'] !== 'active') {
-        $this->json([
-            'success' => false,
-            'message' => 'Your account is not available.'
-        ], 403);
-    }
-
-    if ($user['role'] === 'admin') {
-        $this->json([
-            'success' => false,
-            'message' => 'Admin accounts cannot register as providers.'
-        ], 403);
-    }
-
-    // Get submitted form values
-    $businessName = trim($_POST['business_name'] ?? '');
-    $mainCategoryId = filter_var(
-        $_POST['main_category_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-    $categoryId = filter_var(
-        $_POST['category_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-
-    $description = trim($_POST['description'] ?? '');
-    $address = trim($_POST['address'] ?? '');
-    $city = trim($_POST['city'] ?? '');
-    $state = trim($_POST['state'] ?? '');
-    $pincode = trim($_POST['pincode'] ?? '');
-
-    // Validate business name
-    if ($businessName === '' || strlen($businessName) > 150) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please enter a valid business name.'
-        ], 422);
-    }
-
-    // Validate main category and subcategory IDs
-    if (
-        !$mainCategoryId ||
-        $mainCategoryId <= 0 ||
-        !$categoryId ||
-        $categoryId <= 0
-    ) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please select a valid main category and subcategory.'
-        ], 422);
-    }
-
-    // Verify that the selected subcategory belongs to the selected main category
-    $categoryModel = new Category();
-
-    if (!$categoryModel->subcategoryBelongsToParent(
-        $categoryId,
-        $mainCategoryId
-    )) {
-        $this->json([
-            'success' => false,
-            'message' => 'The selected subcategory does not belong to the selected main category.'
-        ], 422);
-    }
-
-    // Validate description
-    if (strlen($description) < 30 || strlen($description) > 2000) {
-        $this->json([
-            'success' => false,
-            'message' => 'Description must contain between 30 and 2000 characters.'
-        ], 422);
-    }
-
-    // Validate address
-    if ($address === '' || strlen($address) > 255) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please enter a valid business address.'
-        ], 422);
-    }
-
-    // Validate city
-    if ($city === '' || strlen($city) > 100) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please enter a valid city.'
-        ], 422);
-    }
-
-    // Validate state
-    if ($state === '' || strlen($state) > 100) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please enter a valid state.'
-        ], 422);
-    }
-
-    // Validate Indian PIN code
-    if (!preg_match('/^[0-9]{6}$/', $pincode)) {
-        $this->json([
-            'success' => false,
-            'message' => 'Please enter a valid 6-digit PIN code.'
-        ], 422);
-    }
-
-    $providerModel = new Provider();
-
-    // Prevent duplicate provider profiles
-    if ($providerModel->findByUserId($user['id'])) {
-        $this->json([
-            'success' => false,
-            'message' => 'You already have a provider profile.'
-        ], 409);
-    }
-
-    try {
-
-        // Create provider profile with selected subcategory
-        $providerModel->create(
+        $notifications = $notificationModel->getRecentByUserId(
             $user['id'],
-            $categoryId,
-            $businessName,
-            $description,
-            $address,
-            $city,
-            $state,
-            $pincode
+            5
+        );
+
+        $unreadNotifications = $notificationModel->countUnreadByUserId(
+            $user['id']
+        );
+
+        $totalBookings = count($bookings);
+        $pendingBookings = 0;
+        $completedBookings = 0;
+
+        foreach ($bookings as $booking) {
+            if ($booking['status'] === 'pending') {
+                $pendingBookings++;
+            }
+
+            if ($booking['status'] === 'completed') {
+                $completedBookings++;
+            }
+        }
+
+        $this->view('dashboard.index', [
+            'user' => $user,
+            'bookings' => $bookings,
+            'reviews' => $reviews,
+            'notifications' => $notifications,
+            'unreadNotifications' => $unreadNotifications,
+            'totalBookings' => $totalBookings,
+            'pendingBookings' => $pendingBookings,
+            'completedBookings' => $completedBookings,
+            'totalReviews' => count($reviews)
+        ]);
+    }
+
+    /**
+     * Display all customer bookings.
+     */
+    public function myBookings()
+    {
+        $user = $this->getActiveCustomer();
+
+        $bookingModel = new Booking();
+
+        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
+
+        $this->view('dashboard.my-bookings', [
+            'user' => $user,
+            'bookings' => $bookings
+        ]);
+    }
+
+    /**
+     * Display customer notifications.
+     */
+    public function notifications()
+    {
+        $user = $this->getActiveCustomer();
+
+        $notificationModel = new Notification();
+
+        $notifications = $notificationModel->getByUserId($user['id']);
+
+        $unreadNotifications = $notificationModel->countUnreadByUserId(
+            $user['id']
+        );
+
+        $this->view('dashboard.notifications', [
+            'user' => $user,
+            'notifications' => $notifications,
+            'unreadNotifications' => $unreadNotifications
+        ]);
+    }
+
+    /**
+     * Mark one notification as read.
+     */
+    public function markNotificationRead()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ], 403);
+        }
+
+        $notificationId = filter_var(
+            $_POST['notification_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$notificationId || $notificationId <= 0) {
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid notification.'
+            ], 422);
+        }
+
+        $notificationModel = new Notification();
+
+        $updated = $notificationModel->markAsRead(
+            $notificationId,
+            $_SESSION['user_id']
         );
 
         $this->json([
             'success' => true,
-            'message' => 'Your provider profile has been created successfully.'
+            'message' => $updated
+                ? 'Notification marked as read.'
+                : 'Notification was already read or does not exist.'
         ]);
+    }
 
-    } catch (Throwable $e) {
+    /**
+     * Mark all notifications as read.
+     */
+    public function markAllNotificationsRead()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
+        }
 
-        error_log($e->getMessage());
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ], 403);
+        }
+
+        $notificationModel = new Notification();
+
+        $notificationModel->markAllAsRead($_SESSION['user_id']);
 
         $this->json([
-            'success' => false,
-            'message' => 'Unable to create your provider profile. Please try again.'
-        ], 500);
+            'success' => true,
+            'message' => 'All notifications marked as read.'
+        ]);
     }
-}
 
-    // Update customer profile information
+    /**
+     * Display reviews submitted by the customer.
+     */
+    public function myReviews()
+    {
+        $user = $this->getActiveCustomer();
+
+        $reviewModel = new Review();
+
+        $reviews = $reviewModel->getByCustomerId($user['id']);
+
+        $this->view('dashboard.my-reviews', [
+            'user' => $user,
+            'reviews' => $reviews
+        ]);
+    }
+
+    /**
+     * Update customer profile information.
+     */
     public function updateProfile()
     {
         if (empty($_SESSION['user_id'])) {
@@ -294,7 +238,7 @@ public function becomeProviderSubmit()
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
             $this->json([
                 'success' => false,
-                'message' => 'Invalid security token. Please refresh the page.'
+                'message' => 'Invalid security token.'
             ], 403);
         }
 
@@ -365,7 +309,6 @@ public function becomeProviderSubmit()
                     'phone' => $phone
                 ]
             ]);
-
         } catch (PDOException $e) {
             error_log($e->getMessage());
 
@@ -376,8 +319,9 @@ public function becomeProviderSubmit()
         }
     }
 
-
-    // Upload or change customer profile photo
+    /**
+     * Upload or change customer profile photo.
+     */
     public function uploadProfileImage()
     {
         if (empty($_SESSION['user_id'])) {
@@ -390,7 +334,7 @@ public function becomeProviderSubmit()
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
             $this->json([
                 'success' => false,
-                'message' => 'Invalid security token. Please refresh the page.'
+                'message' => 'Invalid security token.'
             ], 403);
         }
 
@@ -426,7 +370,6 @@ public function becomeProviderSubmit()
             IMAGETYPE_JPEG => 'jpg',
             IMAGETYPE_PNG => 'png',
             IMAGETYPE_WEBP => 'webp'
-        
         ];
 
         $imageType = $imageInfo[2];
@@ -475,7 +418,6 @@ public function becomeProviderSubmit()
                 'message' => 'Profile photo updated successfully.',
                 'image' => APP_URL . '/' . $imagePath
             ]);
-
         } catch (PDOException $e) {
             if (is_file($destination)) {
                 unlink($destination);
@@ -489,87 +431,4 @@ public function becomeProviderSubmit()
             ], 500);
         }
     }
-
-// Load subcategories for the selected main category
-public function providerSubcategories()
-{
-    header('Content-Type: application/json');
-
-    // Check login
-    if (empty($_SESSION['user_id'])) {
-        http_response_code(401);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Please log in first.'
-        ]);
-
-        exit;
-    }
-
-    // Get selected main category ID
-    $parentId = filter_input(INPUT_GET, 'parent_id', FILTER_VALIDATE_INT);
-
-    if (!$parentId || $parentId <= 0) {
-        http_response_code(400);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Invalid category selected.'
-        ]);
-
-        exit;
-    }
-
-    // Retrieve its subcategories
-    $categoryModel = new Category();
-
-    $subcategories = $categoryModel->getSubcategories($parentId);
-
-    echo json_encode([
-        'success' => true,
-        'subcategories' => $subcategories
-    ]);
-
-    exit;
-}
-
-// Display reviews submitted by the logged-in customer
-public function myReviews()
-{
-    // Check login
-    if (empty($_SESSION['user_id'])) {
-        $this->redirect(APP_URL . '/login');
-    }
-
-    // Get logged-in user
-    $userModel = new User();
-
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    // Check whether user exists and is active
-    if (!$user || $user['status'] !== 'active') {
-        $_SESSION = [];
-        session_destroy();
-
-        $this->redirect(APP_URL . '/login');
-    }
-
-    // Admin accounts cannot access the customer reviews page
-    if ($user['role'] === 'admin') {
-        $this->redirect(APP_URL . '/admin/dashboard');
-    }
-
-    // Retrieve reviews belonging to this customer
-    $reviewModel = new Review();
-
-    $reviews = $reviewModel->getByCustomerId($user['id']);
-
-    // Display customer reviews page
-    $this->view('dashboard.my-reviews', [
-        'user' => $user,
-        'reviews' => $reviews
-    ]);
-}
-
 }

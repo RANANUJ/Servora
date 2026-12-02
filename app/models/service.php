@@ -8,6 +8,9 @@ class Service extends Model
     {
         $sql = "SELECT
                     s.id,
+                    s.category_id,
+                    subcategory.parent_id AS main_category_id,
+
                     s.title,
                     s.slug,
                     s.description,
@@ -17,6 +20,7 @@ class Service extends Model
                     s.created_at,
 
                     subcategory.name AS subcategory_name,
+                    main_category.name AS main_category_name,
 
                     provider.id AS provider_id,
                     provider.business_name,
@@ -68,7 +72,7 @@ class Service extends Model
             ':category_id' => $categoryId
         ]);
 
-        return $stmt->fetchAll();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
 
@@ -77,6 +81,11 @@ class Service extends Model
     {
         $sql = "SELECT
                     s.id,
+
+                    -- IMPORTANT: IDs required by category filters
+                    s.category_id,
+                    subcategory.parent_id AS main_category_id,
+
                     s.title,
                     s.slug,
                     s.description,
@@ -170,7 +179,7 @@ class Service extends Model
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
 
-        return $stmt->fetchAll();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
 
@@ -212,58 +221,55 @@ class Service extends Model
 
 
     // Find one active service with its provider details
-    // Find one active service with its provider details
+    public static function findActiveById($id)
+    {
+        global $pdo;
 
-// Find one active service with its provider details
-public static function findActiveById($id)
-{
-    global $pdo;
+        $sql = "SELECT
+                    s.*,
+                    sc.name AS subcategory_name,
+                    mc.name AS main_category_name,
 
-    $sql = "SELECT
-                s.*,
-                sc.name AS subcategory_name,
-                mc.name AS main_category_name,
+                    pp.id AS provider_id,
+                    pp.user_id AS provider_user_id,
+                    pp.business_name,
+                    pp.address AS provider_address,
+                    pp.city AS provider_city,
+                    pp.state AS provider_state,
 
-                pp.id AS provider_id,
-                pp.user_id AS provider_user_id,
-                pp.business_name,
-                pp.address AS provider_address,
-                pp.city AS provider_city,
-                pp.state AS provider_state,
+                    u.name AS provider_name
 
-                u.name AS provider_name
+                FROM services s
 
-            FROM services s
+                INNER JOIN categories sc
+                    ON s.category_id = sc.id
 
-            INNER JOIN categories sc
-                ON s.category_id = sc.id
+                INNER JOIN categories mc
+                    ON sc.parent_id = mc.id
 
-            INNER JOIN categories mc
-                ON sc.parent_id = mc.id
+                INNER JOIN provider_profiles pp
+                    ON s.provider_id = pp.id
 
-            INNER JOIN provider_profiles pp
-                ON s.provider_id = pp.id
+                INNER JOIN users u
+                    ON pp.user_id = u.id
 
-            INNER JOIN users u
-                ON pp.user_id = u.id
+                WHERE s.id = :id
+                AND s.status = 'active'
+                AND pp.status = 'active'
+                AND u.status = 'active'
+                AND sc.status = 'active'
+                AND mc.status = 'active'
 
-            WHERE s.id = :id
-            AND s.status = 'active'
-            AND pp.status = 'active'
-            AND u.status = 'active'
-            AND sc.status = 'active'
-            AND mc.status = 'active'
+                LIMIT 1";
 
-            LIMIT 1";
+        $stmt = $pdo->prepare($sql);
 
-    $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':id' => $id
+        ]);
 
-    $stmt->execute([
-        ':id' => $id
-    ]);
-
-    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-}
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
 
 
     // Get recently added active services for the homepage
@@ -328,6 +334,7 @@ public static function findActiveById($id)
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+
     // Get all services belonging to one provider
     public function getServicesByProvider($providerId)
     {
@@ -363,7 +370,7 @@ public static function findActiveById($id)
             ':provider_id' => $providerId
         ]);
 
-        return $stmt->fetchAll();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
 
@@ -516,7 +523,6 @@ public static function findActiveById($id)
             ':provider_id' => $providerId
         ]);
 
-        // Return true only if a service was actually deleted
         return $stmt->rowCount() > 0;
     }
 }
