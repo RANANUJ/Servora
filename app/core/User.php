@@ -151,6 +151,24 @@ class User extends Model
         ]);
     }
 
+    // Save the customer's default service address for future bookings.
+    public function updateServiceAddress($userId, $address, $city, $pincode)
+    {
+        $sql = "UPDATE users
+                SET service_address = :service_address,
+                    service_city = :service_city,
+                    service_pincode = :service_pincode
+                WHERE id = :user_id";
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':service_address' => $address,
+            ':service_city' => $city,
+            ':service_pincode' => $pincode,
+            ':user_id' => $userId
+        ]);
+    }
+
     // Save the uploaded profile photo path
     public function updateProfileImage($userId, $imagePath)
     {
@@ -165,4 +183,22 @@ class User extends Model
             ':user_id' => $userId
         ]);
     }
+
+
+    // Save a newly hashed password for an existing user.
+    public function updatePassword($userId, $newPassword)
+    {
+        $sql = "UPDATE users
+                SET password = :password,
+                    updated_at = NOW()
+                WHERE id = :user_id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':password' => password_hash($newPassword, PASSWORD_DEFAULT),
+            ':user_id' => $userId
+        ]);
+    }
+
 }

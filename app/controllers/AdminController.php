@@ -3,19 +3,9 @@
 
 class AdminController extends Controller
 {
-
-    // Admin dashboard entry point.
-    public function dashboard()
-    {
-        $this->requireAdmin();
-
-        // For now, open the provider application review page.
-        $this->redirect(
-            APP_URL . '/admin/provider-applications'
-        );
-    }
-
-    // Ensure only administrators can access these pages.
+    /**
+     * Check whether the logged-in user is an admin.
+     */
     private function requireAdmin()
     {
         if (empty($_SESSION['user_id'])) {
@@ -28,7 +18,32 @@ class AdminController extends Controller
     }
 
 
-    // Show pending provider applications.
+    /**
+     * Admin Dashboard Overview
+     */
+    public function dashboard()
+    {
+        $this->requireAdmin();
+
+        $adminModel = new Admin();
+
+        $stats = $adminModel->getDashboardStats();
+        $recentBookings = $adminModel->getRecentBookings(5);
+        $recentApplications = $adminModel->getRecentApplications(5);
+
+        $this->view('admin.dashboard', [
+            'pageTitle' => 'Dashboard Overview',
+            'activePage' => 'overview',
+            'stats' => $stats,
+            'recentBookings' => $recentBookings,
+            'recentApplications' => $recentApplications
+        ]);
+    }
+
+
+    /**
+     * Display pending provider applications
+     */
     public function providerApplications()
     {
         $this->requireAdmin();
@@ -37,19 +52,22 @@ class AdminController extends Controller
 
         $applications = $providerModel->getPendingApplications();
 
-        // Create a CSRF token for admin actions.
         if (empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
         $this->view('admin.providers.index', [
+            'pageTitle' => 'Provider Applications',
+            'activePage' => 'applications',
             'applications' => $applications,
             'csrfToken' => $_SESSION['csrf_token']
         ]);
     }
 
 
-    // Show one application in detail.
+    /**
+     * Display one provider application
+     */
     public function providerApplicationDetails()
     {
         $this->requireAdmin();
@@ -62,11 +80,12 @@ class AdminController extends Controller
 
         $providerModel = new Provider();
 
-        $application = $providerModel->findApplicationByUserId(
-            $userId
-        );
+        $application = $providerModel->findApplicationByUserId($userId);
 
-        if (!$application) {
+        if (
+            !$application ||
+            ($application['application_status'] ?? '') !== 'pending'
+        ) {
             $this->redirect(APP_URL . '/admin/provider-applications');
         }
 
@@ -75,31 +94,29 @@ class AdminController extends Controller
         }
 
         $this->view('admin.providers.details', [
+            'pageTitle' => 'Review Provider Application',
+            'activePage' => 'applications',
             'application' => $application,
             'csrfToken' => $_SESSION['csrf_token']
         ]);
     }
 
 
-    // Approve a pending provider application.
+    /**
+     * Approve a provider application
+     */
     public function approveProviderApplication()
     {
         $this->requireAdmin();
 
-        if (
-            !Csrf::verify($_POST['csrf_token'] ?? '')
-        ) {
-            $this->redirect(
-                APP_URL . '/admin/provider-applications'
-            );
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->redirect(APP_URL . '/admin/provider-applications');
         }
 
         $userId = (int) ($_POST['user_id'] ?? 0);
 
         if ($userId <= 0) {
-            $this->redirect(
-                APP_URL . '/admin/provider-applications'
-            );
+            $this->redirect(APP_URL . '/admin/provider-applications');
         }
 
         $providerModel = new Provider();
@@ -107,23 +124,21 @@ class AdminController extends Controller
         $approved = $providerModel->approveApplication($userId);
 
         $this->redirect(
-            APP_URL . '/admin/provider-applications'
-            . ($approved ? '?result=approved' : '?result=failed')
+            APP_URL . '/admin/provider-applications' .
+            ($approved ? '?result=approved' : '?result=failed')
         );
     }
 
 
-    // Reject a pending provider application.
+    /**
+     * Reject a provider application
+     */
     public function rejectProviderApplication()
     {
         $this->requireAdmin();
 
-        if (
-            !Csrf::verify($_POST['csrf_token'] ?? '')
-        ) {
-            $this->redirect(
-                APP_URL . '/admin/provider-applications'
-            );
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->redirect(APP_URL . '/admin/provider-applications');
         }
 
         $userId = (int) ($_POST['user_id'] ?? 0);
@@ -131,21 +146,17 @@ class AdminController extends Controller
 
         if ($userId <= 0 || $reason === '') {
             $this->redirect(
-                APP_URL . '/admin/provider-applications'
-                . '?result=missing'
+                APP_URL . '/admin/provider-applications?result=missing'
             );
         }
 
         $providerModel = new Provider();
 
-        $rejected = $providerModel->rejectApplication(
-            $userId,
-            $reason
-        );
+        $rejected = $providerModel->rejectApplication($userId, $reason);
 
         $this->redirect(
-            APP_URL . '/admin/provider-applications'
-            . ($rejected ? '?result=rejected' : '?result=failed')
+            APP_URL . '/admin/provider-applications' .
+            ($rejected ? '?result=rejected' : '?result=failed')
         );
     }
 }

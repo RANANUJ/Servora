@@ -1,5 +1,24 @@
 
-<?php require APP_ROOT . '/app/views/layouts/header.php'; ?>
+<?php
+$isCustomerWorkspace = false;
+$workspaceUser = null;
+if (!empty($_SESSION['user_id'])) {
+    $workspaceUser = (new User())->findById($_SESSION['user_id']);
+    $isCustomerWorkspace = $workspaceUser && ($workspaceUser['role'] ?? '') !== 'admin' && ($workspaceUser['status'] ?? '') === 'active';
+}
+if ($isCustomerWorkspace) {
+    $user = $workspaceUser;
+    $activePage = 'services';
+    $pageTitle = 'Service Details';
+    $bookingModelForShell = new Booking();
+    $totalBookings = count($bookingModelForShell->getBookingsByCustomer($user['id']));
+    $notificationModelForShell = new Notification();
+    $unreadNotifications = $notificationModelForShell->countUnreadByUserId($user['id']);
+    include APP_ROOT . '/app/views/dashboard/_shell-start.php';
+} else {
+    include APP_ROOT . '/app/views/layouts/header.php';
+}
+?>
 
 <?php
 
@@ -791,7 +810,7 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                                 rows="3"
                                 placeholder="Enter the complete address where you need the service"
                                 required
-                            ></textarea>
+                            ><?= htmlspecialchars($workspaceUser['service_address'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
 
                         </div>
 
@@ -809,6 +828,7 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                                 class="form-control"
                                 maxlength="100"
                                 placeholder="Enter your city"
+                                value="<?= htmlspecialchars($workspaceUser['service_city'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                 required
                             >
 
@@ -828,6 +848,7 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                                 class="form-control"
                                 maxlength="10"
                                 placeholder="Enter your pincode"
+                                value="<?= htmlspecialchars($workspaceUser['service_pincode'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                 required
                             >
 
@@ -883,4 +904,8 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
 </section>
 
 
-<?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php if (!empty($isCustomerWorkspace)): ?>
+    <?php include APP_ROOT . '/app/views/dashboard/_shell-end.php'; ?>
+<?php else: ?>
+    <?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php endif; ?>

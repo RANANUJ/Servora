@@ -1,6 +1,52 @@
-
 <?php
-require APP_ROOT . '/app/views/layouts/header.php';
+
+/*
+|--------------------------------------------------------------------------
+| Determine which layout to use
+|--------------------------------------------------------------------------
+| Active logged-in users use the dashboard layout.
+| Public visitors use the normal website layout.
+|--------------------------------------------------------------------------
+*/
+
+$isCustomerWorkspace = false;
+$workspaceUser = null;
+
+if (!empty($_SESSION['user_id'])) {
+
+    $userModelForShell = new User();
+    $workspaceUser = $userModelForShell->findById($_SESSION['user_id']);
+
+    $isCustomerWorkspace =
+        $workspaceUser &&
+        ($workspaceUser['role'] ?? '') !== 'admin' &&
+        ($workspaceUser['status'] ?? '') === 'active';
+}
+
+if ($isCustomerWorkspace) {
+
+    $user = $workspaceUser;
+
+    $activePage = 'services';
+    $pageTitle = 'Book a Service';
+
+    $bookingModelForShell = new Booking();
+
+    $totalBookings = count(
+        $bookingModelForShell->getBookingsByCustomer($user['id'])
+    );
+
+    $notificationModelForShell = new Notification();
+
+    $unreadNotifications =
+        $notificationModelForShell->countUnreadByUserId($user['id']);
+
+    require APP_ROOT . '/app/views/dashboard/_shell-start.php';
+
+} else {
+
+    require APP_ROOT . '/app/views/layouts/header.php';
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -270,18 +316,22 @@ foreach ($allCategoryRows as $item) {
 }
 
 $categoryName = $category['name'] ?? 'Explore Services';
+
 ?>
 
 <style>
+
+
 /* =========================================================
    SERVORA SERVICES PAGE
+   Restored page dimensions
 ========================================================= */
 
 .servora-services {
-    background: #f7f7f8;
-    color: #172033;
-    min-height: 70vh;
-    padding: 24px 0 65px;
+    background: #F4F2EE;
+    color: #0E1A30;
+    min-height: auto;
+    padding: 12px 0 24px;
 }
 
 .servora-services *,
@@ -291,7 +341,8 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .servora-services-container {
-    width: min(1440px, calc(100% - 40px));
+    width: calc(100% - 32px);
+    max-width: 1200px;
     margin: 0 auto;
 }
 
@@ -300,10 +351,10 @@ $categoryName = $category['name'] ?? 'Explore Services';
 .sv-search-category-section {
     background: #fff;
     border: 1px solid #eceef2;
-    border-radius: 18px;
-    padding: 16px 18px 10px;
-    margin-bottom: 22px;
-    box-shadow: 0 6px 24px rgba(23, 32, 51, .045);
+    border-radius: 15px;
+    padding: 12px 16px 7px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 16px rgba(14, 26, 48, .04);
 }
 
 .sv-search-box {
@@ -316,18 +367,18 @@ $categoryName = $category['name'] ?? 'Explore Services';
 .sv-search-form {
     display: grid;
     grid-template-columns: 1.4fr 1fr auto;
-    gap: 10px;
+    gap: 9px;
 }
 
 .sv-search-field {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     min-width: 0;
-    height: 46px;
-    padding: 0 14px;
+    height: 40px;
+    padding: 0 12px;
     border: 1px solid #edf0f4;
-    border-radius: 10px;
+    border-radius: 9px;
     background: #f7f8fa;
 }
 
@@ -339,7 +390,7 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
 .sv-search-field i {
     color: #929aa8;
-    font-size: 16px;
+    font-size: 15px;
 }
 
 .sv-search-field input {
@@ -348,8 +399,8 @@ $categoryName = $category['name'] ?? 'Explore Services';
     border: 0;
     outline: 0;
     background: transparent;
-    color: #172033;
-    font-size: 13px;
+    color: #0E1A30;
+    font-size: 12px;
 }
 
 .sv-search-field input::placeholder {
@@ -357,13 +408,13 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-search-submit {
-    height: 46px;
-    padding: 0 24px;
+    height: 40px;
+    padding: 0 22px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 9px;
     background: #d21216;
     color: #fff;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     transition: .2s ease;
 }
@@ -372,15 +423,15 @@ $categoryName = $category['name'] ?? 'Explore Services';
     background: #b90e12;
 }
 
-/* HORIZONTAL CATEGORY NAVIGATION */
+/* CATEGORY NAVIGATION */
 
 .sv-category-navigation {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     width: 100%;
-    margin: 12px 0 0;
-    padding-top: 12px;
+    margin-top: 9px;
+    padding-top: 9px;
     border-top: 1px solid #f0f1f4;
 }
 
@@ -388,16 +439,15 @@ $categoryName = $category['name'] ?? 'Explore Services';
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 35px;
-    width: 35px;
-    height: 35px;
+    flex: 0 0 31px;
+    width: 31px;
+    height: 31px;
     border: 1px solid #e9ecf1;
     border-radius: 50%;
     background: #f7f8fa;
     color: #d21216;
-    font-size: 15px;
+    font-size: 13px;
     cursor: pointer;
-    transition: .2s ease;
 }
 
 .sv-category-arrow:hover {
@@ -406,20 +456,15 @@ $categoryName = $category['name'] ?? 'Explore Services';
     color: #fff;
 }
 
-.sv-category-arrow:disabled {
-    opacity: .35;
-    cursor: not-allowed;
-}
-
 .sv-category-strip {
     display: flex;
     align-items: center;
     flex: 1;
-    gap: 9px;
+    gap: 7px;
     min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 5px 2px 10px;
+    padding: 4px 2px 8px;
     scrollbar-width: thin;
     scrollbar-color: #d21216 #eeeeee;
     scroll-behavior: smooth;
@@ -428,12 +473,11 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-category-strip::-webkit-scrollbar {
-    height: 5px;
+    height: 4px;
 }
 
 .sv-category-strip::-webkit-scrollbar-track {
     background: #eeeeee;
-    border-radius: 10px;
 }
 
 .sv-category-strip::-webkit-scrollbar-thumb {
@@ -452,14 +496,14 @@ $categoryName = $category['name'] ?? 'Explore Services';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    min-height: 38px;
-    padding: 0 16px;
+    gap: 6px;
+    min-height: 33px;
+    padding: 0 13px;
     border: 1px solid #e9ecf1;
     border-radius: 999px;
     background: #f7f8fa;
     color: #687284;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
@@ -476,47 +520,47 @@ $categoryName = $category['name'] ?? 'Explore Services';
     background: #d21216;
     border-color: #d21216;
     color: #fff;
-    box-shadow: 0 5px 13px rgba(210, 18, 22, .15);
+    box-shadow: 0 3px 10px rgba(210, 18, 22, .12);
 }
 
-/* MAIN LAYOUT */
+/* MAIN LISTING */
 
 .sv-listing-layout {
     display: grid;
-    grid-template-columns: 245px minmax(0, 1fr);
-    gap: 22px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 17px;
     align-items: start;
 }
 
-/* FILTER SIDEBAR */
+/* FILTER PANEL */
 
 .sv-filter-panel {
     position: sticky;
-    top: 20px;
-    padding: 19px;
+    top: 15px;
+    padding: 15px;
     border: 1px solid #eceef2;
-    border-radius: 15px;
+    border-radius: 13px;
     background: #fff;
-    box-shadow: 0 5px 20px rgba(23, 32, 51, .035);
+    box-shadow: 0 4px 15px rgba(14, 26, 48, .03);
 }
 
 .sv-filter-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 16px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #f0f1f4;
 }
 
 .sv-filter-top h3 {
     margin: 0;
-    color: #172033;
-    font-size: 15px;
+    color: #0E1A30;
+    font-size: 14px;
     font-weight: 800;
 }
 
 .sv-filter-top h3 i {
-    margin-right: 7px;
+    margin-right: 6px;
     color: #d21216;
 }
 
@@ -531,7 +575,7 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-filter-section {
-    padding: 12px 0;
+    padding: 10px 0;
     border-bottom: 1px solid #edf0f5;
 }
 
@@ -548,8 +592,8 @@ $categoryName = $category['name'] ?? 'Explore Services';
     padding: 0;
     border: 0;
     background: transparent;
-    color: #172033;
-    font-size: 13px;
+    color: #0E1A30;
+    font-size: 12px;
     font-weight: 700;
     text-align: left;
 }
@@ -568,17 +612,17 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
 .sv-filter-label {
     display: block;
-    margin: 12px 0 6px;
+    margin: 9px 0 5px;
     color: #64748b;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
 }
 
 #svMainCategory {
     border-color: #e5eaf1;
-    border-radius: 8px;
-    font-size: 12px;
-    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    padding: 6px 9px;
     cursor: pointer;
 }
 
@@ -588,7 +632,7 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-subcategory-list {
-    max-height: 145px;
+    max-height: 125px;
     overflow-y: auto;
     padding-right: 4px;
 }
@@ -596,16 +640,16 @@ $categoryName = $category['name'] ?? 'Explore Services';
 .sv-subcategory-option {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 2px;
+    gap: 7px;
+    padding: 5px 2px;
     color: #526078;
-    font-size: 12px;
+    font-size: 11px;
     cursor: pointer;
 }
 
 .sv-subcategory-option input {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     margin: 0;
     accent-color: #d21216;
 }
@@ -615,38 +659,36 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-subcategory-empty {
-    padding: 7px 0;
+    padding: 6px 0;
     color: #929aa8;
-    font-size: 11px;
+    font-size: 10px;
 }
 
-/* PRICE AND RATING */
-
 .sv-filter-section h4 {
-    margin: 0 0 12px;
-    color: #293448;
-    font-size: 12px;
+    margin: 0 0 9px;
+    color: #0E1A30;
+    font-size: 11px;
     font-weight: 800;
 }
 
 .sv-filter-options {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 }
 
 .sv-filter-option {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     color: #737d8d;
-    font-size: 12px;
+    font-size: 11px;
     cursor: pointer;
 }
 
 .sv-filter-option input {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     margin: 0;
     accent-color: #d21216;
 }
@@ -656,7 +698,7 @@ $categoryName = $category['name'] ?? 'Explore Services';
     letter-spacing: 1px;
 }
 
-/* RESULTS TOOLBAR */
+/* RESULTS */
 
 .sv-results {
     min-width: 0;
@@ -666,91 +708,77 @@ $categoryName = $category['name'] ?? 'Explore Services';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 8px;
+    gap: 12px;
+    margin-bottom: 11px;
 }
 
 .sv-results-title {
     margin: 0;
-    color: #172033;
-    font-size: 16px;
+    color: #0E1A30;
+    font-size: 15px;
     font-weight: 800;
 }
 
 .sv-results-title span {
-    margin-left: 5px;
+    margin-left: 4px;
     color: #8b93a0;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
 }
 
 .sv-sort {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     color: #8a92a0;
-    font-size: 11px;
+    font-size: 10px;
     white-space: nowrap;
 }
 
 .sv-sort select {
-    height: 37px;
-    max-width: 170px;
-    padding: 0 10px;
+    height: 33px;
+    max-width: 160px;
+    padding: 0 9px;
     border: 1px solid #e8ebf0;
-    border-radius: 9px;
+    border-radius: 8px;
     background: #fff;
     color: #4d586a;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     outline: none;
-}
-
-/* CATEGORY CONTEXT */
-
-.sv-category-context {
-    display: none;
-    margin: 0 0 14px;
-    padding: 8px 11px;
-    border: 1px solid #f2dddd;
-    border-radius: 8px;
-    background: #fffafa;
-    color: #737d8d;
-    font-size: 11px;
-}
-
-.sv-category-context strong {
-    color: #d21216;
-    font-weight: 800;
 }
 
 /* SERVICE CARDS */
 
 .sv-service-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    align-items: stretch;
 }
 
 .sv-service-card {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     overflow: hidden;
     border: 1px solid #eceef2;
-    border-radius: 14px;
+    border-radius: 12px;
     background: #fff;
-    box-shadow: 0 3px 14px rgba(23, 32, 51, .04);
-    transition: transform .22s ease, box-shadow .22s ease;
+    box-shadow: 0 3px 12px rgba(14, 26, 48, .035);
+    transition: transform .2s ease, box-shadow .2s ease;
 }
 
 .sv-service-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: #f0d4d5;
-    box-shadow: 0 10px 24px rgba(23, 32, 51, .09);
+    box-shadow: 0 8px 19px rgba(14, 26, 48, .08);
 }
 
 .sv-service-image-wrap {
     position: relative;
-    height: 125px;
+    flex-shrink: 0;
+    height: 105px;
     overflow: hidden;
     background: #f0f1f4;
 }
@@ -760,7 +788,7 @@ $categoryName = $category['name'] ?? 'Explore Services';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform .35s ease;
+    transition: transform .3s ease;
 }
 
 .sv-service-card:hover .sv-service-image {
@@ -778,18 +806,18 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-service-placeholder i {
-    font-size: 30px;
+    font-size: 27px;
     opacity: .7;
 }
 
 .sv-service-category {
     position: absolute;
-    left: 9px;
-    bottom: 9px;
-    max-width: calc(100% - 18px);
+    left: 8px;
+    bottom: 7px;
+    max-width: calc(100% - 16px);
     overflow: hidden;
-    padding: 5px 8px;
-    border-radius: 6px;
+    padding: 4px 7px;
+    border-radius: 5px;
     background: rgba(255, 255, 255, .96);
     color: #d21216;
     font-size: 9px;
@@ -799,17 +827,20 @@ $categoryName = $category['name'] ?? 'Explore Services';
 }
 
 .sv-service-body {
-    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 10px 11px;
 }
 
 .sv-service-title {
     display: -webkit-box;
-    min-height: 36px;
-    margin: 0 0 7px;
+    min-height: 32px;
+    margin: 0 0 5px;
     overflow: hidden;
-    color: #172033;
-    font-size: 13px;
-    line-height: 1.4;
+    color: #0E1A30;
+    font-size: 12px;
+    line-height: 1.35;
     font-weight: 800;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -818,16 +849,17 @@ $categoryName = $category['name'] ?? 'Explore Services';
 .sv-service-rating {
     display: flex;
     align-items: center;
-    gap: 5px;
-    margin-bottom: 9px;
+    gap: 4px;
+    min-height: 14px;
+    margin-bottom: 6px;
     color: #697386;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 700;
 }
 
 .sv-service-rating i {
     color: #f2a21a;
-    font-size: 10px;
+    font-size: 9px;
 }
 
 .sv-service-rating .review-count {
@@ -837,16 +869,16 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
 .sv-service-provider {
     overflow: hidden;
-    min-height: 15px;
-    margin-bottom: 10px;
+    min-height: 14px;
+    margin-bottom: 7px;
     color: #7b8493;
-    font-size: 10px;
+    font-size: 9px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .sv-service-provider i {
-    margin-right: 4px;
+    margin-right: 3px;
     color: #9ba2ae;
 }
 
@@ -854,42 +886,43 @@ $categoryName = $category['name'] ?? 'Explore Services';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding-top: 10px;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
     border-top: 1px solid #f0f1f4;
 }
 
 .sv-service-price {
     min-width: 0;
-    color: #172033;
-    font-size: 14px;
+    color: #0E1A30;
+    font-size: 12px;
     font-weight: 800;
 }
 
 .sv-service-price small {
     display: block;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
     color: #969daa;
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 600;
 }
 
 .sv-service-price.negotiable {
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .sv-service-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
-    min-height: 32px;
-    padding: 0 10px;
-    border-radius: 8px;
+    min-height: 29px;
+    padding: 0 8px;
+    border-radius: 7px;
     background: #d21216;
     color: #fff;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 700;
     text-decoration: none;
     transition: .2s ease;
@@ -904,134 +937,138 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
 .sv-empty-state,
 .sv-filter-empty {
-    padding: 45px 20px;
+    padding: 35px 18px;
     border: 1px dashed #dfe3e9;
-    border-radius: 15px;
+    border-radius: 13px;
     background: #fff;
     text-align: center;
+}
+
+/* Hide the filter message until JavaScript detects zero matches. */
+.sv-filter-empty {
+    display: none;
 }
 
 .sv-empty-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 15px;
-    border-radius: 18px;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 15px;
     background: #fff0f0;
     color: #d21216;
-    font-size: 24px;
+    font-size: 22px;
 }
 
 .sv-empty-state h3 {
-    margin: 0 0 8px;
-    color: #172033;
-    font-size: 18px;
+    margin: 0 0 7px;
+    color: #0E1A30;
+    font-size: 16px;
     font-weight: 800;
 }
 
 .sv-empty-state p {
     margin: 0;
     color: #87909e;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .sv-empty-state a {
     display: inline-flex;
-    margin-top: 17px;
-    padding: 10px 16px;
-    border-radius: 9px;
+    margin-top: 14px;
+    padding: 9px 14px;
+    border-radius: 8px;
     background: #d21216;
     color: #fff;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     text-decoration: none;
 }
 
-.sv-filter-empty {
-    display: none;
-    margin-top: 5px;
-    color: #87909e;
-    font-size: 13px;
-}
+/* TABLET */
 
-/* RESPONSIVE */
-
-@media (max-width: 1200px) {
-    .sv-service-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
+@media (max-width: 1000px) {
+    .servora-services-container {
+        max-width: 100%;
     }
 
-    .sv-service-image-wrap {
-        height: 130px;
-    }
-}
-
-@media (max-width: 900px) {
     .sv-listing-layout {
-        grid-template-columns: 220px minmax(0, 1fr);
-        gap: 15px;
+        grid-template-columns: 205px minmax(0, 1fr);
+        gap: 13px;
     }
 
     .sv-filter-panel {
-        padding: 15px;
+        padding: 12px;
     }
 
     .sv-service-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .sv-service-image-wrap {
+        height: 110px;
     }
 }
 
-@media (max-width: 600px) {
+/* MOBILE */
+
+@media (max-width: 650px) {
     .servora-services {
-        padding-top: 15px;
+        padding: 10px 0 20px;
     }
 
     .servora-services-container {
-        width: calc(100% - 24px);
+        width: calc(100% - 22px);
     }
 
     .sv-search-category-section {
-        padding: 12px 11px 8px;
-        border-radius: 14px;
+        padding: 10px;
+        border-radius: 12px;
+        margin-bottom: 12px;
     }
 
     .sv-search-form {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 7px;
     }
 
     .sv-search-field,
     .sv-search-submit {
-        height: 42px;
+        height: 39px;
     }
 
     .sv-category-navigation {
-        margin-top: 10px;
-        padding-top: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
     }
 
     .sv-category-arrow {
-        flex-basis: 30px;
-        width: 30px;
-        height: 30px;
+        flex-basis: 28px;
+        width: 28px;
+        height: 28px;
     }
 
     .sv-category-pill {
-        min-height: 34px;
-        padding: 0 12px;
-        font-size: 11px;
+        min-height: 31px;
+        padding: 0 10px;
+        font-size: 10px;
     }
 
     .sv-listing-layout {
         grid-template-columns: 1fr;
-        gap: 15px;
+        gap: 12px;
     }
 
     .sv-filter-panel {
         position: static;
+        padding: 12px;
+    }
+
+    .sv-results-toolbar {
+        align-items: flex-start;
     }
 
     .sv-service-grid {
@@ -1040,64 +1077,65 @@ $categoryName = $category['name'] ?? 'Explore Services';
     }
 
     .sv-service-image-wrap {
-        height: 105px;
+        height: 95px;
     }
 
     .sv-service-body {
-        padding: 10px;
+        padding: 9px;
     }
 
     .sv-service-title {
-        min-height: 34px;
-        font-size: 12px;
-    }
-
-    .sv-service-rating {
-        gap: 4px;
-        margin-bottom: 8px;
-        font-size: 9px;
-    }
-
-    .sv-service-provider {
-        margin-bottom: 8px;
-        font-size: 9px;
+        min-height: 32px;
+        font-size: 11px;
     }
 
     .sv-service-footer {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 8px;
-        padding-top: 9px;
+        flex-wrap: wrap;
     }
 
     .sv-service-price {
-        font-size: 13px;
+        font-size: 11px;
     }
 
     .sv-service-button {
-        width: 100%;
-        min-height: 31px;
+        min-height: 27px;
+        padding: 0 7px;
+        font-size: 9px;
     }
 }
 
-@media (max-width: 360px) {
+/* VERY SMALL MOBILE */
+
+@media (max-width: 380px) {
     .sv-service-grid {
         grid-template-columns: 1fr;
     }
 
+    .sv-service-card {
+        display: grid;
+        grid-template-columns: 105px minmax(0, 1fr);
+        min-height: 130px;
+    }
+
     .sv-service-image-wrap {
-        height: 150px;
+        height: 100%;
+        min-height: 130px;
+    }
+
+    .sv-service-body {
+        padding: 8px;
     }
 
     .sv-service-footer {
-        align-items: center;
-        flex-direction: row;
+        align-items: flex-start;
     }
 
-    .sv-service-button {
-        width: auto;
+    .sv-sort select {
+        max-width: 125px;
     }
 }
+
+
 </style>
 
 <section class="servora-services">
@@ -1454,27 +1492,23 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
                         $subcategoryId = (int) ($service['category_id'] ?? 0);
 
-/*
-|--------------------------------------------------------------------------
-| Get the main category ID
-|--------------------------------------------------------------------------
-| First check the category map.
-| If it is not available, use main_category_id from the database query.
-|--------------------------------------------------------------------------
-*/
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Get the main category ID
+                        |--------------------------------------------------------------------------
+                        */
 
-$mainCategoryId = (int) (
-    $subcategoryParentMap[$subcategoryId]
-    ?? $service['main_category_id']
-    ?? 0
-);
+                        $mainCategoryId = (int) (
+                            $subcategoryParentMap[$subcategoryId]
+                            ?? $service['main_category_id']
+                            ?? 0
+                        );
 
-/* Get the subcategory name */
-$subcategoryName =
-    $subcategoryNameMap[$subcategoryId]
-    ?? $service['subcategory_name']
-    ?? $service['category_name']
-    ?? '';
+                        $subcategoryName =
+                            $subcategoryNameMap[$subcategoryId]
+                            ?? $service['subcategory_name']
+                            ?? $service['category_name']
+                            ?? '';
 
                         $rating = (float) ($service['average_rating'] ?? 0);
                         $reviewCount = (int) ($service['review_count'] ?? 0);
@@ -1681,407 +1715,261 @@ $subcategoryName =
     </div>
 </section>
 
+
+
 <script>
-/*
-|--------------------------------------------------------------------------
-| Servora service filters
-|--------------------------------------------------------------------------
-| Wait for the page and footer scripts to finish loading.
-| This also ensures jQuery is available if it is loaded in the footer.
-|--------------------------------------------------------------------------
-*/
+(function () {
 
-window.addEventListener('load', function () {
+    function initializeServicesFilters() {
 
-    if (typeof window.jQuery === 'undefined') {
-        console.error('Servora: jQuery is not loaded.');
-        return;
-    }
+        const grid = document.getElementById('svServiceGrid');
 
-    (function ($) {
+        if (!grid) return;
 
-        $(function () {
+        const cards = Array.from(
+            grid.querySelectorAll('[data-service-card]')
+        );
 
-            const grid = $('#svServiceGrid');
+        const mainCategorySelect =
+            document.getElementById('svMainCategory');
 
-            if (!grid.length) {
+        const subcategorySection =
+            document.getElementById('svSubcategorySection');
+
+        const subcategoryList =
+            document.getElementById('svSubcategoryList');
+
+        const categoryButtons =
+            document.querySelectorAll('.sv-category-pill');
+
+        const priceFilters =
+            document.querySelectorAll('input[name="svPriceFilter"]');
+
+        const ratingFilters =
+            document.querySelectorAll('input[name="svRatingFilter"]');
+
+        const sortSelect =
+            document.getElementById('svSortSelect');
+
+        const resetButton =
+            document.getElementById('svResetFilters');
+
+        const countElement =
+            document.getElementById('svVisibleCount');
+
+        const emptyElement =
+            document.getElementById('svFilterEmpty');
+
+        const selectedCategoryText =
+            document.getElementById('svSelectedCategoryText');
+
+        const categoryStrip =
+            document.getElementById('svCategoryStrip');
+
+        const leftButton =
+            document.getElementById('svCategoryLeft');
+
+        const rightButton =
+            document.getElementById('svCategoryRight');
+
+        // Category data generated by PHP.
+        const categoryData = <?= $categoryJson; ?>;
+        const mainCategoryNames = <?= $mainCategoryJson; ?>;
+
+        let selectedMainCategory = 'all';
+        let selectedSubcategories = [];
+
+        // Preserve the original order for Recommended sorting.
+        const originalOrder = new Map(
+            cards.map((card, index) => [card, index])
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get selected radio button value
+        |--------------------------------------------------------------------------
+        */
+
+        function getRadioValue(elements) {
+
+            const checked = Array.from(elements).find(
+                item => item.checked
+            );
+
+            return checked ? checked.value : 'all';
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Load subcategories
+        |--------------------------------------------------------------------------
+        */
+
+        function loadSubcategories(mainId) {
+
+            subcategoryList.innerHTML = '';
+            selectedSubcategories = [];
+
+            if (!mainId) {
+
+                subcategorySection.classList.add('d-none');
+
                 return;
             }
 
-            const cards = grid.find('[data-service-card]');
+            const subcategories =
+                categoryData[String(mainId)] || [];
 
-            const mainCategorySelect = $('#svMainCategory');
-            const subcategorySection = $('#svSubcategorySection');
-            const subcategoryList = $('#svSubcategoryList');
+            subcategorySection.classList.remove('d-none');
 
-            const categoryButtons = $('.sv-category-pill');
+            if (subcategories.length === 0) {
 
-            const priceFilters = $('input[name="svPriceFilter"]');
-            const ratingFilters = $('input[name="svRatingFilter"]');
+                const message = document.createElement('div');
 
-            const sortSelect = $('#svSortSelect');
-            const resetButton = $('#svResetFilters');
+                message.className = 'sv-subcategory-empty';
+                message.textContent = 'No subcategories available.';
 
-            const countElement = $('#svVisibleCount');
-            const emptyElement = $('#svFilterEmpty');
-            const selectedCategoryText = $('#svSelectedCategoryText');
+                subcategoryList.appendChild(message);
 
-            const categoryData = <?= $categoryJson; ?>;
-            const mainCategoryNames = <?= $mainCategoryJson; ?>;
-
-            let selectedMainCategory = 'all';
-            let selectedSubcategories = [];
-
-            /*
-            |--------------------------------------------------------------------------
-            | Get selected radio value
-            |--------------------------------------------------------------------------
-            */
-
-            function getRadioValue(elements) {
-
-                const checked = elements.filter(':checked').first();
-
-                return checked.length ? checked.val() : 'all';
+                return;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Load subcategories
-            |--------------------------------------------------------------------------
-            */
+            subcategories.forEach(function (subcategory) {
 
-            function loadSubcategories(mainCategoryId) {
+                const label = document.createElement('label');
 
-                subcategoryList.empty();
-                selectedSubcategories = [];
+                label.className = 'sv-subcategory-option';
 
-                if (!mainCategoryId) {
+                const checkbox = document.createElement('input');
 
-                    subcategorySection.addClass('d-none');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'sv-subcategory-checkbox';
+                checkbox.value = String(subcategory.id);
 
-                    return;
-                }
+                const text = document.createElement('span');
 
-                const subcategories =
-                    categoryData[String(mainCategoryId)] || [];
+                text.textContent = subcategory.name;
 
-                subcategorySection.removeClass('d-none');
+                label.appendChild(checkbox);
+                label.appendChild(text);
 
-                if (!subcategories.length) {
+                subcategoryList.appendChild(label);
 
-                    subcategoryList.html(
-                        '<div class="sv-subcategory-empty">' +
-                        'No subcategories available.' +
-                        '</div>'
-                    );
+            });
+        }
 
-                    return;
-                }
+        /*
+        |--------------------------------------------------------------------------
+        | Update selected category text
+        |--------------------------------------------------------------------------
+        */
 
-                $.each(subcategories, function (index, subcategory) {
+        function updateCategoryText() {
 
-                    const option = $('<label>', {
-                        class: 'sv-subcategory-option'
-                    });
+            if (!selectedCategoryText) return;
 
-                    const checkbox = $('<input>', {
-                        type: 'checkbox',
-                        class: 'sv-subcategory-checkbox',
-                        value: String(subcategory.id)
-                    });
+            if (selectedMainCategory === 'all') {
 
-                    const name = $('<span>').text(subcategory.name);
+                selectedCategoryText.textContent =
+                    'Showing services in all categories';
 
-                    option.append(checkbox, name);
-
-                    subcategoryList.append(option);
-                });
+                return;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Update selected category text
-            |--------------------------------------------------------------------------
-            */
+            const name =
+                mainCategoryNames[String(selectedMainCategory)] ||
+                'Selected category';
 
-            function updateCategoryText() {
+            selectedCategoryText.textContent =
+                'Showing services in ' + name;
+        }
 
-                if (selectedMainCategory === 'all') {
+        /*
+        |--------------------------------------------------------------------------
+        | Apply filters and sorting
+        |--------------------------------------------------------------------------
+        */
 
-                    selectedCategoryText.text(
-                        'Showing services in all categories'
-                    );
+        function applyFilters() {
 
-                    return;
+            const selectedPrice = getRadioValue(priceFilters);
+            const selectedRating = getRadioValue(ratingFilters);
+
+            const visibleCards = [];
+
+            cards.forEach(function (card) {
+
+                const mainId =
+                    String(card.dataset.mainCategory || '0');
+
+                const subId =
+                    String(card.dataset.subcategory || '0');
+
+                const price =
+                    parseFloat(card.dataset.price || '0');
+
+                const priceType =
+                    card.dataset.priceType || '';
+
+                const rating =
+                    parseFloat(card.dataset.rating || '0');
+
+                let visible = true;
+
+                // Main category.
+                if (
+                    selectedMainCategory !== 'all' &&
+                    mainId !== String(selectedMainCategory)
+                ) {
+                    visible = false;
                 }
 
-                const categoryName =
-                    mainCategoryNames[String(selectedMainCategory)] ||
-                    'Selected category';
+                // Selected subcategories.
+                if (
+                    visible &&
+                    selectedSubcategories.length > 0 &&
+                    !selectedSubcategories.includes(subId)
+                ) {
+                    visible = false;
+                }
 
-                selectedCategoryText.text(
-                    'Showing services in ' + categoryName
-                );
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Apply all filters
-            |--------------------------------------------------------------------------
-            */
-
-            function applyFilters() {
-
-                const selectedPrice = getRadioValue(priceFilters);
-                const selectedRating = getRadioValue(ratingFilters);
-
-                let visibleCards = [];
-
-                cards.each(function () {
-
-                    const card = $(this);
-
-                    const cardMainCategory =
-                        String(card.attr('data-main-category') || '0');
-
-                    const cardSubcategory =
-                        String(card.attr('data-subcategory') || '0');
-
-                    const cardPrice =
-                        parseFloat(card.attr('data-price') || '0');
-
-                    const cardPriceType =
-                        card.attr('data-price-type') || '';
-
-                    const cardRating =
-                        parseFloat(card.attr('data-rating') || '0');
-
-                    let visible = true;
-
-                    /*
-                     * Main category:
-                     * Show all services belonging to this main category.
-                     */
+                // Price range.
+                if (visible && selectedPrice !== 'all') {
 
                     if (
-                        selectedMainCategory !== 'all' &&
-                        cardMainCategory !== selectedMainCategory
+                        priceType === 'negotiable' ||
+                        price <= 0
                     ) {
                         visible = false;
+
+                    } else if (selectedPrice === 'under500') {
+
+                        visible = price < 500;
+
+                    } else if (selectedPrice === '500to1500') {
+
+                        visible = price >= 500 && price <= 1500;
+
+                    } else if (selectedPrice === 'above1500') {
+
+                        visible = price > 1500;
                     }
-
-                    /*
-                     * Subcategory:
-                     * Narrow the results to the selected subcategories.
-                     */
-
-                    if (
-                        visible &&
-                        selectedSubcategories.length > 0 &&
-                        !selectedSubcategories.includes(cardSubcategory)
-                    ) {
-                        visible = false;
-                    }
-
-                    /*
-                     * Price filter.
-                     */
-
-                    if (visible && selectedPrice !== 'all') {
-
-                        if (cardPriceType === 'negotiable') {
-
-                            visible = false;
-
-                        } else if (selectedPrice === 'under500') {
-
-                            visible = cardPrice > 0 && cardPrice < 500;
-
-                        } else if (selectedPrice === '500to1500') {
-
-                            visible = cardPrice >= 500 && cardPrice <= 1500;
-
-                        } else if (selectedPrice === 'above1500') {
-
-                            visible = cardPrice > 1500;
-                        }
-                    }
-
-                    /*
-                     * Rating filter.
-                     */
-
-                    if (visible && selectedRating !== 'all') {
-
-                        visible = cardRating >= parseFloat(selectedRating);
-                    }
-
-                    card.toggle(visible);
-
-                    if (visible) {
-                        visibleCards.push(this);
-                    }
-                });
-
-                /*
-                |--------------------------------------------------------------------------
-                | Sort visible cards
-                |--------------------------------------------------------------------------
-                */
-
-                const sortValue = sortSelect.val() || 'recommended';
-
-                if (sortValue === 'price-low') {
-
-                    visibleCards.sort(function (a, b) {
-
-                        const priceA = parseFloat(a.dataset.price || '0');
-                        const priceB = parseFloat(b.dataset.price || '0');
-
-                        return priceA - priceB;
-                    });
                 }
 
-                if (sortValue === 'rating-high') {
+                // Minimum rating.
+                if (visible && selectedRating !== 'all') {
 
-                    visibleCards.sort(function (a, b) {
-
-                        const ratingA = parseFloat(a.dataset.rating || '0');
-                        const ratingB = parseFloat(b.dataset.rating || '0');
-
-                        return ratingB - ratingA;
-                    });
+                    visible =
+                        rating >= parseFloat(selectedRating);
                 }
 
-                /*
-                 * Append visible cards in sorted order.
-                 * Hidden cards remain in the grid but are not displayed.
-                 */
+                card.style.display = visible ? '' : 'none';
 
-                $.each(visibleCards, function (index, card) {
-                    grid.append(card);
-                });
+                if (visible) {
+                    visibleCards.push(card);
+                }
 
-                countElement.text('(' + visibleCards.length + ')');
-
-                emptyElement.toggle(visibleCards.length === 0);
-
-                updateCategoryText();
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Main category selection
-            |--------------------------------------------------------------------------
-            */
-
-            mainCategorySelect.on('change', function () {
-
-                const mainId = String($(this).val() || '');
-
-                selectedMainCategory = mainId || 'all';
-
-                selectedSubcategories = [];
-
-                loadSubcategories(mainId);
-
-                categoryButtons.removeClass('active');
-
-                applyFilters();
             });
-
-            /*
-            |--------------------------------------------------------------------------
-            | Subcategory selection
-            |--------------------------------------------------------------------------
-            */
-
-            subcategoryList.on(
-                'change',
-                '.sv-subcategory-checkbox',
-                function () {
-
-                    selectedSubcategories = [];
-
-                    subcategoryList
-                        .find('.sv-subcategory-checkbox:checked')
-                        .each(function () {
-                            selectedSubcategories.push(String($(this).val()));
-                        });
-
-                    categoryButtons.removeClass('active');
-
-                    applyFilters();
-                }
-            );
-
-            /*
-            |--------------------------------------------------------------------------
-            | Horizontal category buttons
-            |--------------------------------------------------------------------------
-            */
-
-            categoryButtons.on('click', function () {
-
-                const button = $(this);
-
-                const mainId = String(
-                    button.attr('data-filter-main') || 'all'
-                );
-
-                const subId = String(
-                    button.attr('data-filter-sub') || 'all'
-                );
-
-                categoryButtons.removeClass('active');
-                button.addClass('active');
-
-                if (mainId === 'all') {
-
-                    selectedMainCategory = 'all';
-                    selectedSubcategories = [];
-
-                    mainCategorySelect.val('');
-
-                    subcategorySection.addClass('d-none');
-                    subcategoryList.empty();
-
-                } else {
-
-                    selectedMainCategory = mainId;
-
-                    mainCategorySelect.val(mainId);
-
-                    loadSubcategories(mainId);
-
-                    if (subId !== 'all') {
-
-                        selectedSubcategories = [subId];
-
-                        subcategoryList
-                            .find('.sv-subcategory-checkbox')
-                            .each(function () {
-
-                                $(this).prop(
-                                    'checked',
-                                    String($(this).val()) === subId
-                                );
-                            });
-                    }
-                }
-
-                applyFilters();
-            });
-
-            /*
-            |--------------------------------------------------------------------------
-            | Price and rating filters
-            |--------------------------------------------------------------------------
-            */
-
-            priceFilters.on('change', applyFilters);
-            ratingFilters.on('change', applyFilters);
 
             /*
             |--------------------------------------------------------------------------
@@ -2089,122 +1977,400 @@ window.addEventListener('load', function () {
             |--------------------------------------------------------------------------
             */
 
-            sortSelect.on('change', applyFilters);
+            const sortValue = sortSelect
+                ? sortSelect.value
+                : 'recommended';
 
-            /*
-            |--------------------------------------------------------------------------
-            | Reset filters
-            |--------------------------------------------------------------------------
-            */
+            if (sortValue === 'price-low') {
 
-            resetButton.on('click', function () {
+                visibleCards.sort(function (a, b) {
+
+                    return (
+                        parseFloat(a.dataset.price || '0') -
+                        parseFloat(b.dataset.price || '0')
+                    );
+
+                });
+
+            } else if (sortValue === 'rating-high') {
+
+                visibleCards.sort(function (a, b) {
+
+                    return (
+                        parseFloat(b.dataset.rating || '0') -
+                        parseFloat(a.dataset.rating || '0')
+                    );
+
+                });
+
+            } else {
+
+                // Restore original order for Recommended.
+                visibleCards.sort(function (a, b) {
+
+                    return originalOrder.get(a) -
+                        originalOrder.get(b);
+
+                });
+            }
+
+            // Put visible cards into their sorted order.
+            visibleCards.forEach(function (card) {
+                grid.appendChild(card);
+            });
+
+            // Update result count.
+            if (countElement) {
+
+                countElement.textContent =
+                    '(' + visibleCards.length + ')';
+            }
+
+            // Show empty message only when filters return no results.
+            if (emptyElement) {
+
+                emptyElement.style.display =
+                    cards.length > 0 && visibleCards.length === 0
+                        ? 'block'
+                        : 'none';
+            }
+
+            updateCategoryText();
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Main category selection
+        |--------------------------------------------------------------------------
+        */
+
+        if (mainCategorySelect) {
+
+            mainCategorySelect.addEventListener('change', function () {
+
+                selectedMainCategory = this.value || 'all';
+
+                loadSubcategories(this.value);
+
+                categoryButtons.forEach(function (button) {
+                    button.classList.remove('active');
+                });
+
+                applyFilters();
+
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Subcategory selection
+        |--------------------------------------------------------------------------
+        */
+
+        if (subcategoryList) {
+
+            subcategoryList.addEventListener('change', function (event) {
+
+                if (
+                    !event.target.matches(
+                        '.sv-subcategory-checkbox'
+                    )
+                ) {
+                    return;
+                }
+
+                selectedSubcategories = Array.from(
+                    subcategoryList.querySelectorAll(
+                        '.sv-subcategory-checkbox:checked'
+                    )
+                ).map(function (checkbox) {
+                    return String(checkbox.value);
+                });
+
+                categoryButtons.forEach(function (button) {
+                    button.classList.remove('active');
+                });
+
+                applyFilters();
+
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Horizontal category buttons
+        |--------------------------------------------------------------------------
+        */
+
+        categoryButtons.forEach(function (button) {
+
+            button.addEventListener('click', function () {
+
+                const mainId =
+                    this.dataset.filterMain || 'all';
+
+                const subId =
+                    this.dataset.filterSub || 'all';
+
+                categoryButtons.forEach(function (item) {
+                    item.classList.remove('active');
+                });
+
+                this.classList.add('active');
+
+                if (mainId === 'all') {
+
+                    selectedMainCategory = 'all';
+                    selectedSubcategories = [];
+
+                    if (mainCategorySelect) {
+                        mainCategorySelect.value = '';
+                    }
+
+                    subcategorySection.classList.add('d-none');
+                    subcategoryList.innerHTML = '';
+
+                } else {
+
+                    selectedMainCategory = mainId;
+
+                    if (mainCategorySelect) {
+                        mainCategorySelect.value = mainId;
+                    }
+
+                    loadSubcategories(mainId);
+
+                    if (subId !== 'all') {
+
+                        selectedSubcategories = [String(subId)];
+
+                        const checkbox = subcategoryList.querySelector(
+                            '.sv-subcategory-checkbox[value="' +
+                            subId +
+                            '"]'
+                        );
+
+                        if (checkbox) {
+                            checkbox.checked = true;
+                        }
+                    }
+                }
+
+                applyFilters();
+
+            });
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Price and rating filters
+        |--------------------------------------------------------------------------
+        */
+
+        priceFilters.forEach(function (input) {
+
+            input.addEventListener('change', applyFilters);
+
+        });
+
+        ratingFilters.forEach(function (input) {
+
+            input.addEventListener('change', applyFilters);
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Sorting
+        |--------------------------------------------------------------------------
+        */
+
+        if (sortSelect) {
+
+            sortSelect.addEventListener('change', applyFilters);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Reset filters
+        |--------------------------------------------------------------------------
+        */
+
+        if (resetButton) {
+
+            resetButton.addEventListener('click', function () {
 
                 selectedMainCategory = 'all';
                 selectedSubcategories = [];
 
-                mainCategorySelect.val('');
+                if (mainCategorySelect) {
+                    mainCategorySelect.value = '';
+                }
 
-                subcategorySection.addClass('d-none');
-                subcategoryList.empty();
+                subcategorySection.classList.add('d-none');
+                subcategoryList.innerHTML = '';
 
-                categoryButtons.removeClass('active');
+                categoryButtons.forEach(function (button) {
+                    button.classList.remove('active');
+                });
 
-                categoryButtons
-                    .filter('[data-filter-main="all"]')
-                    .addClass('active');
+                const allButton = document.querySelector(
+                    '.sv-category-pill[data-filter-main="all"]'
+                );
 
-                priceFilters.prop('checked', false);
-                priceFilters.filter('[value="all"]').prop('checked', true);
+                if (allButton) {
+                    allButton.classList.add('active');
+                }
 
-                ratingFilters.prop('checked', false);
-                ratingFilters.filter('[value="all"]').prop('checked', true);
+                const allPrice = document.querySelector(
+                    'input[name="svPriceFilter"][value="all"]'
+                );
 
-                sortSelect.val('recommended');
+                const allRating = document.querySelector(
+                    'input[name="svRatingFilter"][value="all"]'
+                );
+
+                if (allPrice) {
+                    allPrice.checked = true;
+                }
+
+                if (allRating) {
+                    allRating.checked = true;
+                }
+
+                if (sortSelect) {
+                    sortSelect.value = 'recommended';
+                }
 
                 applyFilters();
+
             });
+        }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Horizontal navigation arrows
-            |--------------------------------------------------------------------------
-            */
+        /*
+        |--------------------------------------------------------------------------
+        | Category navigation arrows
+        |--------------------------------------------------------------------------
+        */
 
-            const categoryStrip = $('#svCategoryStrip');
+        if (categoryStrip && leftButton) {
 
-            $('#svCategoryLeft').on('click', function () {
+            leftButton.addEventListener('click', function () {
 
-                categoryStrip.animate({
-                    scrollLeft: categoryStrip.scrollLeft() - 250
-                }, 250);
+                categoryStrip.scrollBy({
+                    left: -250,
+                    behavior: 'smooth'
+                });
+
             });
+        }
 
-            $('#svCategoryRight').on('click', function () {
+        if (categoryStrip && rightButton) {
 
-                categoryStrip.animate({
-                    scrollLeft: categoryStrip.scrollLeft() + 250
-                }, 250);
+            rightButton.addEventListener('click', function () {
+
+                categoryStrip.scrollBy({
+                    left: 250,
+                    behavior: 'smooth'
+                });
+
             });
+        }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Mouse drag scrolling
-            |--------------------------------------------------------------------------
-            */
+        /*
+        |--------------------------------------------------------------------------
+        | Mouse drag scrolling
+        |--------------------------------------------------------------------------
+        */
+
+        if (categoryStrip) {
 
             let isDragging = false;
             let dragStartX = 0;
             let initialScrollLeft = 0;
 
-            categoryStrip.on('mousedown', function (event) {
+            categoryStrip.addEventListener('mousedown', function (event) {
 
                 isDragging = true;
                 dragStartX = event.pageX;
-                initialScrollLeft = categoryStrip.scrollLeft();
+                initialScrollLeft = categoryStrip.scrollLeft;
 
-                categoryStrip.addClass('is-dragging');
+                categoryStrip.classList.add('is-dragging');
+
             });
 
-            $(document).on('mouseup', function () {
+            document.addEventListener('mouseup', function () {
 
                 isDragging = false;
 
-                categoryStrip.removeClass('is-dragging');
+                categoryStrip.classList.remove('is-dragging');
+
             });
 
-            categoryStrip.on('mouseleave', function () {
+            categoryStrip.addEventListener('mouseleave', function () {
 
                 isDragging = false;
 
-                categoryStrip.removeClass('is-dragging');
+                categoryStrip.classList.remove('is-dragging');
+
             });
 
-            categoryStrip.on('mousemove', function (event) {
+            categoryStrip.addEventListener('mousemove', function (event) {
 
-                if (!isDragging) {
-                    return;
-                }
+                if (!isDragging) return;
 
                 event.preventDefault();
 
-                categoryStrip.scrollLeft(
-                    initialScrollLeft - (event.pageX - dragStartX)
-                );
+                categoryStrip.scrollLeft =
+                    initialScrollLeft -
+                    (event.pageX - dragStartX);
+
             });
+        }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Initial state
-            |--------------------------------------------------------------------------
-            */
+        // Apply filters once when the page loads.
+        applyFilters();
 
-            applyFilters();
+    }
 
-        });
+    // Initialize safely whether this script loads before or after DOMContentLoaded.
+    if (document.readyState === 'loading') {
 
-    })(window.jQuery);
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeServicesFilters
+        );
 
-});
+    } else {
+
+        initializeServicesFilters();
+
+    }
+
+})();
 </script>
 
-<?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Close the correct layout
+|--------------------------------------------------------------------------
+| Dashboard users must not receive the public website footer.
+| Public visitors continue to receive the normal website footer.
+|--------------------------------------------------------------------------
+*/
+
+if ($isCustomerWorkspace) {
+
+    require APP_ROOT . '/app/views/dashboard/_shell-end.php';
+
+} else {
+
+    require APP_ROOT . '/app/views/layouts/footer.php';
+
+}
+
+?>

@@ -1,5 +1,23 @@
 
-<?php require APP_ROOT . '/app/views/layouts/header.php'; ?>
+<?php
+$bookingWorkspaceUser = null;
+if (!empty($_SESSION['user_id'])) {
+    $bookingWorkspaceUser = (new User())->findById($_SESSION['user_id']);
+}
+$isCustomerWorkspace = $bookingWorkspaceUser
+    && ($bookingWorkspaceUser['role'] ?? '') !== 'admin'
+    && ($bookingWorkspaceUser['status'] ?? '') === 'active';
+if ($isCustomerWorkspace) {
+    $user = $bookingWorkspaceUser;
+    $activePage = 'bookings';
+    $pageTitle = 'Booking Details';
+    $totalBookings = count((new Booking())->getBookingsByCustomer($user['id']));
+    $unreadNotifications = (new Notification())->countUnreadByUserId($user['id']);
+    include APP_ROOT . '/app/views/dashboard/_shell-start.php';
+} else {
+    require APP_ROOT . '/app/views/layouts/header.php';
+}
+?>
 
 <?php
 
@@ -471,4 +489,8 @@ $bookingPrice = '₹' . number_format(
 </section>
 
 
-<?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php if (!empty($isCustomerWorkspace)): ?>
+    <?php include APP_ROOT . '/app/views/dashboard/_shell-end.php'; ?>
+<?php else: ?>
+    <?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php endif; ?>

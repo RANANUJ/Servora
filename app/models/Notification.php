@@ -112,4 +112,26 @@ class Notification extends Model
             ':user_id' => $userId
         ]);
     }
+
+
+    /** Delete one notification belonging to the signed-in user. */
+    public function deleteForUser($notificationId, $userId)
+    {
+        $sql = "DELETE FROM notifications WHERE id = :id AND user_id = :user_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':id' => $notificationId,
+            ':user_id' => $userId
+        ]);
+        return $stmt->rowCount() === 1;
+    }
+
+    /** Delete all notifications belonging to one user only. */
+    public function deleteAllForUser($userId)
+    {
+        $sql = "DELETE FROM notifications WHERE user_id = :user_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':user_id' => $userId]);
+        return $stmt->rowCount();
+    }
 }

@@ -209,6 +209,8 @@ public function reactivate($providerId)
 
 
     // Update a rejected provider application and submit it again.
+   
+    // Update a rejected provider application and submit it again.
     public function resubmitApplication(
         $userId,
         $categoryId,
@@ -217,9 +219,9 @@ public function reactivate($providerId)
         $address,
         $city,
         $state,
-        $pincode
+        $pincode,
+        $resubmissionNote
     ) {
-
         $sql = "
             UPDATE provider_profiles
             SET
@@ -230,6 +232,7 @@ public function reactivate($providerId)
                 city = :city,
                 state = :state,
                 pincode = :pincode,
+                resubmission_note = :resubmission_note,
                 status = 'inactive',
                 application_status = 'pending',
                 rejection_reason = NULL,
@@ -250,13 +253,12 @@ public function reactivate($providerId)
             ':city' => $city,
             ':state' => $state,
             ':pincode' => $pincode,
+            ':resubmission_note' => $resubmissionNote,
             ':user_id' => $userId
         ]);
 
-        // Return true only when a rejected application was updated.
         return $stmt->rowCount() > 0;
     }
-
 
     // Approve a provider application.
     public function approveApplication($userId)

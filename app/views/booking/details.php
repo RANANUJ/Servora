@@ -1,7 +1,54 @@
 
-<?php require APP_ROOT . '/app/views/layouts/header.php'; ?>
-
 <?php
+/*
+|--------------------------------------------------------------------------
+| SERVORA - BOOKING DETAILS
+|--------------------------------------------------------------------------
+| Displays booking information for customers and public visitors.
+| Existing booking and review functionality is preserved.
+*/
+
+$bookingWorkspaceUser = null;
+
+if (!empty($_SESSION['user_id'])) {
+    $bookingWorkspaceUser = (new User())->findById($_SESSION['user_id']);
+}
+
+$isCustomerWorkspace = $bookingWorkspaceUser
+    && ($bookingWorkspaceUser['role'] ?? '') !== 'admin'
+    && ($bookingWorkspaceUser['status'] ?? '') === 'active';
+
+if ($isCustomerWorkspace) {
+    $user = $bookingWorkspaceUser;
+    $activePage = 'bookings';
+    $pageTitle = 'Booking Details';
+
+    $totalBookings = count(
+        (new Booking())->getBookingsByCustomer($user['id'])
+    );
+
+    $unreadNotifications = (new Notification())
+        ->countUnreadByUserId($user['id']);
+
+    include APP_ROOT . '/app/views/dashboard/_shell-start.php';
+} else {
+    require APP_ROOT . '/app/views/layouts/header.php';
+}
+
+/*
+|--------------------------------------------------------------------------
+| BOOKING DATA
+|--------------------------------------------------------------------------
+*/
+
+$e = static function ($value) {
+    return htmlspecialchars(
+        (string) ($value ?? ''),
+        ENT_QUOTES,
+        'UTF-8'
+    );
+};
+
 $statusLabels = [
     'pending' => 'Pending',
     'accepted' => 'Accepted',
@@ -23,541 +70,739 @@ $statusClass = match ($status) {
     default => 'pending'
 };
 
-$bookingDate = date('d M Y', strtotime($booking['booking_date']));
-$bookingTime = date('h:i A', strtotime($booking['booking_time']));
+$bookingDate = !empty($booking['booking_date'])
+    ? date('d M Y', strtotime($booking['booking_date']))
+    : 'Not available';
+
+$bookingTime = !empty($booking['booking_time'])
+    ? date('h:i A', strtotime($booking['booking_time']))
+    : 'Not available';
 
 $serviceImage = !empty($booking['service_image'])
-    ? APP_URL . '/uploads/services/' . rawurlencode(basename($booking['service_image']))
+    ? APP_URL . '/uploads/services/' . rawurlencode(
+        basename($booking['service_image'])
+    )
     : null;
 
-$e = static function ($value) {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
-};
+$serviceTitle = $booking['service_title'] ?? 'Service';
+$businessName = $booking['business_name'] ?? 'Service Provider';
+$providerName = $booking['provider_name'] ?? 'Not available';
 
-$steps = [
+$bookingNumber = $booking['booking_number'] ?? '';
+$serviceAddress = $booking['service_address'] ?? '';
+$city = $booking['city'] ?? '';
+$pincode = $booking['pincode'] ?? '';
+
+$price = (float) ($booking['price'] ?? 0);
+
+$progressSteps = [
+    1 => [
+        'title' => 'Requested',
+        'description' => 'Booking request submitted',
+        'icon' => 'bi-send'
+    ],
+    2 => [
+        'title' => 'Accepted',
+        'description' => 'Provider accepted your request',
+        'icon' => 'bi-check-circle'
+    ],
+    3 => [
+        'title' => 'In Progress',
+        'description' => 'Service is being completed',
+        'icon' => 'bi-tools'
+    ],
+    4 => [
+        'title' => 'Completed',
+        'description' => 'Service successfully completed',
+        'icon' => 'bi-flag'
+    ]
+];
+
+$progressMap = [
     'pending' => 1,
     'accepted' => 2,
     'in_progress' => 3,
     'completed' => 4
 ];
 
-$currentStep = $steps[$status] ?? 0;
+$currentStep = $progressMap[$status] ?? 0;
 ?>
 
 <style>
+/* =========================================================
+   SERVORA BOOKING DETAILS
+========================================================= */
+
 .booking-details-page {
-    background: var(--light);
+    --booking-red: #D21216;
+    --booking-red-dark: #B90F13;
+    --booking-navy: #0E1A30;
+    --booking-coral: #EF988F;
+    --booking-page: #F4F2EE;
+    --booking-white: #FFFFFF;
+    --booking-text: #687080;
+    --booking-border: #E8E6E2;
+
     min-height: 100vh;
-    padding: 45px 0 70px;
+    padding: 30px 0 45px;
+    background: var(--booking-page);
+    color: var(--booking-navy);
+    font-family: 'DM Sans', sans-serif;
+
+    /* Prevent this page from creating a sticky-breaking scroll area */
+    overflow: visible !important;
 }
 
+.booking-details-page .container {
+    max-width: 1450px;
+    overflow: visible !important;
+}
+
+.booking-details-page .row {
+    align-items: flex-start;
+    overflow: visible !important;
+}
+
+.booking-details-page .col-lg-4,
+.booking-details-page .col-lg-8 {
+    min-width: 0;
+    overflow: visible !important;
+}
+
+/* PAGE HEADER */
+
 .booking-page-header {
-    margin-bottom: 28px;
+    margin-bottom: 22px;
 }
 
 .booking-back-link {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    color: var(--text);
+    margin-bottom: 20px;
+    color: var(--booking-text);
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 25px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: color .2s ease;
 }
 
 .booking-back-link:hover {
-    color: var(--primary);
+    color: var(--booking-red);
 }
 
 .booking-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
 }
 
 .booking-eyebrow {
-    color: var(--primary);
-    font-size: 11px;
-    font-weight: 700;
+    color: var(--booking-red);
+    font-size: 9px;
+    font-weight: 800;
     letter-spacing: 1.5px;
 }
 
 .booking-heading h1 {
-    color: var(--dark);
-    font-size: 32px;
-    font-weight: 700;
-    margin: 8px 0;
+    margin: 7px 0 5px;
+    color: var(--booking-navy);
+    font-size: clamp(25px, 2.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.8px;
 }
 
 .booking-heading p {
-    color: var(--text);
-    font-size: 14px;
     margin: 0;
+    color: var(--booking-text);
+    font-size: 12px;
+    line-height: 1.6;
 }
+
+/* BOOKING STATUS */
 
 .booking-status {
     display: inline-flex;
+    align-items: center;
     justify-content: center;
-    padding: 9px 17px;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
     border-radius: 30px;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 10px;
+    font-weight: 800;
     white-space: nowrap;
 }
 
-.booking-status.pending {
-    background: #FFF3D9;
-    color: #A66B00;
+.booking-status::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
 }
 
-.booking-status.accepted {
-    background: #E6F0FF;
-    color: #2457D6;
+.booking-status.pending {
+    background: #FFF3DE;
+    border-color: #F4E1BC;
+    color: #A86B12;
+}
+
+.booking-status.accepted,
+.booking-status.completed {
+    background: #EAF5EF;
+    border-color: #D1E8DA;
+    color: #28734A;
 }
 
 .booking-status.in-progress {
-    background: #EDE9FF;
-    color: #7045C5;
-}
-
-.booking-status.completed {
-    background: #E3F7EC;
-    color: #16834A;
+    background: #E9EFFB;
+    border-color: #D6E0F3;
+    color: #365B9B;
 }
 
 .booking-status.cancelled {
-    background: #FDE8E8;
-    color: #C43D3D;
+    background: #FCE8E8;
+    border-color: #F3D0D0;
+    color: var(--booking-red);
 }
+
+/* BOOKING REFERENCE */
 
 .booking-number-card {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px 24px;
-    margin-bottom: 25px;
-    box-shadow: var(--shadow);
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+    border: 1px solid var(--booking-border);
+    border-radius: 13px;
+    background: var(--booking-white);
+    box-shadow: 0 5px 18px rgba(14, 26, 48, .035);
+}
+
+.booking-number-copy {
+    min-width: 0;
 }
 
 .booking-number-card span {
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 600;
+    display: block;
+    color: var(--booking-text);
+    font-size: 10px;
+    font-weight: 700;
 }
 
 .booking-number-card h3 {
-    color: var(--dark);
-    font-size: 19px;
-    font-weight: 700;
-    margin: 7px 0 0;
+    overflow-wrap: anywhere;
+    margin: 6px 0 0;
+    color: var(--booking-navy);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .2px;
 }
 
 .booking-reference-icon,
 .booking-heading-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #EDF3FF;
-    color: var(--primary);
-    border-radius: 12px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 11px;
+    background: #FBEDEC;
+    color: var(--booking-red);
 }
 
 .booking-reference-icon {
-    width: 48px;
-    height: 48px;
-    font-size: 21px;
+    width: 43px;
+    height: 43px;
+    font-size: 19px;
 }
 
 .booking-heading-icon {
-    width: 38px;
-    height: 38px;
-    font-size: 17px;
+    width: 35px;
+    height: 35px;
+    font-size: 15px;
 }
 
+/* MAIN CARDS */
+
 .booking-info-card,
-.booking-summary-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 25px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow);
+.booking-summary-card,
+.booking-review-card {
+    min-width: 0;
+    margin-bottom: 17px;
+    padding: 21px 22px;
+    border: 1px solid var(--booking-border);
+    border-radius: 13px;
+    background: var(--booking-white);
+    box-shadow: 0 5px 18px rgba(14, 26, 48, .025);
 }
 
 .booking-card-heading {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 23px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
 .booking-card-heading h3 {
-    color: var(--dark);
-    font-size: 17px;
-    font-weight: 700;
     margin: 0;
+    color: var(--booking-navy);
+    font-size: 14px;
+    font-weight: 800;
 }
+
+/* SERVICE INFORMATION */
 
 .booking-service-info {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 17px;
+    min-width: 0;
 }
 
 .booking-service-image,
 .booking-service-placeholder {
-    width: 115px;
-    height: 105px;
-    flex-shrink: 0;
-    border-radius: 12px;
+    width: 105px;
+    height: 100px;
+    flex: 0 0 105px;
+    overflow: hidden;
+    border-radius: 11px;
     object-fit: cover;
 }
 
 .booking-service-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #EDF3FF;
-    color: var(--primary);
-    font-size: 30px;
+    display: grid;
+    place-items: center;
+    background: #FBEDEC;
+    color: var(--booking-red);
+    font-size: 28px;
+}
+
+.booking-service-copy {
+    min-width: 0;
 }
 
 .booking-small-label {
-    color: var(--text);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    color: var(--booking-red);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
 }
 
 .booking-service-info h2 {
-    color: var(--dark);
-    font-size: 19px;
-    font-weight: 700;
-    margin: 7px 0 10px;
+    overflow-wrap: anywhere;
+    margin: 6px 0 9px;
+    color: var(--booking-navy);
+    font-size: 17px;
+    font-weight: 800;
 }
 
 .booking-service-info p {
-    color: var(--text);
-    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
     margin: 5px 0;
+    color: var(--booking-text);
+    font-size: 11px;
 }
 
 .booking-service-info p i {
-    color: var(--primary);
-    margin-right: 6px;
+    color: var(--booking-red);
 }
 
+/* APPOINTMENT DETAILS */
+
 .booking-detail-item {
-    padding: 16px;
-    background: #F8FAFD;
-    border: 1px solid var(--border);
-    border-radius: 11px;
+    height: 100%;
+    padding: 15px;
+    border: 1px solid #EDEBE8;
+    border-radius: 10px;
+    background: #FAF9F7;
 }
 
 .booking-detail-item span {
-    display: block;
-    color: var(--text);
-    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
     margin-bottom: 9px;
+    color: var(--booking-text);
+    font-size: 10px;
+    font-weight: 600;
 }
 
 .booking-detail-item span i {
-    color: var(--primary);
-    margin-right: 5px;
+    color: var(--booking-red);
+    font-size: 13px;
 }
 
 .booking-detail-item strong {
-    color: var(--dark);
-    font-size: 15px;
+    display: block;
+    color: var(--booking-navy);
+    font-size: 14px;
+    font-weight: 800;
 }
+
+/* SERVICE ADDRESS */
 
 .booking-address {
     display: flex;
     align-items: flex-start;
-    gap: 15px;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid #F0E3E0;
+    border-radius: 10px;
+    background: #FFF9F8;
 }
 
 .booking-address > i {
-    color: var(--primary);
-    font-size: 23px;
+    color: var(--booking-red);
+    font-size: 20px;
 }
 
 .booking-address strong {
     display: block;
-    color: var(--dark);
-    font-size: 14px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
+    color: var(--booking-navy);
+    font-size: 12px;
+    font-weight: 800;
 }
 
 .booking-address p {
-    color: var(--text);
-    font-size: 13px;
+    margin: 0 0 4px;
+    color: var(--booking-text);
+    font-size: 11px;
     line-height: 1.7;
-    margin: 0 0 3px;
+    overflow-wrap: anywhere;
 }
+
+/* CUSTOMER MESSAGE */
 
 .booking-customer-message {
-    background: #F8FAFD;
-    border: 1px solid var(--border);
+    margin: 0;
+    padding: 14px 15px;
+    border: 1px solid #EDEBE8;
     border-radius: 10px;
-    padding: 16px;
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.7;
+    background: #FAF9F7;
+    color: var(--booking-text);
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
+/* BOOKING PROGRESS */
+
 .booking-progress {
+    position: relative;
     display: flex;
     justify-content: space-between;
-    position: relative;
-    gap: 10px;
-    margin: 30px 0 20px;
+    gap: 8px;
+    margin: 25px 0 18px;
 }
 
 .booking-progress::before {
-    content: "";
     position: absolute;
-    top: 19px;
-    left: 10%;
+    top: 17px;
     right: 10%;
+    left: 10%;
     height: 3px;
-    background: var(--border);
+    border-radius: 5px;
+    background: #EAE8E5;
+    content: "";
 }
 
 .booking-progress-step {
     position: relative;
     z-index: 1;
-    flex: 1;
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    min-width: 0;
     text-align: center;
 }
 
 .booking-progress-icon {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #EDF0F5;
-    color: #8994A5;
-    border: 3px solid var(--white);
+    display: grid;
+    width: 37px;
+    height: 37px;
+    place-items: center;
+    border: 3px solid var(--booking-white);
     border-radius: 50%;
+    background: #EAE8E5;
+    color: #9299A5;
+    font-size: 13px;
+    box-shadow: 0 0 0 1px #EAE8E5;
 }
 
 .booking-progress-step.active .booking-progress-icon {
-    background: var(--primary);
-    color: white;
+    background: var(--booking-red);
+    color: #fff;
+    box-shadow: 0 0 0 1px var(--booking-red);
 }
 
 .booking-progress-step span {
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 600;
+    color: #9299A5;
+    font-size: 9px;
+    font-weight: 700;
 }
 
 .booking-progress-step.active span {
-    color: var(--primary);
+    color: var(--booking-red);
 }
 
 .booking-progress-note {
-    background: #F5F8FF;
-    color: var(--text);
-    padding: 13px 15px;
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #F0E3E0;
     border-radius: 9px;
-    font-size: 12px;
-    line-height: 1.6;
-    margin: 20px 0 0;
+    background: #FFF9F8;
+    color: var(--booking-text);
+    font-size: 11px;
+    line-height: 1.7;
 }
 
 .booking-terminal-message {
     display: flex;
-    gap: 13px;
-    background: #FFF1F1;
-    border: 1px solid #F8DADA;
-    padding: 17px;
-    border-radius: 11px;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #F3D0D0;
+    border-radius: 10px;
+    background: #FFF5F5;
 }
 
 .booking-terminal-message > i {
-    color: #C43D3D;
-    font-size: 21px;
+    color: var(--booking-red);
+    font-size: 19px;
 }
 
 .booking-terminal-message strong {
-    color: #A52E2E;
-    font-size: 14px;
+    color: var(--booking-red);
+    font-size: 12px;
 }
 
 .booking-terminal-message p {
-    color: var(--text);
-    font-size: 13px;
-    margin: 6px 0 0;
+    margin: 5px 0 0;
+    color: var(--booking-text);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   STICKY RIGHT SIDEBAR
+   Payment Summary and Need Help move together.
+========================================================= */
+
+.booking-sidebar-sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 100px;
+    align-self: flex-start;
+
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+
+    width: 100%;
+    height: fit-content;
+    z-index: 2;
+}
+
+/* PAYMENT SUMMARY */
+
+.booking-summary-card {
+    position: relative;
+    top: auto;
+    width: 100%;
+    margin-bottom: 0;
 }
 
 .booking-summary-header {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    color: var(--booking-text);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
 }
 
 .booking-summary-header i {
-    color: var(--primary);
-    font-size: 20px;
+    color: var(--booking-red);
+    font-size: 19px;
 }
 
 .booking-price {
-    margin: 25px 0;
+    margin: 23px 0 18px;
 }
 
-.booking-price span,
-.booking-total-row span {
-    color: var(--text);
-    font-size: 13px;
+.booking-price span {
+    color: var(--booking-text);
+    font-size: 10px;
+    font-weight: 600;
 }
 
 .booking-price h2 {
-    color: var(--dark);
-    font-size: 30px;
-    font-weight: 700;
-    margin: 8px 0 0;
+    margin: 6px 0 0;
+    color: var(--booking-navy);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.5px;
 }
 
 .booking-summary-divider {
     height: 1px;
-    background: var(--border);
-    margin: 20px 0;
+    margin: 17px 0;
+    background: var(--booking-border);
 }
 
 .booking-summary-row,
 .booking-total-row {
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin: 15px 0;
+    margin: 13px 0;
 }
 
-.booking-summary-row span {
-    color: var(--text);
-    font-size: 12px;
+.booking-summary-row span,
+.booking-total-row span {
+    color: var(--booking-text);
+    font-size: 10px;
 }
 
 .booking-summary-row strong {
-    color: var(--dark);
-    font-size: 12px;
+    color: var(--booking-navy);
+    font-size: 10px;
+    font-weight: 700;
     text-align: right;
 }
 
+.booking-total-row {
+    align-items: center;
+    margin-bottom: 0;
+}
+
 .booking-total-row strong {
-    color: var(--primary);
-    font-size: 19px;
+    color: var(--booking-red);
+    font-size: 18px;
+    font-weight: 800;
 }
 
 .booking-payment-note {
     display: flex;
+    align-items: flex-start;
     gap: 8px;
-    color: var(--text);
-    font-size: 11px;
-    line-height: 1.6;
-    margin: 20px 0 0;
+    margin: 18px 0 0;
+    padding: 11px;
+    border-radius: 8px;
+    background: #F8F7F5;
+    color: var(--booking-text);
+    font-size: 9px;
+    line-height: 1.7;
 }
 
+.booking-payment-note i {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--booking-red);
+}
+
+/* SUPPORT CARD */
+
 .booking-help-card {
-    background: var(--dark);
-    border-radius: 15px;
-    padding: 25px;
-    color: white;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 21px;
+    border-radius: 13px;
+    background: var(--booking-navy);
+    color: #fff;
 }
 
 .booking-help-icon {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255,255,255,.12);
-    color: #FFB45F;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    margin-bottom: 14px;
     border-radius: 11px;
-    font-size: 20px;
-    margin-bottom: 17px;
+    background: rgba(239, 152, 143, .16);
+    color: var(--booking-coral);
+    font-size: 18px;
 }
 
 .booking-help-card h3 {
-    color: white;
-    font-size: 17px;
-    font-weight: 700;
+    margin: 0 0 7px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
 }
 
 .booking-help-card p {
-    color: #C3CDDC;
-    font-size: 12px;
+    margin: 0 0 13px;
+    color: #C1C9D5;
+    font-size: 10px;
     line-height: 1.7;
 }
 
 .booking-help-link {
     display: inline-flex;
-    gap: 9px;
-    color: #FFB45F;
-    font-size: 13px;
-    font-weight: 700;
+    align-items: center;
+    gap: 8px;
+    color: var(--booking-coral);
     text-decoration: none;
+    font-size: 10px;
+    font-weight: 800;
 }
 
 .booking-help-link:hover {
-    color: white;
+    color: #fff;
 }
 
-/* CUSTOMER REVIEW SECTION */
-
-.booking-review-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 25px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow);
-}
+/* REVIEW SECTION */
 
 .booking-review-card h3 {
-    color: var(--dark);
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 8px;
+    margin: 0 0 7px;
+    color: var(--booking-navy);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.booking-review-card h3 > i {
+    color: #E99A43;
+    margin-right: 5px;
 }
 
 .booking-review-description {
-    color: var(--text);
-    font-size: 13px;
-    margin-bottom: 22px;
+    margin: 0 0 17px;
+    color: var(--booking-text);
+    font-size: 11px;
+    line-height: 1.7;
 }
 
 .booking-review-stars {
     display: flex;
     flex-direction: row-reverse;
     justify-content: flex-end;
-    gap: 7px;
-    margin: 12px 0 20px;
+    gap: 6px;
+    margin: 10px 0 20px;
 }
 
 .booking-review-stars input {
     position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
     opacity: 0;
-    pointer-events: none;
 }
 
 .booking-review-stars label {
     color: #D5DCE7;
-    font-size: 32px;
+    font-size: 30px;
     cursor: pointer;
     transition: color .2s ease;
 }
@@ -565,155 +810,218 @@ $currentStep = $steps[$status] ?? 0;
 .booking-review-stars label:hover,
 .booking-review-stars label:hover ~ label,
 .booking-review-stars input:checked ~ label {
-    color: #F5A623;
+    color: #E99A43;
 }
 
 .booking-review-stars input:focus-visible + label {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--booking-red);
     outline-offset: 3px;
     border-radius: 4px;
 }
 
+.booking-review-card .form-label {
+    color: var(--booking-navy);
+    font-size: 10px;
+    font-weight: 800;
+}
+
 .booking-review-card textarea {
+    display: block;
     width: 100%;
-    min-height: 125px;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    min-height: 115px;
+    padding: 12px 13px;
+    border: 1px solid var(--booking-border);
+    border-radius: 9px;
     outline: none;
     resize: vertical;
-    font-size: 14px;
-    color: var(--dark);
-}
-
-.booking-review-card textarea:focus {
-    border-color: var(--primary);
-}
-
-.booking-review-submit {
-    border: none;
-    background: var(--primary);
-    color: white;
-    padding: 12px 23px;
-    border-radius: 9px;
-    font-weight: 600;
-    margin-top: 16px;
-    transition: background .2s ease;
-}
-
-.booking-review-submit:hover {
-    background: var(--primary-dark);
-}
-
-.booking-review-alert {
-    padding: 13px 15px;
-    border-radius: 9px;
-    font-size: 13px;
-    margin-bottom: 18px;
-}
-
-.booking-review-alert.success {
-    background: #E3F7EC;
-    color: #16834A;
-}
-
-.booking-review-alert.error {
-    background: #FDE8E8;
-    color: #C43D3D;
-}
-
-.booking-review-existing-stars {
-    color: #F5A623;
-    font-size: 23px;
-    letter-spacing: 2px;
-    margin: 12px 0;
-}
-
-.booking-review-existing-comment {
-    background: #F8FAFD;
-    padding: 16px;
-    border-radius: 10px;
-    color: var(--text);
-    font-size: 14px;
+    background: #fff;
+    color: var(--booking-navy);
+    font-family: inherit;
+    font-size: 11px;
     line-height: 1.7;
 }
 
+.booking-review-card textarea:focus {
+    border-color: var(--booking-red);
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .07);
+}
+
+.booking-review-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    margin-top: 14px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--booking-red);
+    color: #fff;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.booking-review-submit:hover {
+    transform: translateY(-1px);
+    background: var(--booking-red-dark);
+}
+
+.booking-review-alert {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.booking-review-alert.success {
+    border-color: #B8E4C5;
+    background: #EAF7EE;
+    color: #16803C;
+}
+
+.booking-review-alert.error {
+    border-color: #F3C1C1;
+    background: #FFF0F0;
+    color: var(--booking-red);
+}
+
+.booking-review-existing-stars {
+    margin: 10px 0;
+    color: #E99A43;
+    font-size: 23px;
+    letter-spacing: 2px;
+}
+
+.booking-review-existing-comment {
+    padding: 14px;
+    border: 1px solid #EDEBE8;
+    border-radius: 9px;
+    background: #FAF9F7;
+    color: var(--booking-text);
+    font-size: 11px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
 .booking-review-customer {
-    color: var(--dark);
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 10px;
+    margin: 0 0 9px;
+    color: var(--booking-navy);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 991px) {
+    .booking-sidebar-sticky {
+        position: static;
+        top: auto;
+    }
 }
 
 @media (max-width: 767px) {
     .booking-details-page {
-        padding: 30px 0 45px;
+        padding: 23px 0 35px;
     }
 
     .booking-heading {
         align-items: flex-start;
         flex-direction: column;
+        gap: 13px;
     }
 
     .booking-heading h1 {
-        font-size: 26px;
+        font-size: 25px;
     }
 
     .booking-number-card {
-        padding: 17px;
+        padding: 15px;
     }
 
     .booking-number-card h3 {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     .booking-info-card,
     .booking-summary-card,
     .booking-review-card {
-        padding: 19px;
+        padding: 17px;
     }
 
     .booking-service-info {
         align-items: flex-start;
-        gap: 13px;
+        gap: 12px;
     }
 
     .booking-service-image,
     .booking-service-placeholder {
-        width: 90px;
-        height: 90px;
+        width: 83px;
+        height: 83px;
+        flex-basis: 83px;
     }
 
     .booking-service-info h2 {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     .booking-progress {
         gap: 3px;
     }
 
-    .booking-progress-step span {
-        font-size: 9px;
-    }
-
     .booking-progress-icon {
-        width: 35px;
-        height: 35px;
-        font-size: 13px;
+        width: 33px;
+        height: 33px;
+        font-size: 11px;
     }
 
     .booking-progress::before {
-        top: 16px;
+        top: 15px;
+    }
+
+    .booking-progress-step span {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+    .booking-service-info {
+        flex-direction: column;
+    }
+
+    .booking-service-image,
+    .booking-service-placeholder {
+        width: 100%;
+        height: 145px;
+        flex-basis: auto;
+    }
+
+    .booking-progress-step span {
+        font-size: 7px;
+    }
+
+    .booking-review-stars label {
+        font-size: 27px;
     }
 }
 </style>
 
 <div class="booking-details-page">
+
     <div class="container">
+
+        <!-- PAGE HEADER -->
 
         <div class="booking-page-header">
 
-            <a href="<?= APP_URL ?>/dashboard#myServiceRequests" class="booking-back-link">
+            <a
+                href="<?= APP_URL ?>/dashboard#myServiceRequests"
+                class="booking-back-link"
+            >
                 <i class="bi bi-arrow-left"></i>
                 Back to My Bookings
             </a>
@@ -721,9 +1029,15 @@ $currentStep = $steps[$status] ?? 0;
             <div class="booking-heading">
 
                 <div>
-                    <span class="booking-eyebrow">BOOKING INFORMATION</span>
+                    <span class="booking-eyebrow">
+                        BOOKING INFORMATION
+                    </span>
+
                     <h1>Booking Details</h1>
-                    <p>View your service request and appointment information.</p>
+
+                    <p>
+                        View your service request, appointment and booking progress.
+                    </p>
                 </div>
 
                 <span class="booking-status <?= $e($statusClass) ?>">
@@ -734,11 +1048,13 @@ $currentStep = $steps[$status] ?? 0;
 
         </div>
 
+        <!-- BOOKING REFERENCE -->
+
         <div class="booking-number-card">
 
-            <div>
-                <span>Booking Reference</span>
-                <h3><?= $e($booking['booking_number']) ?></h3>
+            <div class="booking-number-copy">
+                <span>BOOKING REFERENCE</span>
+                <h3><?= $e($bookingNumber) ?></h3>
             </div>
 
             <div class="booking-reference-icon">
@@ -749,11 +1065,13 @@ $currentStep = $steps[$status] ?? 0;
 
         <div class="row g-4">
 
+            <!-- LEFT COLUMN -->
+
             <div class="col-lg-8">
 
                 <!-- SERVICE INFORMATION -->
 
-                <div class="booking-info-card">
+                <section class="booking-info-card">
 
                     <div class="booking-card-heading">
                         <h3>Service Information</h3>
@@ -769,7 +1087,7 @@ $currentStep = $steps[$status] ?? 0;
 
                             <img
                                 src="<?= $e($serviceImage) ?>"
-                                alt="<?= $e($booking['service_title']) ?>"
+                                alt="<?= $e($serviceTitle) ?>"
                                 class="booking-service-image"
                             >
 
@@ -781,33 +1099,33 @@ $currentStep = $steps[$status] ?? 0;
 
                         <?php endif; ?>
 
-                        <div>
+                        <div class="booking-service-copy">
 
                             <span class="booking-small-label">
                                 BOOKED SERVICE
                             </span>
 
-                            <h2><?= $e($booking['service_title']) ?></h2>
+                            <h2><?= $e($serviceTitle) ?></h2>
 
                             <p>
                                 <i class="bi bi-building"></i>
-                                <?= $e($booking['business_name']) ?>
+                                <?= $e($businessName) ?>
                             </p>
 
                             <p>
                                 <i class="bi bi-person"></i>
-                                <?= $e($booking['provider_name']) ?>
+                                <?= $e($providerName) ?>
                             </p>
 
                         </div>
 
                     </div>
 
-                </div>
+                </section>
 
                 <!-- APPOINTMENT INFORMATION -->
 
-                <div class="booking-info-card">
+                <section class="booking-info-card">
 
                     <div class="booking-card-heading">
                         <h3>Appointment Information</h3>
@@ -817,10 +1135,9 @@ $currentStep = $steps[$status] ?? 0;
                         </span>
                     </div>
 
-                    <div class="row g-4">
+                    <div class="row g-3">
 
                         <div class="col-md-6">
-
                             <div class="booking-detail-item">
 
                                 <span>
@@ -831,11 +1148,9 @@ $currentStep = $steps[$status] ?? 0;
                                 <strong><?= $e($bookingDate) ?></strong>
 
                             </div>
-
                         </div>
 
                         <div class="col-md-6">
-
                             <div class="booking-detail-item">
 
                                 <span>
@@ -846,16 +1161,15 @@ $currentStep = $steps[$status] ?? 0;
                                 <strong><?= $e($bookingTime) ?></strong>
 
                             </div>
-
                         </div>
 
                     </div>
 
-                </div>
+                </section>
 
                 <!-- SERVICE LOCATION -->
 
-                <div class="booking-info-card">
+                <section class="booking-info-card">
 
                     <div class="booking-card-heading">
                         <h3>Service Location</h3>
@@ -870,30 +1184,25 @@ $currentStep = $steps[$status] ?? 0;
                         <i class="bi bi-geo-alt-fill"></i>
 
                         <div>
-
                             <strong>Service Address</strong>
 
-                            <p>
-                                <?= nl2br($e($booking['service_address'])) ?>
-                            </p>
+                            <p><?= nl2br($e($serviceAddress)) ?></p>
 
                             <p>
-                                <?= $e($booking['city']) ?>
-                                -
-                                <?= $e($booking['pincode']) ?>
+                                <?= $e($city) ?>
+                                <?= $pincode !== '' ? ' - ' . $e($pincode) : '' ?>
                             </p>
-
                         </div>
 
                     </div>
 
-                </div>
+                </section>
 
                 <!-- CUSTOMER MESSAGE -->
 
                 <?php if (!empty($booking['customer_message'])): ?>
 
-                    <div class="booking-info-card">
+                    <section class="booking-info-card">
 
                         <div class="booking-card-heading">
                             <h3>Your Message</h3>
@@ -907,13 +1216,13 @@ $currentStep = $steps[$status] ?? 0;
                             <?= nl2br($e($booking['customer_message'])) ?>
                         </p>
 
-                    </div>
+                    </section>
 
                 <?php endif; ?>
 
                 <!-- BOOKING PROGRESS -->
 
-                <div class="booking-info-card">
+                <section class="booking-info-card">
 
                     <div class="booking-card-heading">
                         <h3>Booking Progress</h3>
@@ -943,27 +1252,6 @@ $currentStep = $steps[$status] ?? 0;
 
                     <?php else: ?>
 
-                        <?php
-                        $progressSteps = [
-                            1 => [
-                                'title' => 'Requested',
-                                'icon' => 'bi-send'
-                            ],
-                            2 => [
-                                'title' => 'Accepted',
-                                'icon' => 'bi-check-circle'
-                            ],
-                            3 => [
-                                'title' => 'In Progress',
-                                'icon' => 'bi-tools'
-                            ],
-                            4 => [
-                                'title' => 'Completed',
-                                'icon' => 'bi-flag'
-                            ]
-                        ];
-                        ?>
-
                         <div class="booking-progress">
 
                             <?php foreach ($progressSteps as $number => $step): ?>
@@ -974,9 +1262,7 @@ $currentStep = $steps[$status] ?? 0;
                                         <i class="bi <?= $e($step['icon']) ?>"></i>
                                     </div>
 
-                                    <span>
-                                        <?= $e($step['title']) ?>
-                                    </span>
+                                    <span><?= $e($step['title']) ?></span>
 
                                 </div>
 
@@ -987,10 +1273,10 @@ $currentStep = $steps[$status] ?? 0;
                         <p class="booking-progress-note">
 
                             <?= match ($status) {
-                                'pending' => 'Your request has been submitted and is waiting for the provider.',
-                                'accepted' => 'Your booking has been accepted by the provider.',
+                                'pending' => 'Your request has been submitted and is waiting for the provider to respond.',
+                                'accepted' => 'Your booking has been accepted by the provider. Your appointment is confirmed.',
                                 'in_progress' => 'Your service is currently in progress.',
-                                'completed' => 'Your service has been successfully completed.',
+                                'completed' => 'Your service has been successfully completed. You can now share your experience.',
                                 default => ''
                             } ?>
 
@@ -998,13 +1284,13 @@ $currentStep = $steps[$status] ?? 0;
 
                     <?php endif; ?>
 
-                </div>
+                </section>
 
-                <!-- CUSTOMER REVIEW SECTION -->
+                <!-- CUSTOMER REVIEW -->
 
                 <?php if ($status === 'completed'): ?>
 
-                    <div class="booking-review-card">
+                    <section class="booking-review-card">
 
                         <?php if (!empty($reviewSuccess)): ?>
 
@@ -1026,10 +1312,8 @@ $currentStep = $steps[$status] ?? 0;
 
                         <?php if (!empty($review)): ?>
 
-                            <!-- EXISTING REVIEW -->
-
                             <h3>
-                                <i class="bi bi-star-fill text-warning"></i>
+                                <i class="bi bi-star-fill"></i>
                                 Your Review
                             </h3>
 
@@ -1043,9 +1327,7 @@ $currentStep = $steps[$status] ?? 0;
                             >
 
                                 <?php for ($i = 1; $i <= 5; $i++): ?>
-
                                     <?= $i <= (int) $review['rating'] ? '★' : '☆' ?>
-
                                 <?php endfor; ?>
 
                             </div>
@@ -1055,15 +1337,13 @@ $currentStep = $steps[$status] ?? 0;
                             </p>
 
                             <div class="booking-review-existing-comment">
-                                <?= nl2br($e($review['comment'])) ?>
+                                <?= nl2br($e($review['comment'] ?? '')) ?>
                             </div>
 
                         <?php else: ?>
 
-                            <!-- NEW REVIEW FORM -->
-
                             <h3>
-                                <i class="bi bi-star-fill text-warning"></i>
+                                <i class="bi bi-star-fill"></i>
                                 Rate Your Experience
                             </h3>
 
@@ -1086,10 +1366,10 @@ $currentStep = $steps[$status] ?? 0;
                                 <input
                                     type="hidden"
                                     name="booking_number"
-                                    value="<?= $e($booking['booking_number']) ?>"
+                                    value="<?= $e($bookingNumber) ?>"
                                 >
 
-                                <label class="form-label fw-semibold">
+                                <label class="form-label">
                                     How would you rate this service?
                                 </label>
 
@@ -1122,7 +1402,7 @@ $currentStep = $steps[$status] ?? 0;
 
                                 <label
                                     for="review-comment"
-                                    class="form-label fw-semibold"
+                                    class="form-label"
                                 >
                                     Write Your Review
                                 </label>
@@ -1147,7 +1427,7 @@ $currentStep = $steps[$status] ?? 0;
 
                         <?php endif; ?>
 
-                    </div>
+                    </section>
 
                 <?php endif; ?>
 
@@ -1157,99 +1437,90 @@ $currentStep = $steps[$status] ?? 0;
 
             <div class="col-lg-4">
 
-                <!-- PAYMENT SUMMARY -->
+                <div class="booking-sidebar-sticky">
 
-                <div class="booking-summary-card">
+                    <!-- PAYMENT SUMMARY -->
 
-                    <div class="booking-summary-header">
+                    <section class="booking-summary-card">
 
-                        <span>PAYMENT SUMMARY</span>
+                        <div class="booking-summary-header">
+                            <span>PAYMENT SUMMARY</span>
+                            <i class="bi bi-wallet2"></i>
+                        </div>
 
-                        <i class="bi bi-wallet2"></i>
+                        <div class="booking-price">
+                            <span>Service Price</span>
+                            <h2>₹<?= number_format($price, 2) ?></h2>
+                        </div>
 
-                    </div>
+                        <div class="booking-summary-divider"></div>
 
-                    <div class="booking-price">
+                        <div class="booking-summary-row">
+                            <span>Booking Status</span>
+                            <strong><?= $e($statusLabel) ?></strong>
+                        </div>
 
-                        <span>Service Price</span>
+                        <div class="booking-summary-row">
+                            <span>Appointment Date</span>
+                            <strong><?= $e($bookingDate) ?></strong>
+                        </div>
 
-                        <h2>
-                            ₹<?= number_format((float) $booking['price'], 2) ?>
-                        </h2>
+                        <div class="booking-summary-divider"></div>
 
-                    </div>
+                        <div class="booking-total-row">
+                            <span>Total Amount</span>
+                            <strong>₹<?= number_format($price, 2) ?></strong>
+                        </div>
 
-                    <div class="booking-summary-divider"></div>
+                        <p class="booking-payment-note">
+                            <i class="bi bi-info-circle"></i>
+                            Payment arrangements can be confirmed directly
+                            with the service provider.
+                        </p>
 
-                    <div class="booking-summary-row">
+                    </section>
 
-                        <span>Booking Status</span>
+                    <!-- SUPPORT -->
 
-                        <strong><?= $e($statusLabel) ?></strong>
+                    <section class="booking-help-card">
 
-                    </div>
+                        <div class="booking-help-icon">
+                            <i class="bi bi-headset"></i>
+                        </div>
 
-                    <div class="booking-summary-row">
+                        <h3>Need Help?</h3>
 
-                        <span>Appointment Date</span>
+                        <p>
+                            If you have questions about your booking,
+                            please contact our support team.
+                        </p>
 
-                        <strong><?= $e($bookingDate) ?></strong>
+                        <a
+                            href="<?= APP_URL ?>/contact"
+                            class="booking-help-link"
+                        >
+                            Contact Support
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
 
-                    </div>
-
-                    <div class="booking-summary-divider"></div>
-
-                    <div class="booking-total-row">
-
-                        <span>Total Amount</span>
-
-                        <strong>
-                            ₹<?= number_format((float) $booking['price'], 2) ?>
-                        </strong>
-
-                    </div>
-
-                    <p class="booking-payment-note">
-
-                        <i class="bi bi-info-circle"></i>
-
-                        Payment arrangements can be confirmed directly
-                        with the service provider.
-
-                    </p>
-
-                </div>
-
-                <!-- SUPPORT CARD -->
-
-                <div class="booking-help-card">
-
-                    <div class="booking-help-icon">
-                        <i class="bi bi-headset"></i>
-                    </div>
-
-                    <h3>Need Help?</h3>
-
-                    <p>
-                        If you have questions about your booking,
-                        please contact our support team.
-                    </p>
-
-                    <a
-                        href="<?= APP_URL ?>/contact"
-                        class="booking-help-link"
-                    >
-                        Contact Support
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
+                    </section>
 
                 </div>
 
             </div>
 
-        </div>
+        </div><!-- /.row -->
 
-    </div>
-</div>
+    </div><!-- /.container -->
 
-<?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+</div><!-- /.booking-details-page -->
+
+<?php if (!empty($isCustomerWorkspace)): ?>
+
+    <?php include APP_ROOT . '/app/views/dashboard/_shell-end.php'; ?>
+
+<?php else: ?>
+
+    <?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+
+<?php endif; ?>

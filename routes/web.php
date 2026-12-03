@@ -275,6 +275,30 @@ $router->post('/dashboard/notifications/read-all', function () {
     $controller->markAllNotificationsRead();
 });
 
+// Customer profile page
+$router->get('/dashboard/profile', function () {
+    $controller = new DashboardController();
+    $controller->profile();
+});
+
+// Customer account settings page
+$router->get('/dashboard/settings', function () {
+    $controller = new DashboardController();
+    $controller->accountSettings();
+});
+
+// Update customer password
+$router->post('/dashboard/settings/password', function () {
+    $controller = new DashboardController();
+    $controller->updatePassword();
+});
+
+// Customer help and support page
+$router->get('/dashboard/help', function () {
+    $controller = new DashboardController();
+    $controller->helpSupport();
+});
+
 
 // Handle user logout
 $router->get('/logout', function () {

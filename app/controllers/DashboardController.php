@@ -58,7 +58,7 @@ class DashboardController extends Controller
 
         $notifications = $notificationModel->getRecentByUserId(
             $user['id'],
-            5
+            4
         );
 
         $unreadNotifications = $notificationModel->countUnreadByUserId(
@@ -102,10 +102,13 @@ class DashboardController extends Controller
         $bookingModel = new Booking();
 
         $bookings = $bookingModel->getBookingsByCustomer($user['id']);
+        $notificationModel = new Notification();
 
         $this->view('dashboard.my-bookings', [
             'user' => $user,
-            'bookings' => $bookings
+            'bookings' => $bookings,
+            'totalBookings' => count($bookings),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
         ]);
     }
 
@@ -119,6 +122,8 @@ class DashboardController extends Controller
         $notificationModel = new Notification();
 
         $notifications = $notificationModel->getByUserId($user['id']);
+        $bookingModel = new Booking();
+        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
 
         $unreadNotifications = $notificationModel->countUnreadByUserId(
             $user['id']
@@ -127,6 +132,7 @@ class DashboardController extends Controller
         $this->view('dashboard.notifications', [
             'user' => $user,
             'notifications' => $notifications,
+            'totalBookings' => count($bookings),
             'unreadNotifications' => $unreadNotifications
         ]);
     }
@@ -206,6 +212,39 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** Delete one notification owned by the signed-in customer. */
+    public function deleteNotification()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+        }
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->json(['success' => false, 'message' => 'Invalid security token.'], 403);
+        }
+        $notificationId = filter_var($_POST['notification_id'] ?? null, FILTER_VALIDATE_INT);
+        if (!$notificationId || $notificationId < 1) {
+            $this->json(['success' => false, 'message' => 'Invalid notification.'], 422);
+        }
+        $deleted = (new Notification())->deleteForUser($notificationId, $_SESSION['user_id']);
+        $this->json([
+            'success' => $deleted,
+            'message' => $deleted ? 'Notification deleted.' : 'Notification was not found.'
+        ], $deleted ? 200 : 404);
+    }
+
+    /** Delete all notifications owned by the signed-in customer. */
+    public function deleteAllNotifications()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+        }
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->json(['success' => false, 'message' => 'Invalid security token.'], 403);
+        }
+        (new Notification())->deleteAllForUser($_SESSION['user_id']);
+        $this->json(['success' => true, 'message' => 'All notifications have been deleted.']);
+    }
+
     /**
      * Display reviews submitted by the customer.
      */
@@ -216,10 +255,108 @@ class DashboardController extends Controller
         $reviewModel = new Review();
 
         $reviews = $reviewModel->getByCustomerId($user['id']);
+        $bookingModel = new Booking();
+        $notificationModel = new Notification();
+        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
 
         $this->view('dashboard.my-reviews', [
             'user' => $user,
-            'reviews' => $reviews
+            'reviews' => $reviews,
+            'totalBookings' => count($bookings),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+        ]);
+    }
+
+    /** Display the customer's personal profile. */
+    public function profile()
+    {
+        $user = $this->getActiveCustomer();
+        $notificationModel = new Notification();
+        $bookingModel = new Booking();
+
+        $this->view('dashboard.profile', [
+            'user' => $user,
+            'totalBookings' => count($bookingModel->getBookingsByCustomer($user['id'])),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+        ]);
+    }
+
+    /** Display account security and settings. */
+    public function accountSettings()
+    {
+        $user = $this->getActiveCustomer();
+        $notificationModel = new Notification();
+        $bookingModel = new Booking();
+
+        $this->view('dashboard.account-settings', [
+            'user' => $user,
+            'totalBookings' => count($bookingModel->getBookingsByCustomer($user['id'])),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+        ]);
+    }
+
+    /** Change the customer's password after verifying the current password. */
+    public function updatePassword()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->json(['success' => false, 'message' => 'Invalid security token.'], 403);
+        }
+
+        $currentPassword = (string) ($_POST['current_password'] ?? '');
+        $newPassword = (string) ($_POST['new_password'] ?? '');
+        $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
+
+        if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+            $this->json(['success' => false, 'message' => 'Please complete all password fields.'], 422);
+        }
+
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 64) {
+            $this->json(['success' => false, 'message' => 'Your new password must be between 8 and 64 characters.'], 422);
+        }
+
+        if (!preg_match('/[a-z]/', $newPassword) || !preg_match('/[A-Z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
+            $this->json(['success' => false, 'message' => 'Use at least one uppercase letter, one lowercase letter and one number.'], 422);
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            $this->json(['success' => false, 'message' => 'The new password and confirmation do not match.'], 422);
+        }
+
+        $userModel = new User();
+        $user = $userModel->findById($_SESSION['user_id']);
+
+        if (!$user || !password_verify($currentPassword, $user['password'])) {
+            $this->json(['success' => false, 'message' => 'Your current password is incorrect.'], 422);
+        }
+
+        if (password_verify($newPassword, $user['password'])) {
+            $this->json(['success' => false, 'message' => 'Choose a password different from your current password.'], 422);
+        }
+
+        try {
+            $userModel->updatePassword($_SESSION['user_id'], $newPassword);
+            $this->json(['success' => true, 'message' => 'Your password has been changed successfully.']);
+        } catch (Throwable $exception) {
+            error_log('Password update error: ' . $exception->getMessage());
+            $this->json(['success' => false, 'message' => 'Unable to update your password right now. Please try again.'], 500);
+        }
+    }
+
+    /** Display the customer help and support page. */
+    public function helpSupport()
+    {
+        $user = $this->getActiveCustomer();
+        $notificationModel = new Notification();
+        $bookingModel = new Booking();
+
+        $this->view('dashboard.help-support', [
+            'user' => $user,
+            'totalBookings' => count($bookingModel->getBookingsByCustomer($user['id'])),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
         ]);
     }
 
@@ -247,6 +384,9 @@ class DashboardController extends Controller
         $name = trim($_POST['name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $phone = trim($_POST['phone'] ?? '');
+        $serviceAddress = trim($_POST['service_address'] ?? '');
+        $serviceCity = trim($_POST['service_city'] ?? '');
+        $servicePincode = trim($_POST['service_pincode'] ?? '');
 
         if ($name === '') {
             $this->json([
@@ -269,6 +409,19 @@ class DashboardController extends Controller
                 'success' => false,
                 'message' => 'Please enter a valid phone number.'
             ], 422);
+        }
+
+        if (strlen($serviceAddress) > 5000) {
+            $this->json(['success' => false, 'message' => 'Service address is too long.'], 422);
+        }
+        if ($serviceCity !== '' && strlen($serviceCity) > 100) {
+            $this->json(['success' => false, 'message' => 'City cannot exceed 100 characters.'], 422);
+        }
+        if ($servicePincode !== '' && !preg_match('/^[0-9]{4,10}$/', $servicePincode)) {
+            $this->json(['success' => false, 'message' => 'Enter a valid service pincode.'], 422);
+        }
+        if (($serviceAddress === '') !== ($serviceCity === '') || ($serviceAddress === '') !== ($servicePincode === '')) {
+            $this->json(['success' => false, 'message' => 'Enter the address, city and pincode together, or leave all three blank.'], 422);
         }
 
         $userModel = new User();
@@ -297,6 +450,12 @@ class DashboardController extends Controller
                 $email,
                 $phone
             );
+            $userModel->updateServiceAddress(
+                $userId,
+                $serviceAddress !== '' ? $serviceAddress : null,
+                $serviceCity !== '' ? $serviceCity : null,
+                $servicePincode !== '' ? $servicePincode : null
+            );
 
             $_SESSION['user_name'] = $name;
 
@@ -306,7 +465,10 @@ class DashboardController extends Controller
                 'user' => [
                     'name' => $name,
                     'email' => $email,
-                    'phone' => $phone
+                    'phone' => $phone,
+                    'service_address' => $serviceAddress,
+                    'service_city' => $serviceCity,
+                    'service_pincode' => $servicePincode
                 ]
             ]);
         } catch (PDOException $e) {
