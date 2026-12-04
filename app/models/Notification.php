@@ -134,4 +134,29 @@ class Notification extends Model
         $stmt->execute([':user_id' => $userId]);
         return $stmt->rowCount();
     }
+
+
+/**
+ * Find one notification belonging to a specific user.
+ */
+public function findForUser($notificationId, $userId)
+{
+    $sql = "
+        SELECT *
+        FROM notifications
+        WHERE id = :id
+        AND user_id = :user_id
+        LIMIT 1
+    ";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->execute([
+        ':id' => $notificationId,
+        ':user_id' => $userId
+    ]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
 }

@@ -1589,6 +1589,9 @@ public function reactivateAccount()
         $unreadCount = $notificationModel->countUnreadByUserId($user['id']);
 
         $this->view('provider.notifications.index', [
+            'csrfToken' => Csrf::token(),
+            'notificationMessage' => $_SESSION['notification_message'] ?? null,
+             'notificationError' => $_SESSION['notification_error'] ?? null,
             'user' => $user,
             'provider' => $provider,
             'notifications' => $notifications,
@@ -1596,6 +1599,245 @@ public function reactivateAccount()
             'pageTitle' => 'Notifications'
         ]);
     }
+
+
+/**
+ * Get the currently logged-in, approved and active provider
+ * for notification actions.
+ */
+private function getProviderForNotificationActions()
+{
+    if (empty($_SESSION['user_id'])) {
+        $this->redirect(APP_URL . '/login');
+        return false;
+    }
+
+    $userModel = new User();
+    $user = $userModel->findById($_SESSION['user_id']);
+
+    if (!$user || ($user['status'] ?? '') !== 'active') {
+        $_SESSION = [];
+        session_destroy();
+
+        $this->redirect(APP_URL . '/login');
+        return false;
+    }
+
+    if (($user['role'] ?? '') === 'admin') {
+        $this->redirect(APP_URL . '/admin/dashboard');
+        return false;
+    }
+
+    $providerModel = new Provider();
+    $provider = $providerModel->findByUserId($user['id']);
+
+    if (!$provider) {
+        $this->redirect(APP_URL . '/dashboard');
+        return false;
+    }
+
+    if (
+        ($provider['application_status'] ?? '') !== 'approved' ||
+        ($provider['status'] ?? '') !== 'active'
+    ) {
+        $this->redirect(APP_URL . '/provider/application/status');
+        return false;
+    }
+
+    return [
+        'user' => $user,
+        'provider' => $provider
+    ];
+}
+
+
+/**
+ * Open a notification.
+ * Mark it as read and redirect to its related booking.
+ */
+public function openNotification()
+{
+    $context = $this->getProviderForNotificationActions();
+
+    if (!$context) {
+        return;
+    }
+
+    $user = $context['user'];
+
+    $notificationId = filter_input(
+        INPUT_GET,
+        'id',
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$notificationId || $notificationId < 1) {
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $notificationModel = new Notification();
+
+    $notification = $notificationModel->findForUser(
+        $notificationId,
+        $user['id']
+    );
+
+    if (!$notification) {
+        $_SESSION['notification_error'] =
+            'Notification not found.';
+
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    // Mark notification as read when opened.
+    $notificationModel->markAsRead(
+        $notificationId,
+        $user['id']
+    );
+
+    // Open related booking when the notification has one.
+    $bookingId = (int) ($notification['related_booking_id'] ?? 0);
+
+    if ($bookingId > 0) {
+        $this->redirect(
+            APP_URL . '/provider/bookings/details?id=' . $bookingId
+        );
+        return;
+    }
+
+    // Notifications without a related booking return to the list.
+    $this->redirect(APP_URL . '/provider/notifications');
+}
+
+
+/**
+ * Mark one notification as read without opening it.
+ */
+public function markNotificationRead()
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $context = $this->getProviderForNotificationActions();
+
+    if (!$context) {
+        return;
+    }
+
+    $user = $context['user'];
+
+    if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+        $_SESSION['notification_error'] =
+            'Your session expired. Please try again.';
+
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $notificationId = filter_var(
+        $_POST['notification_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$notificationId || $notificationId < 1) {
+        $_SESSION['notification_error'] =
+            'Invalid notification selected.';
+
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $notificationModel = new Notification();
+
+    $updated = $notificationModel->markAsRead(
+        $notificationId,
+        $user['id']
+    );
+
+    if ($updated) {
+        $_SESSION['notification_message'] =
+            'Notification marked as read.';
+    } else {
+        // It may already be read, or may not belong to this user.
+        $notification = $notificationModel->findForUser(
+            $notificationId,
+            $user['id']
+        );
+
+        if ($notification && (int) $notification['is_read'] === 1) {
+            $_SESSION['notification_message'] =
+                'This notification is already marked as read.';
+        } else {
+            $_SESSION['notification_error'] =
+                'Notification not found.';
+        }
+    }
+
+    $this->redirect(APP_URL . '/provider/notifications');
+}
+
+
+/**
+ * Delete one notification belonging to the logged-in provider.
+ */
+public function deleteNotification()
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $context = $this->getProviderForNotificationActions();
+
+    if (!$context) {
+        return;
+    }
+
+    $user = $context['user'];
+
+    if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+        $_SESSION['notification_error'] =
+            'Your session expired. Please try again.';
+
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $notificationId = filter_var(
+        $_POST['notification_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$notificationId || $notificationId < 1) {
+        $_SESSION['notification_error'] =
+            'Invalid notification selected.';
+
+        $this->redirect(APP_URL . '/provider/notifications');
+        return;
+    }
+
+    $notificationModel = new Notification();
+
+    $deleted = $notificationModel->deleteForUser(
+        $notificationId,
+        $user['id']
+    );
+
+    if ($deleted) {
+        $_SESSION['notification_message'] =
+            'Notification deleted successfully.';
+    } else {
+        $_SESSION['notification_error'] =
+            'Notification could not be found or deleted.';
+    }
+
+    $this->redirect(APP_URL . '/provider/notifications');
+}
+
 // Return subcategories for the selected main category using AJAX
 public function providerSubcategories()
 {

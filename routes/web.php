@@ -240,7 +240,20 @@ $router->post(
     '/provider/application/resubmit',
     [new ProviderApplicationController(), 'update']
 );
+$router->get('/provider/notifications/open', function () {
+    $controller = new ProviderController();
+    $controller->openNotification();
+});
 
+$router->post('/provider/notifications/mark-read', function () {
+    $controller = new ProviderController();
+    $controller->markNotificationRead();
+});
+
+$router->post('/provider/notifications/delete', function () {
+    $controller = new ProviderController();
+    $controller->deleteNotification();
+});
 
 /*
 |--------------------------------------------------------------------------
