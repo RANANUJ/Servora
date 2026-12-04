@@ -1,37 +1,85 @@
 
 <?php
 
-// Check whether a user is logged in
+// Use the provider workspace layout for provider management pages.
+// Provider application pages deliberately keep the normal public layout.
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$appBasePath = rtrim(parse_url(APP_URL, PHP_URL_PATH) ?: '', '/');
+$providerRoutePrefix = $appBasePath . '/provider/';
+
+$isProviderWorkspacePage =
+    strpos($requestPath, $providerRoutePrefix) === 0 &&
+    strpos($requestPath, $providerRoutePrefix . 'application/') !== 0;
+
+if ($isProviderWorkspacePage) {
+    $providerRoute = substr($requestPath, strlen($providerRoutePrefix));
+
+    if (strpos($providerRoute, 'bookings') === 0) {
+        $activePage = 'bookings';
+        $pageTitle = 'Bookings';
+    } elseif (strpos($providerRoute, 'services') === 0) {
+        $activePage = 'services';
+        $pageTitle = 'My Services';
+    } elseif (strpos($providerRoute, 'reviews') === 0) {
+        $activePage = 'reviews';
+        $pageTitle = 'Customer Reviews';
+    } elseif (strpos($providerRoute, 'profile') === 0) {
+        $activePage = 'profile';
+        $pageTitle = 'Business Profile';
+    } elseif (strpos($providerRoute, 'notifications') === 0) {
+        $activePage = 'notifications';
+        $pageTitle = 'Notifications';
+    } else {
+        $activePage = 'dashboard';
+        $pageTitle = 'Provider Dashboard';
+    }
+
+    require APP_ROOT . '/app/views/provider/layouts/header.php';
+    return;
+}
+
+// Check whether a user is logged in.
 $isLoggedIn = !empty($_SESSION['user_id']);
 
-// Get logged-in user details
+// Get logged-in user details.
 $headerUserName = $_SESSION['user_name'] ?? '';
 $headerUserRole = $_SESSION['user_role'] ?? 'customer';
 
-// Create user initials
+// Create user initials.
 $headerInitial = $headerUserName !== ''
     ? strtoupper(substr($headerUserName, 0, 1))
     : 'U';
 
-// Dashboard URL
-$dashboardUrl = $headerUserRole === 'admin'
-    ? APP_URL . '/admin/dashboard'
-    : APP_URL . '/dashboard';
+// Default dashboard for normal customers.
+$dashboardUrl = APP_URL . '/dashboard';
 
-// Provider account settings
+// Provider account settings.
 $hasProviderProfile = false;
+$providerApplicationStatus = '';
+$providerStatus = '';
+
 $providerAccountUrl = APP_URL . '/dashboard/become-provider';
 $providerAccountLabel = 'Become a Provider';
 
-// Check provider profile
-if ($isLoggedIn && $headerUserRole !== 'admin') {
+// Admin dashboard.
+if ($headerUserRole === 'admin') {
+
+    $dashboardUrl = APP_URL . '/admin/dashboard';
+
+}
+
+// Check provider profile for non-admin users.
+elseif ($isLoggedIn) {
 
     try {
 
         global $pdo;
 
         $stmt = $pdo->prepare("
-            SELECT id
+            SELECT
+                id,
+                status,
+                application_status
             FROM provider_profiles
             WHERE user_id = :user_id
             LIMIT 1
@@ -41,21 +89,73 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
             ':user_id' => $_SESSION['user_id']
         ]);
 
-        $providerProfile = $stmt->fetch();
+        $providerProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($providerProfile) {
 
             $hasProviderProfile = true;
 
-            $providerAccountUrl = APP_URL . '/provider/dashboard';
-            $providerAccountLabel = 'Provider Account';
+            $providerApplicationStatus =
+                $providerProfile['application_status'] ?? '';
+
+            $providerStatus =
+                $providerProfile['status'] ?? '';
+
+            // Approved and active provider.
+            if (
+                $providerApplicationStatus === 'approved' &&
+                $providerStatus === 'active'
+            ) {
+
+                $dashboardUrl = APP_URL . '/provider/dashboard';
+
+                $providerAccountUrl = APP_URL . '/provider/dashboard';
+
+                $providerAccountLabel = 'Provider Account';
+
+            }
+
+            // Pending provider application.
+            elseif ($providerApplicationStatus === 'pending') {
+
+                $dashboardUrl = APP_URL . '/provider/application/status';
+
+                $providerAccountUrl = APP_URL . '/provider/application/status';
+
+                $providerAccountLabel = 'Application Status';
+
+            }
+
+            // Rejected provider application.
+            elseif ($providerApplicationStatus === 'rejected') {
+
+                $dashboardUrl = APP_URL . '/provider/application/status';
+
+                $providerAccountUrl = APP_URL . '/provider/application/status';
+
+                $providerAccountLabel = 'Update Application';
+
+            }
+
+            // Approved but inactive or suspended provider.
+            elseif ($providerApplicationStatus === 'approved') {
+
+                $dashboardUrl = APP_URL . '/provider/application/status';
+
+                $providerAccountUrl = APP_URL . '/provider/application/status';
+
+                $providerAccountLabel = 'Provider Account Status';
+
+            }
+
         }
 
     } catch (PDOException $e) {
 
-        error_log($e->getMessage());
+        error_log('Header provider lookup error: ' . $e->getMessage());
 
     }
+
 }
 
 ?>
@@ -234,11 +334,13 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
                             <ul class="dropdown-menu dropdown-menu-end servora-profile-menu">
 
                                 <li class="dropdown-header">
+
                                     Signed in as
 
                                     <strong>
                                         <?= htmlspecialchars($headerUserName, ENT_QUOTES, 'UTF-8') ?>
                                     </strong>
+
                                 </li>
 
                                 <li>
@@ -247,27 +349,33 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
 
                                 <!-- DASHBOARD -->
                                 <li>
-                                    <a class="dropdown-item"
-                                       href="<?= htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+                                    <a
+                                        class="dropdown-item"
+                                        href="<?= htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8') ?>">
 
                                         <i class="bi bi-grid me-2"></i>
                                         My Dashboard
 
                                     </a>
+
                                 </li>
 
                                 <!-- PROVIDER ACCOUNT -->
                                 <?php if ($headerUserRole !== 'admin'): ?>
 
                                     <li>
-                                        <a class="dropdown-item"
-                                           href="<?= htmlspecialchars($providerAccountUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+                                        <a
+                                            class="dropdown-item"
+                                            href="<?= htmlspecialchars($providerAccountUrl, ENT_QUOTES, 'UTF-8') ?>">
 
                                             <i class="bi bi-briefcase me-2"></i>
 
                                             <?= htmlspecialchars($providerAccountLabel, ENT_QUOTES, 'UTF-8') ?>
 
                                         </a>
+
                                     </li>
 
                                 <?php endif; ?>
@@ -278,13 +386,16 @@ if ($isLoggedIn && $headerUserRole !== 'admin') {
 
                                 <!-- LOGOUT -->
                                 <li>
-                                    <a class="dropdown-item logout-menu-item"
-                                       href="<?= APP_URL ?>/logout">
+
+                                    <a
+                                        class="dropdown-item logout-menu-item"
+                                        href="<?= APP_URL ?>/logout">
 
                                         <i class="bi bi-box-arrow-right me-2"></i>
                                         Logout
 
                                     </a>
+
                                 </li>
 
                             </ul>

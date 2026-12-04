@@ -427,24 +427,41 @@ class Service extends Model
 
 
     // Find a service only if it belongs to the provider
-    public function findByIdForProvider($serviceId, $providerId)
-    {
-        $sql = "SELECT *
-                FROM services
-                WHERE id = :service_id
-                AND provider_id = :provider_id
-                LIMIT 1";
+    // Find a service with its original category names
+// Only return the service if it belongs to the logged-in provider.
+public function findByIdForProvider($serviceId, $providerId)
+{
+    $sql = "SELECT
+                s.*,
 
-        $stmt = $this->db->prepare($sql);
+                subcategory.id AS category_id,
+                subcategory.name AS subcategory_name,
+                subcategory.parent_id AS main_category_id,
 
-        $stmt->execute([
-            ':service_id' => $serviceId,
-            ':provider_id' => $providerId
-        ]);
+                main_category.name AS main_category_name
 
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-    }
+            FROM services s
 
+            LEFT JOIN categories subcategory
+                ON s.category_id = subcategory.id
+
+            LEFT JOIN categories main_category
+                ON subcategory.parent_id = main_category.id
+
+            WHERE s.id = :service_id
+            AND s.provider_id = :provider_id
+
+            LIMIT 1";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->execute([
+        ':service_id' => $serviceId,
+        ':provider_id' => $providerId
+    ]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
 
     // Update a service belonging to the provider
     public function updateForProvider($serviceId, $providerId, $data)

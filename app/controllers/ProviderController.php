@@ -13,6 +13,8 @@ class ProviderController extends Controller
 
 
     // Display provider dashboard
+   
+    // Display the new provider dashboard overview
     public function dashboard()
     {
         if (empty($_SESSION['user_id'])) {
@@ -23,14 +25,14 @@ class ProviderController extends Controller
         $userModel = new User();
         $user = $userModel->findById($_SESSION['user_id']);
 
-        if (!$user || $user['status'] !== 'active') {
+        if (!$user || ($user['status'] ?? '') !== 'active') {
             $_SESSION = [];
             session_destroy();
             $this->redirect(APP_URL . '/login');
             return;
         }
 
-        if ($user['role'] === 'admin') {
+        if (($user['role'] ?? '') === 'admin') {
             $this->redirect(APP_URL . '/admin/dashboard');
             return;
         }
@@ -38,16 +40,112 @@ class ProviderController extends Controller
         $providerModel = new Provider();
         $provider = $providerModel->findByUserId($user['id']);
 
-        if (!$provider || $provider['status'] !== 'active') {
+        if (!$provider) {
             $this->redirect(APP_URL . '/dashboard');
             return;
         }
 
-        $this->view('provider.dashboard', [
+        $applicationStatus = $provider['application_status'] ?? '';
+        $providerStatus = $provider['status'] ?? '';
+
+        // Pending or rejected applications cannot access the dashboard.
+        if (in_array($applicationStatus, ['pending', 'rejected'], true)) {
+            $this->redirect(APP_URL . '/provider/application/status');
+            return;
+        }
+
+        // Only approved and active providers can access this dashboard.
+        if (
+            $applicationStatus !== 'approved' ||
+            $providerStatus !== 'active'
+        ) {
+            $this->redirect(APP_URL . '/dashboard');
+            return;
+        }
+
+        // Load provider services.
+        $serviceModel = new Service();
+        $services = $serviceModel->getServicesByProvider($provider['id']);
+
+        $services = is_array($services) ? $services : [];
+
+        // Load provider bookings.
+        $bookingModel = new Booking();
+        $bookings = $bookingModel->getBookingsByProvider($provider['id']);
+
+        $bookings = is_array($bookings) ? $bookings : [];
+
+        // Load provider reviews.
+        $reviewModel = new Review();
+
+        $reviews = $reviewModel->getPublishedByProviderId(
+            $provider['id']
+        );
+
+        $reviews = is_array($reviews) ? $reviews : [];
+
+        $ratingSummary = $reviewModel->getProviderRatingSummary(
+            $provider['id']
+        );
+
+        // Calculate dashboard statistics.
+        $stats = [
+            'total_services' => count($services),
+            'active_services' => 0,
+            'inactive_services' => 0,
+            'total_bookings' => count($bookings),
+            'pending_bookings' => 0,
+            'accepted_bookings' => 0,
+            'ongoing_bookings' => 0,
+            'completed_bookings' => 0,
+            'rejected_bookings' => 0,
+            'total_reviews' => count($reviews)
+        ];
+
+        foreach ($services as $service) {
+            if (($service['status'] ?? '') === 'active') {
+                $stats['active_services']++;
+            } elseif (($service['status'] ?? '') === 'inactive') {
+                $stats['inactive_services']++;
+            }
+        }
+
+        foreach ($bookings as $booking) {
+            $status = $booking['status'] ?? '';
+
+            if ($status === 'pending') {
+                $stats['pending_bookings']++;
+            } elseif ($status === 'accepted') {
+                $stats['accepted_bookings']++;
+            } elseif ($status === 'in_progress') {
+                $stats['ongoing_bookings']++;
+            } elseif ($status === 'completed') {
+                $stats['completed_bookings']++;
+            } elseif ($status === 'rejected') {
+                $stats['rejected_bookings']++;
+            }
+        }
+
+        // Latest five bookings for the overview.
+        $recentBookings = array_slice($bookings, 0, 5);
+
+        // Latest five reviews for the overview.
+        $recentReviews = array_slice($reviews, 0, 5);
+
+        $this->view('provider.dashboard.index', [
             'user' => $user,
-            'provider' => $provider
+            'provider' => $provider,
+            'stats' => $stats,
+            'services' => $services,
+            'bookings' => $bookings,
+            'recentBookings' => $recentBookings,
+            'reviews' => $reviews,
+            'recentReviews' => $recentReviews,
+            'ratingSummary' => $ratingSummary,
+            'pageTitle' => 'Provider Dashboard'
         ]);
     }
+
 
 
     // Display provider's services
@@ -724,54 +822,56 @@ class ProviderController extends Controller
 
 
     // Display the edit service form
-    public function editService()
-    {
-        $provider = $this->getProviderForServiceManagement();
+    // Display the edit service form
+public function editService()
+{
+    $provider = $this->getProviderForServiceManagement();
 
-        if (!$provider) {
-            return;
-        }
-
-        $serviceId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-        if (!$serviceId || $serviceId < 1) {
-            $_SESSION['service_error'] = 'Invalid service selected.';
-            $this->redirect(APP_URL . '/provider/services');
-            return;
-        }
-
-        $serviceModel = new Service();
-
-        $service = $serviceModel->findByIdForProvider(
-            $serviceId,
-            $provider['id']
-        );
-
-        if (!$service) {
-            $_SESSION['service_error'] = 'Service not found.';
-            $this->redirect(APP_URL . '/provider/services');
-            return;
-        }
-
-        $categoryModel = new Category();
-        $categories = $categoryModel->getMainCategories();
-
-        if (empty($_SESSION['service_csrf_token'])) {
-            $_SESSION['service_csrf_token'] = bin2hex(random_bytes(32));
-        }
-
-        $serviceError = $_SESSION['service_error'] ?? null;
-        unset($_SESSION['service_error']);
-
-        $this->view('provider.services.edit', [
-            'provider' => $provider,
-            'service' => $service,
-            'categories' => $categories,
-            'csrfToken' => $_SESSION['service_csrf_token'],
-            'serviceError' => $serviceError,
-            'pageTitle' => 'Edit Service'
-        ]);
+    if (!$provider) {
+        return;
     }
+
+    $serviceId = filter_input(
+        INPUT_GET,
+        'id',
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$serviceId || $serviceId < 1) {
+        $_SESSION['service_error'] = 'Invalid service selected.';
+        $this->redirect(APP_URL . '/provider/services');
+        return;
+    }
+
+    $serviceModel = new Service();
+
+    // Fetch service details along with original category names.
+    $service = $serviceModel->findByIdForProvider(
+        $serviceId,
+        $provider['id']
+    );
+
+    if (!$service) {
+        $_SESSION['service_error'] = 'Service not found.';
+        $this->redirect(APP_URL . '/provider/services');
+        return;
+    }
+
+    if (empty($_SESSION['service_csrf_token'])) {
+        $_SESSION['service_csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    $serviceError = $_SESSION['service_error'] ?? null;
+    unset($_SESSION['service_error']);
+
+    $this->view('provider.services.edit', [
+        'provider' => $provider,
+        'service' => $service,
+        'csrfToken' => $_SESSION['service_csrf_token'],
+        'serviceError' => $serviceError,
+        'pageTitle' => 'Edit Service'
+    ]);
+}
 
 
     // Save edited service details
@@ -821,29 +921,15 @@ class ProviderController extends Controller
         $title = trim($_POST['title'] ?? '');
         $description = trim($_POST['description'] ?? '');
 
-        $mainCategoryId = filter_var(
-            $_POST['main_category_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        $categoryId = filter_var(
-            $_POST['category_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
 
         $priceType = $_POST['price_type'] ?? '';
         $priceInput = trim($_POST['price'] ?? '');
 
-        if (
-            $title === '' ||
-            $description === '' ||
-            !$mainCategoryId ||
-            !$categoryId
-        ) {
-            $_SESSION['service_error'] = 'Please complete all required fields.';
-            $this->redirect($editUrl);
-            return;
-        }
+        if ($title === '' || $description === '') {
+    $_SESSION['service_error'] = 'Please complete all required fields.';
+    $this->redirect($editUrl);
+    return;
+}
 
         if (strlen($title) > 180 || strlen($description) > 10000) {
             $_SESSION['service_error'] = 'The service details are too long.';
@@ -879,24 +965,6 @@ class ProviderController extends Controller
             }
 
             $price = round((float) $priceInput, 2);
-        }
-
-        $categoryModel = new Category();
-
-        $mainCategory = $categoryModel->findMainCategoryById(
-            $mainCategoryId
-        );
-
-        if (
-            !$mainCategory ||
-            !$categoryModel->subcategoryBelongsToParent(
-                $categoryId,
-                $mainCategoryId
-            )
-        ) {
-            $_SESSION['service_error'] = 'Please select a valid category.';
-            $this->redirect($editUrl);
-            return;
         }
 
         // Preserve existing image unless a replacement is uploaded
@@ -979,7 +1047,8 @@ class ProviderController extends Controller
                 $serviceId,
                 $provider['id'],
                 [
-                    'category_id' => $categoryId,
+                    // Preserve the original subcategory selected during service creation.
+                    'category_id' => $service['category_id'],
                     'title' => $title,
                     'slug' => $slug,
                     'description' => $description,
@@ -1162,214 +1231,191 @@ class ProviderController extends Controller
 
 
     // Display provider business profile edit form
-    public function editProfile()
-    {
-        $provider = $this->getProviderForServiceManagement();
+    // Display provider business profile edit form
+public function editProfile()
+{
+    $provider = $this->getProviderForServiceManagement();
 
-        if (!$provider) {
-            return;
-        }
-
-        $categoryModel = new Category();
-
-        // Find the provider's current main category
-        $mainCategory = $categoryModel->findMainCategoryBySubcategoryId(
-            $provider['category_id']
-        );
-
-        $categories = $categoryModel->getMainCategories();
-
-        $subcategories = [];
-
-        if ($mainCategory) {
-            $subcategories = $categoryModel->getSubcategories(
-                $mainCategory['id']
-            );
-        }
-
-        if (empty($_SESSION['provider_profile_csrf_token'])) {
-            $_SESSION['provider_profile_csrf_token'] =
-                bin2hex(random_bytes(32));
-        }
-
-        $profileMessage = $_SESSION['provider_profile_message'] ?? null;
-        $profileError = $_SESSION['provider_profile_error'] ?? null;
-
-        unset(
-            $_SESSION['provider_profile_message'],
-            $_SESSION['provider_profile_error']
-        );
-
-        $this->view('provider.profile.edit', [
-            'provider' => $provider,
-            'categories' => $categories,
-            'mainCategory' => $mainCategory,
-            'subcategories' => $subcategories,
-            'csrfToken' => $_SESSION['provider_profile_csrf_token'],
-            'profileMessage' => $profileMessage,
-            'profileError' => $profileError,
-            'pageTitle' => 'Edit Business Profile'
-        ]);
+    if (!$provider) {
+        return;
     }
 
+    $categoryModel = new Category();
+    $categories = $categoryModel->getMainCategories();
 
+    if (empty($_SESSION['provider_profile_csrf_token'])) {
+        $_SESSION['provider_profile_csrf_token'] =
+            bin2hex(random_bytes(32));
+    }
+
+    $profileMessage = $_SESSION['provider_profile_message'] ?? null;
+    $profileError = $_SESSION['provider_profile_error'] ?? null;
+
+    unset(
+        $_SESSION['provider_profile_message'],
+        $_SESSION['provider_profile_error']
+    );
+
+    $this->view('provider.profile.edit', [
+        'provider' => $provider,
+        'categories' => $categories,
+        'csrfToken' => $_SESSION['provider_profile_csrf_token'],
+        'profileMessage' => $profileMessage,
+        'profileError' => $profileError,
+        'activePage' => 'profile',
+        'pageTitle' => 'Business Profile'
+    ]);
+}
     // Save updated provider business profile
-    public function updateProfile()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
+   // Save updated provider business profile
+public function updateProfile()
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
 
-        $provider = $this->getProviderForServiceManagement();
+    $provider = $this->getProviderForServiceManagement();
 
-        if (!$provider) {
-            return;
-        }
+    if (!$provider) {
+        return;
+    }
 
-        $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
-        $submittedToken = $_POST['csrf_token'] ?? '';
+    // Verify CSRF token
+    $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+    $submittedToken = $_POST['csrf_token'] ?? '';
 
-        if (
-            empty($sessionToken) ||
-            empty($submittedToken) ||
-            !hash_equals($sessionToken, $submittedToken)
-        ) {
-            $_SESSION['provider_profile_error'] =
-                'Your session expired. Please try again.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        $businessName = trim($_POST['business_name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
-        $address = trim($_POST['address'] ?? '');
-        $city = trim($_POST['city'] ?? '');
-        $state = trim($_POST['state'] ?? '');
-        $pincode = trim($_POST['pincode'] ?? '');
-
-        $mainCategoryId = filter_var(
-            $_POST['main_category_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        $categoryId = filter_var(
-            $_POST['category_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        // Required field validation
-        if (
-            $businessName === '' ||
-            $description === '' ||
-            $address === '' ||
-            $city === '' ||
-            $state === '' ||
-            $pincode === '' ||
-            !$mainCategoryId ||
-            !$categoryId
-        ) {
-            $_SESSION['provider_profile_error'] =
-                'Please complete all required fields.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        if (strlen($businessName) > 150) {
-            $_SESSION['provider_profile_error'] =
-                'Business name cannot exceed 150 characters.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        if (strlen($description) < 30 || strlen($description) > 2000) {
-            $_SESSION['provider_profile_error'] =
-                'Description must be between 30 and 2000 characters.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        if (
-            strlen($address) > 255 ||
-            strlen($city) > 100 ||
-            strlen($state) > 100
-        ) {
-            $_SESSION['provider_profile_error'] =
-                'Please check the length of your address details.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        if (!preg_match('/^[0-9]{6}$/', $pincode)) {
-            $_SESSION['provider_profile_error'] =
-                'Please enter a valid 6-digit pincode.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        // Validate main category and subcategory
-        $categoryModel = new Category();
-
-        $mainCategory = $categoryModel->findMainCategoryById(
-            $mainCategoryId
-        );
-
-        if (
-            !$mainCategory ||
-            !$categoryModel->subcategoryBelongsToParent(
-                $categoryId,
-                $mainCategoryId
-            )
-        ) {
-            $_SESSION['provider_profile_error'] =
-                'Please select a valid category and subcategory.';
-
-            $this->redirect(APP_URL . '/provider/profile/edit');
-            return;
-        }
-
-        try {
-            $providerModel = new Provider();
-
-            $updated = $providerModel->updateProfile(
-                $provider['id'],
-                $categoryId,
-                $businessName,
-                $description,
-                $address,
-                $city,
-                $state,
-                $pincode
-            );
-
-            if (!$updated) {
-                throw new RuntimeException(
-                    'Provider profile update failed.'
-                );
-            }
-
-            $_SESSION['provider_profile_message'] =
-                'Business profile updated successfully.';
-
-        } catch (Throwable $exception) {
-            error_log(
-                'Servora provider profile update error: ' .
-                $exception->getMessage()
-            );
-
-            $_SESSION['provider_profile_error'] =
-                'Unable to update your business profile. Please try again.';
-        }
+    if (
+        empty($sessionToken) ||
+        empty($submittedToken) ||
+        !hash_equals($sessionToken, $submittedToken)
+    ) {
+        $_SESSION['provider_profile_error'] =
+            'Your session expired. Please try again.';
 
         $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
     }
 
+    // Read submitted form values
+    $businessName = trim($_POST['business_name'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+    $city = trim($_POST['city'] ?? '');
+    $state = trim($_POST['state'] ?? '');
+    $pincode = trim($_POST['pincode'] ?? '');
+
+    // Provider profile stores the MAIN category ID
+    $mainCategoryId = filter_var(
+        $_POST['main_category_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    // Required fields
+    if (
+        $businessName === '' ||
+        $description === '' ||
+        $address === '' ||
+        $city === '' ||
+        $state === '' ||
+        $pincode === '' ||
+        !$mainCategoryId
+    ) {
+        $_SESSION['provider_profile_error'] =
+            'Please complete all required fields.';
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
+
+    if (strlen($businessName) > 150) {
+        $_SESSION['provider_profile_error'] =
+            'Business name cannot exceed 150 characters.';
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
+
+    if (strlen($description) < 30 || strlen($description) > 2000) {
+        $_SESSION['provider_profile_error'] =
+            'Description must be between 30 and 2000 characters.';
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
+
+    if (
+        strlen($address) > 255 ||
+        strlen($city) > 100 ||
+        strlen($state) > 100
+    ) {
+        $_SESSION['provider_profile_error'] =
+            'Please check the length of your address details.';
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
+
+    if (!preg_match('/^[0-9]{6}$/', $pincode)) {
+        $_SESSION['provider_profile_error'] =
+            'Please enter a valid 6-digit pincode.';
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
+
+    // Verify that the selected category is an active main category
+    $categoryModel = new Category();
+
+    $mainCategory = $categoryModel->findMainCategoryById(
+        $mainCategoryId
+    );
+
+    if (!$mainCategory) {
+        $_SESSION['provider_profile_error'] =
+            'Please select a valid main category.';
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+        return;
+    }
+
+    try {
+        $providerModel = new Provider();
+
+        // Save the MAIN category ID, not a subcategory ID
+        $updated = $providerModel->updateProfile(
+            $provider['id'],
+            $mainCategoryId,
+            $businessName,
+            $description,
+            $address,
+            $city,
+            $state,
+            $pincode
+        );
+
+        if (!$updated) {
+            throw new RuntimeException(
+                'Provider profile update failed.'
+            );
+        }
+
+        $_SESSION['provider_profile_message'] =
+            'Business profile updated successfully.';
+
+    } catch (Throwable $exception) {
+
+        error_log(
+            'Servora provider profile update error: ' .
+            $exception->getMessage()
+        );
+
+        $_SESSION['provider_profile_error'] =
+            'Unable to update your business profile. Please try again.';
+    }
+
+    $this->redirect(APP_URL . '/provider/profile/edit');
+}
     // Deactivate provider profile while keeping the customer account active
     public function deactivateAccount()
     {
@@ -1504,4 +1550,172 @@ public function reactivateAccount()
     exit;
 }
 
+    // Display notifications belonging to the signed-in provider.
+    public function notifications()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->redirect(APP_URL . '/login');
+            return;
+        }
+
+        $userModel = new User();
+        $user = $userModel->findById($_SESSION['user_id']);
+
+        if (!$user || ($user['status'] ?? '') !== 'active') {
+            $this->redirect(APP_URL . '/login');
+            return;
+        }
+
+        if (($user['role'] ?? '') === 'admin') {
+            $this->redirect(APP_URL . '/admin/dashboard');
+            return;
+        }
+
+        $providerModel = new Provider();
+        $provider = $providerModel->findByUserId($user['id']);
+
+        if (
+            !$provider ||
+            ($provider['application_status'] ?? '') !== 'approved' ||
+            ($provider['status'] ?? '') !== 'active'
+        ) {
+            $this->redirect(APP_URL . '/provider/application/status');
+            return;
+        }
+
+        $notificationModel = new Notification();
+
+        $notifications = $notificationModel->getByUserId($user['id']);
+        $unreadCount = $notificationModel->countUnreadByUserId($user['id']);
+
+        $this->view('provider.notifications.index', [
+            'user' => $user,
+            'provider' => $provider,
+            'notifications' => $notifications,
+            'unreadCount' => $unreadCount,
+            'pageTitle' => 'Notifications'
+        ]);
+    }
+// Return subcategories for the selected main category using AJAX
+public function providerSubcategories()
+{
+    header('Content-Type: application/json; charset=utf-8');
+
+    if (empty($_SESSION['user_id'])) {
+        http_response_code(401);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Please log in to continue.',
+            'subcategories' => []
+        ]);
+
+        return;
+    }
+
+    $userModel = new User();
+    $user = $userModel->findById($_SESSION['user_id']);
+
+    if (!$user || ($user['status'] ?? '') !== 'active') {
+        http_response_code(401);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Your account is not active.',
+            'subcategories' => []
+        ]);
+
+        return;
+    }
+
+    if (($user['role'] ?? '') === 'admin') {
+        http_response_code(403);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Access denied.',
+            'subcategories' => []
+        ]);
+
+        return;
+    }
+
+    $providerModel = new Provider();
+    $provider = $providerModel->findByUserId($user['id']);
+
+    if (
+        !$provider ||
+        ($provider['application_status'] ?? '') !== 'approved' ||
+        ($provider['status'] ?? '') !== 'active'
+    ) {
+        http_response_code(403);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'An approved active provider account is required.',
+            'subcategories' => []
+        ]);
+
+        return;
+    }
+
+    $parentId = filter_var(
+        $_GET['parent_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$parentId || $parentId < 1) {
+        http_response_code(400);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Please select a valid main category.',
+            'subcategories' => []
+        ]);
+
+        return;
+    }
+
+    try {
+        $categoryModel = new Category();
+
+        $mainCategory = $categoryModel->findMainCategoryById(
+            $parentId
+        );
+
+        if (!$mainCategory) {
+            http_response_code(404);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Main category not found.',
+                'subcategories' => []
+            ]);
+
+            return;
+        }
+
+        $subcategories = $categoryModel->getSubcategories($parentId);
+
+        echo json_encode([
+            'success' => true,
+            'subcategories' => $subcategories
+        ]);
+
+    } catch (Throwable $exception) {
+
+        error_log(
+            'Provider subcategory loading error: ' .
+            $exception->getMessage()
+        );
+
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Unable to load subcategories.',
+            'subcategories' => []
+        ]);
+    }
+}
 }

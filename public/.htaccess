@@ -1,12 +1,13 @@
-RewriteEngine On
-
-RewriteBase /servora/public/
-
-# Allow direct access to existing files and folders
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-
-# Send other requests to the main entry point
-RewriteRule ^ index.php [QSA,L]
 
 Options -Indexes
+
+RewriteEngine On
+RewriteBase /servora/public/
+
+# Allow Apache to serve existing files directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route application requests through index.php
+RewriteRule ^ index.php [QSA,L]

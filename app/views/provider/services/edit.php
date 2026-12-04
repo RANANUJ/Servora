@@ -1,104 +1,547 @@
 
-<?php require APP_ROOT . '/app/views/layouts/header.php'; ?>
-
 <?php
 $serviceId = (int) ($service['id'] ?? 0);
 $currentMainCategoryId = (int) ($service['main_category_id'] ?? 0);
 $currentSubcategoryId = (int) ($service['category_id'] ?? 0);
 $currentPriceType = $service['price_type'] ?? 'fixed';
+
+// Find the existing category names.
+// The controller should supply the joined category names.
+$mainCategoryName = $service['main_category_name']
+    ?? $service['main_category']
+    ?? 'Main category';
+
+$subcategoryName = $service['subcategory_name']
+    ?? $service['category_name']
+    ?? 'Subcategory';
+
+require APP_ROOT . '/app/views/provider/layouts/header.php';
 ?>
 
 <style>
-.service-edit-card {
-    border: 1px solid #E8EDF5;
-    border-radius: 14px;
+/* =====================================================
+   SERVORA - EDIT SERVICE PAGE
+===================================================== */
+
+.provider-edit-page {
+    color: #0E1A30;
+    padding: 28px 0 45px;
 }
 
-.service-edit-card .form-label {
-    font-weight: 600;
-    color: #17243A;
+.provider-edit-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
 }
 
-.service-edit-card .form-control,
-.service-edit-card .form-select {
-    padding: 11px 13px;
-    border-color: #DCE3ED;
-    border-radius: 8px;
+.provider-edit-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 25px;
 }
 
-.service-edit-card .form-control:focus,
-.service-edit-card .form-select:focus {
-    border-color: #2457D6;
-    box-shadow: 0 0 0 0.2rem rgba(36, 87, 214, 0.10);
+.provider-edit-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #D21216;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 9px;
 }
 
-.current-service-image {
-    width: 180px;
-    height: 130px;
-    object-fit: cover;
+.provider-edit-heading h1 {
+    color: #0E1A30;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.provider-edit-heading p {
+    color: #7B8491;
+    font-size: 13px;
+    margin: 0;
+}
+
+.provider-edit-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #E5B8B5;
+    border-radius: 9px;
+    color: #D21216;
+    background: #FFFFFF;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.provider-edit-back:hover {
+    color: #FFFFFF;
+    background: #D21216;
+    border-color: #D21216;
+}
+
+.provider-edit-wrapper {
+    background: #FFFFFF;
+    border: 1px solid #E9E5DF;
+    border-radius: 17px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(14, 26, 48, .045);
+}
+
+.provider-edit-top {
+    padding: 22px 28px;
+    background: linear-gradient(110deg, #0E1A30, #192B49);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.provider-edit-top-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    color: #FFFFFF;
+    background: #D21216;
+    border-radius: 13px;
+    font-size: 21px;
+}
+
+.provider-edit-top h3 {
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.provider-edit-top p {
+    color: rgba(255,255,255,.68);
+    font-size: 11px;
+    margin: 0;
+}
+
+.provider-edit-form {
+    padding: 28px;
+}
+
+.provider-edit-section {
+    margin-bottom: 28px;
+}
+
+.provider-edit-section:last-of-type {
+    margin-bottom: 0;
+}
+
+.provider-edit-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.provider-edit-section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    color: #D21216;
+    background: #FCE9E8;
     border-radius: 10px;
-    border: 1px solid #E8EDF5;
+    font-size: 17px;
+}
+
+.provider-edit-section-heading h4 {
+    color: #0E1A30;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.provider-edit-section-heading p {
+    color: #89919D;
+    font-size: 11px;
+    margin: 0;
+}
+
+.provider-edit-divider {
+    border: 0;
+    border-top: 1px solid #EEEAE5;
+    margin: 25px 0;
+    opacity: 1;
+}
+
+.provider-edit-form .form-label {
+    display: block;
+    color: #26344A;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.provider-edit-form .required-mark {
+    color: #D21216;
+}
+
+.provider-edit-form .form-control,
+.provider-edit-form .form-select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    color: #26344A;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E4E8;
+    border-radius: 9px;
+    font-size: 12px;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.provider-edit-form textarea.form-control {
+    min-height: 135px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.provider-edit-form .form-control:focus,
+.provider-edit-form .form-select:focus {
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .09);
+}
+
+.provider-edit-form .form-control::placeholder {
+    color: #A5ACB7;
+}
+
+.provider-edit-help {
+    display: block;
+    color: #8A929F;
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+/* Existing categories - read only */
+
+.provider-category-display {
+    height: 100%;
+    padding: 17px;
+    background: #FAF9F7;
+    border: 1px solid #EEEAE5;
+    border-radius: 12px;
+}
+
+.provider-category-display .form-label {
+    margin-bottom: 9px;
+}
+
+.provider-category-value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 11px 13px;
+    color: #26344A;
+    background: #FFFFFF;
+    border: 1px solid #E1E4E8;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.provider-category-value i {
+    color: #D21216;
+    font-size: 15px;
+}
+
+.provider-category-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 11px 13px;
+    color: #687487;
+    background: #F4F2EE;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.provider-category-note i {
+    color: #D21216;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Price section */
+
+.provider-price-box {
+    padding: 17px;
+    background: #FAF9F7;
+    border: 1px solid #EEEAE5;
+    border-radius: 12px;
+}
+
+.provider-price-box .form-label {
+    margin-bottom: 9px;
+}
+
+.provider-price-indicator {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #697586;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.provider-price-indicator i {
+    color: #D21216;
+    font-size: 15px;
+}
+
+/* Image section */
+
+.provider-current-image-box {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    background: #FAF9F7;
+    border: 1px solid #EEEAE5;
+    border-radius: 12px;
+    margin-bottom: 17px;
+}
+
+.provider-current-image {
+    width: 155px;
+    height: 115px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid #E7E2DC;
+    background: #FFFFFF;
+}
+
+.provider-current-image-info h5 {
+    color: #0E1A30;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.provider-current-image-info p {
+    color: #89919D;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.provider-image-upload {
+    padding: 19px;
+    background: #FFFFFF;
+    border: 1px dashed #D9C9C5;
+    border-radius: 12px;
+}
+
+.provider-image-upload .form-control {
+    background: #FAF9F7;
+}
+
+.provider-edit-form .alert {
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* Footer actions */
+
+.provider-edit-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 23px;
+    margin-top: 28px;
+    border-top: 1px solid #EEEAE5;
+}
+
+.provider-edit-actions-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8A929F;
+    font-size: 10px;
+}
+
+.provider-edit-actions-note i {
+    color: #247647;
+    font-size: 14px;
+}
+
+.provider-edit-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.provider-edit-buttons .btn {
+    min-height: 42px;
+    padding: 10px 19px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.provider-edit-buttons .btn-save {
+    color: #FFFFFF;
+    background: #D21216;
+    border: 1px solid #D21216;
+}
+
+.provider-edit-buttons .btn-save:hover {
+    color: #FFFFFF;
+    background: #AD1014;
+    border-color: #AD1014;
+}
+
+.provider-edit-buttons .btn-cancel {
+    color: #536174;
+    background: #FFFFFF;
+    border: 1px solid #DDE1E6;
+}
+
+.provider-edit-buttons .btn-cancel:hover {
+    color: #0E1A30;
+    background: #F4F2EE;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .provider-edit-container {
+        padding: 0 15px;
+    }
+
+    .provider-edit-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .provider-edit-heading h1 {
+        font-size: 25px;
+    }
+
+    .provider-edit-form {
+        padding: 20px;
+    }
+
+    .provider-edit-top {
+        padding: 18px 20px;
+    }
+
+    .provider-current-image-box {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .provider-current-image {
+        width: 100%;
+        height: 190px;
+    }
+}
+
+@media (max-width: 480px) {
+    .provider-edit-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .provider-edit-buttons {
+        width: 100%;
+    }
+
+    .provider-edit-buttons .btn {
+        flex: 1;
+    }
 }
 </style>
 
-<section class="customer-dashboard py-5">
+<section class="provider-edit-page">
 
-    <div class="container">
+    <div class="provider-edit-container">
 
         <!-- PAGE HEADING -->
-        <div class="dashboard-welcome mb-4">
-
+        <div class="provider-edit-heading">
             <div>
-                <span class="dashboard-eyebrow">
-                    <i class="bi bi-pencil-square"></i>
+                <span class="provider-edit-eyebrow">
+                    <i class="bi bi-shop"></i>
                     BUSINESS MANAGEMENT
                 </span>
 
                 <h1>Edit Service</h1>
 
                 <p>
-                    Update your service information, category and pricing.
+                    Update your service details, pricing and image.
                 </p>
             </div>
 
             <a href="<?= APP_URL ?>/provider/services"
-               class="btn btn-outline-primary">
-
-                <i class="bi bi-arrow-left me-2"></i>
+               class="provider-edit-back">
+                <i class="bi bi-arrow-left"></i>
                 Back to Services
-
             </a>
-
         </div>
 
+        <!-- MAIN FORM WRAPPER -->
+        <div class="provider-edit-wrapper">
 
-        <!-- EDIT FORM CARD -->
-        <div class="dashboard-card service-edit-card p-4">
-
-            <!-- ERROR MESSAGE -->
-            <?php if (!empty($serviceError)): ?>
-
-                <div class="alert alert-danger alert-dismissible fade show"
-                     role="alert">
-
-                    <i class="bi bi-exclamation-circle me-2"></i>
-
-                    <?= htmlspecialchars($serviceError, ENT_QUOTES, 'UTF-8') ?>
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="Close">
-                    </button>
-
+            <div class="provider-edit-top">
+                <div class="provider-edit-top-icon">
+                    <i class="bi bi-pencil-square"></i>
                 </div>
 
-            <?php endif; ?>
+                <div>
+                    <h3>Update Your Service</h3>
+                    <p>
+                        Make changes to your service listing and save them.
+                    </p>
+                </div>
+            </div>
 
+            <form
+                action="<?= APP_URL ?>/provider/services/update"
+                method="POST"
+                enctype="multipart/form-data"
+                class="provider-edit-form"
+            >
 
-            <form action="<?= APP_URL ?>/provider/services/update"
-                  method="POST"
-                  enctype="multipart/form-data">
+                <!-- ERROR MESSAGE -->
+                <?php if (!empty($serviceError)): ?>
+                    <div class="alert alert-danger alert-dismissible fade show"
+                         role="alert">
+
+                        <i class="bi bi-exclamation-circle me-2"></i>
+
+                        <?= htmlspecialchars($serviceError, ENT_QUOTES, 'UTF-8') ?>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
+                    </div>
+                <?php endif; ?>
 
                 <!-- CSRF TOKEN -->
                 <input type="hidden"
@@ -110,223 +553,340 @@ $currentPriceType = $service['price_type'] ?? 'fixed';
                        name="service_id"
                        value="<?= $serviceId ?>">
 
+                <!-- KEEP EXISTING CATEGORY IDS -->
+                <input type="hidden"
+                       name="main_category_id"
+                       value="<?= $currentMainCategoryId ?>">
 
-                <!-- SERVICE TITLE -->
-                <div class="mb-4">
+                <input type="hidden"
+                       name="category_id"
+                       value="<?= $currentSubcategoryId ?>">
 
-                    <label class="form-label">
-                        Service Title
-                    </label>
+                <!-- ==================================
+                     SECTION 1: SERVICE INFORMATION
+                =================================== -->
 
-                    <input type="text"
-                           name="title"
-                           class="form-control"
-                           maxlength="180"
-                           placeholder="Enter service title"
-                           value="<?= htmlspecialchars($service['title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                           required>
+                <div class="provider-edit-section">
 
-                </div>
-
-
-                <!-- MAIN CATEGORY -->
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Main Category
-                    </label>
-
-                    <select name="main_category_id"
-                            id="mainCategory"
-                            class="form-select"
-                            required>
-
-                        <option value="">
-                            Select Main Category
-                        </option>
-
-                        <?php foreach ($categories as $category): ?>
-
-                            <option
-                                value="<?= (int) $category['id'] ?>"
-                                <?= (int) $category['id'] === $currentMainCategoryId ? 'selected' : '' ?>
-                            >
-
-                                <?= htmlspecialchars(
-                                    $category['name'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-
-                            </option>
-
-                        <?php endforeach; ?>
-
-                    </select>
-
-                </div>
-
-
-                <!-- SUBCATEGORY -->
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Subcategory
-                    </label>
-
-                    <select name="category_id"
-                            id="subCategory"
-                            class="form-select"
-                            required
-                            disabled>
-
-                        <option value="">
-                            Loading subcategories...
-                        </option>
-
-                    </select>
-
-                    <small class="text-muted">
-                        Select a subcategory belonging to the selected main category.
-                    </small>
-
-                </div>
-
-
-                <!-- DESCRIPTION -->
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Service Description
-                    </label>
-
-                    <textarea name="description"
-                              class="form-control"
-                              rows="5"
-                              placeholder="Describe the service you provide"
-                              required><?= htmlspecialchars($service['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-
-                </div>
-
-
-                <!-- PRICE TYPE -->
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Price Type
-                    </label>
-
-                    <select name="price_type"
-                            id="priceType"
-                            class="form-select"
-                            required>
-
-                        <option value="fixed"
-                            <?= $currentPriceType === 'fixed' ? 'selected' : '' ?>>
-                            Fixed Price
-                        </option>
-
-                        <option value="starting_from"
-                            <?= $currentPriceType === 'starting_from' ? 'selected' : '' ?>>
-                            Starting From
-                        </option>
-
-                        <option value="hourly"
-                            <?= $currentPriceType === 'hourly' ? 'selected' : '' ?>>
-                            Hourly
-                        </option>
-
-                        <option value="negotiable"
-                            <?= $currentPriceType === 'negotiable' ? 'selected' : '' ?>>
-                            Negotiable
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- PRICE -->
-                <div class="mb-4" id="priceField">
-
-                    <label class="form-label">
-                        Price (₹)
-                    </label>
-
-                    <input type="number"
-                           name="price"
-                           id="servicePrice"
-                           class="form-control"
-                           min="0"
-                           max="99999999.99"
-                           step="0.01"
-                           value="<?= htmlspecialchars((string) ($service['price'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>">
-
-                </div>
-
-
-                <!-- CURRENT IMAGE -->
-                <?php if (!empty($service['service_image'])): ?>
-
-                    <div class="mb-4">
-
-                        <label class="form-label">
-                            Current Service Image
-                        </label>
+                    <div class="provider-edit-section-heading">
+                        <div class="provider-edit-section-icon">
+                            <i class="bi bi-card-text"></i>
+                        </div>
 
                         <div>
-                            <img
-                                src="<?= APP_URL . '/' . htmlspecialchars(ltrim($service['service_image'], '/'), ENT_QUOTES, 'UTF-8') ?>"
-                                alt="Current service image"
-                                class="current-service-image"
+                            <h4>Service Information</h4>
+                            <p>Enter the basic details of your service.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <!-- TITLE -->
+                        <div class="col-12">
+                            <label class="form-label">
+                                Service Title <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                name="title"
+                                class="form-control"
+                                maxlength="180"
+                                placeholder="e.g. Professional Home Electrical Repair"
+                                value="<?= htmlspecialchars($service['title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                required
                             >
+
+                            <small class="provider-edit-help">
+                                Choose a clear title that tells customers what you offer.
+                            </small>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <div class="col-12">
+                            <label class="form-label">
+                                Service Description <span class="required-mark">*</span>
+                            </label>
+
+                            <textarea
+                                name="description"
+                                class="form-control"
+                                rows="5"
+                                placeholder="Describe your service, what is included, your experience and what customers can expect..."
+                                required
+                            ><?= htmlspecialchars($service['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+
+                            <small class="provider-edit-help">
+                                Provide useful details so customers understand your service.
+                            </small>
                         </div>
 
                     </div>
+                </div>
 
-                <?php endif; ?>
+                <hr class="provider-edit-divider">
 
+                <!-- ==================================
+                     SECTION 2: EXISTING CATEGORY
+                     AND PRICING
+                =================================== -->
 
-                <!-- NEW IMAGE -->
-                <div class="mb-4">
+                <div class="provider-edit-section">
 
-                    <label class="form-label">
-                        Change Service Image
-                    </label>
+                    <div class="provider-edit-section-heading">
+                        <div class="provider-edit-section-icon">
+                            <i class="bi bi-tags"></i>
+                        </div>
 
-                    <input type="file"
-                           name="service_image"
-                           class="form-control"
-                           accept=".jpg,.jpeg,.png,.webp">
+                        <div>
+                            <h4>Service Category & Pricing</h4>
+                            <p>
+                                Your selected categories are displayed below.
+                                You can update your pricing.
+                            </p>
+                        </div>
+                    </div>
 
-                    <small class="text-muted">
-                        JPG, PNG or WEBP. Maximum size: 3 MB.
-                        Leave empty to keep the current image.
-                    </small>
+                    <div class="row g-3">
+
+                        <!-- EXISTING MAIN CATEGORY -->
+                        <div class="col-md-6">
+                            <div class="provider-category-display">
+
+                                <label class="form-label">
+                                    Main Category
+                                </label>
+
+                                <div class="provider-category-value">
+                                    <i class="bi bi-grid"></i>
+
+                                    <?= htmlspecialchars($mainCategoryName, ENT_QUOTES, 'UTF-8') ?>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- EXISTING SUBCATEGORY -->
+                        <div class="col-md-6">
+                            <div class="provider-category-display">
+
+                                <label class="form-label">
+                                    Subcategory
+                                </label>
+
+                                <div class="provider-category-value">
+                                    <i class="bi bi-tag"></i>
+
+                                    <?= htmlspecialchars($subcategoryName, ENT_QUOTES, 'UTF-8') ?>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- CATEGORY INFORMATION -->
+                        <div class="col-12">
+                            <div class="provider-category-note">
+                                <i class="bi bi-info-circle"></i>
+
+                                <span>
+                                    These categories were selected when you created
+                                    this service. They will remain unchanged when
+                                    you save your edits.
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- PRICE TYPE -->
+                        <div class="col-md-6">
+
+                            <div class="provider-price-box h-100">
+
+                                <label class="form-label">
+                                    Price Type <span class="required-mark">*</span>
+                                </label>
+
+                                <select
+                                    name="price_type"
+                                    id="priceType"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="fixed"
+                                        <?= $currentPriceType === 'fixed' ? 'selected' : '' ?>>
+                                        Fixed Price
+                                    </option>
+
+                                    <option value="starting_from"
+                                        <?= $currentPriceType === 'starting_from' ? 'selected' : '' ?>>
+                                        Starting From
+                                    </option>
+
+                                    <option value="hourly"
+                                        <?= $currentPriceType === 'hourly' ? 'selected' : '' ?>>
+                                        Hourly
+                                    </option>
+
+                                    <option value="negotiable"
+                                        <?= $currentPriceType === 'negotiable' ? 'selected' : '' ?>>
+                                        Negotiable
+                                    </option>
+                                </select>
+
+                                <div class="provider-price-indicator">
+                                    <i class="bi bi-info-circle"></i>
+                                    Choose how customers will be charged.
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- PRICE -->
+                        <div class="col-md-6" id="priceField">
+
+                            <div class="provider-price-box h-100">
+
+                                <label class="form-label">
+                                    Service Price (₹)
+                                    <span class="required-mark"
+                                          id="priceRequiredMark">*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="price"
+                                    id="servicePrice"
+                                    class="form-control"
+                                    min="0"
+                                    max="99999999.99"
+                                    step="0.01"
+                                    value="<?= htmlspecialchars((string) ($service['price'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>"
+                                >
+
+                                <div class="provider-price-indicator">
+                                    <i class="bi bi-currency-rupee"></i>
+                                    Enter the amount you charge for this service.
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <hr class="provider-edit-divider">
+
+                <!-- ==================================
+                     SECTION 3: SERVICE IMAGE
+                =================================== -->
+
+                <div class="provider-edit-section">
+
+                    <div class="provider-edit-section-heading">
+                        <div class="provider-edit-section-icon">
+                            <i class="bi bi-image"></i>
+                        </div>
+
+                        <div>
+                            <h4>Service Image</h4>
+                            <p>Use a clear image that represents your service.</p>
+                        </div>
+                    </div>
+
+                    <!-- CURRENT IMAGE -->
+                    <?php if (!empty($service['service_image'])): ?>
+
+                        <div class="provider-current-image-box">
+
+                            <img
+                                src="<?= APP_URL . '/' . htmlspecialchars(ltrim($service['service_image'], '/'), ENT_QUOTES, 'UTF-8') ?>"
+                                alt="Current service image"
+                                class="provider-current-image"
+                            >
+
+                            <div class="provider-current-image-info">
+                                <h5>
+                                    <i class="bi bi-check-circle-fill me-1"
+                                       style="color:#247647;"></i>
+                                    Current Service Image
+                                </h5>
+
+                                <p>
+                                    This image is currently displayed with your service.
+                                    Upload a new image below if you want to replace it.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="provider-current-image-box">
+
+                            <div class="provider-current-image d-flex align-items-center
+                                        justify-content-center"
+                                 style="background:#FCEDEA;color:#D21216;font-size:35px;">
+
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                            <div class="provider-current-image-info">
+                                <h5>No Current Image</h5>
+
+                                <p>
+                                    You can upload an image to make your service listing
+                                    more attractive to customers.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    <?php endif; ?>
+
+                    <!-- IMAGE UPLOAD -->
+                    <div class="provider-image-upload">
+
+                        <label class="form-label">
+                            Upload New Service Image
+                        </label>
+
+                        <input
+                            type="file"
+                            name="service_image"
+                            class="form-control"
+                            accept=".jpg,.jpeg,.png,.webp"
+                        >
+
+                        <small class="provider-edit-help">
+                            Accepted formats: JPG, JPEG, PNG and WEBP.
+                            Maximum file size: 3 MB. Leave empty to keep the current image.
+                        </small>
+
+                    </div>
 
                 </div>
 
+                <!-- FORM ACTIONS -->
+                <div class="provider-edit-actions">
 
-                <hr class="my-4">
+                    <div class="provider-edit-actions-note">
+                        <i class="bi bi-shield-check"></i>
+                        Your changes will be saved to your service listing.
+                    </div>
 
+                    <div class="provider-edit-buttons">
 
-                <!-- FORM BUTTONS -->
-                <div class="d-flex flex-wrap gap-2">
+                        <a href="<?= APP_URL ?>/provider/services"
+                           class="btn btn-cancel">
+                            Cancel
+                        </a>
 
-                    <button type="submit"
-                            class="btn btn-primary">
+                        <button type="submit"
+                                class="btn btn-save">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Changes
+                        </button>
 
-                        <i class="bi bi-check-circle me-2"></i>
-                        Save Changes
-
-                    </button>
-
-                    <a href="<?= APP_URL ?>/provider/services"
-                       class="btn btn-outline-secondary">
-
-                        Cancel
-
-                    </a>
+                    </div>
 
                 </div>
 
@@ -338,134 +898,15 @@ $currentPriceType = $service['price_type'] ?? 'fixed';
 
 </section>
 
-
-<!-- CATEGORY AND PRICE JAVASCRIPT -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
-    const mainCategory = document.getElementById('mainCategory');
-    const subCategory = document.getElementById('subCategory');
 
     const priceType = document.getElementById('priceType');
     const priceField = document.getElementById('priceField');
     const servicePrice = document.getElementById('servicePrice');
+    const priceRequiredMark = document.getElementById('priceRequiredMark');
 
-    // Existing service subcategory ID
-    const currentSubcategoryId = "<?= $currentSubcategoryId ?>";
-
-
-    // LOAD SUBCATEGORIES
-    function loadSubcategories(parentId, selectedId = '') {
-
-        subCategory.innerHTML =
-            '<option value="">Loading subcategories...</option>';
-
-        subCategory.disabled = true;
-
-        if (!parentId) {
-
-            subCategory.innerHTML =
-                '<option value="">Select Subcategory</option>';
-
-            subCategory.disabled = false;
-
-            return;
-        }
-
-        const url =
-            '<?= APP_URL ?>/dashboard/provider-subcategories?parent_id='
-            + encodeURIComponent(parentId);
-
-        fetch(url, {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json'
-            }
-        })
-
-        .then(function (response) {
-
-            return response.json();
-
-        })
-
-        .then(function (data) {
-
-            // Check controller response
-            if (!data.success) {
-
-                throw new Error(
-                    data.message || 'Unable to load subcategories.'
-                );
-
-            }
-
-            // Controller returns data.subcategories
-            const subcategories = data.subcategories || [];
-
-            subCategory.innerHTML =
-                '<option value="">Select Subcategory</option>';
-
-            subcategories.forEach(function (item) {
-
-                const option = document.createElement('option');
-
-                option.value = item.id;
-                option.textContent = item.name;
-
-                // Select existing subcategory
-                if (String(item.id) === String(selectedId)) {
-
-                    option.selected = true;
-
-                }
-
-                subCategory.appendChild(option);
-
-            });
-
-
-            if (subcategories.length === 0) {
-
-                subCategory.innerHTML =
-                    '<option value="">No subcategories available</option>';
-
-            }
-
-            subCategory.disabled = false;
-
-        })
-
-        .catch(function (error) {
-
-            console.error('Subcategory loading error:', error);
-
-            subCategory.innerHTML =
-                '<option value="">Unable to load subcategories</option>';
-
-            subCategory.disabled = false;
-
-        });
-
-    }
-
-
-    // LOAD EXISTING SUBCATEGORY WHEN EDIT PAGE OPENS
-    loadSubcategories(
-        mainCategory.value,
-        currentSubcategoryId
-    );
-
-
-    // LOAD SUBCATEGORIES WHEN MAIN CATEGORY CHANGES
-    mainCategory.addEventListener('change', function () {
-
-        loadSubcategories(this.value);
-
-    });
-
-
-    // PRICE TYPE HANDLING
+    // Show or hide price according to selected price type.
     function updatePriceField() {
 
         const isNegotiable = priceType.value === 'negotiable';
@@ -474,6 +915,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         servicePrice.required = !isNegotiable;
 
+        if (priceRequiredMark) {
+            priceRequiredMark.style.display =
+                isNegotiable ? 'none' : 'inline';
+        }
     }
 
     priceType.addEventListener('change', updatePriceField);
@@ -483,4 +928,4 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php require APP_ROOT . '/app/views/provider/layouts/footer.php'; ?>

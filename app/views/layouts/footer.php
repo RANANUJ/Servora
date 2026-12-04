@@ -1,4 +1,19 @@
 
+<?php
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$appBasePath = rtrim(parse_url(APP_URL, PHP_URL_PATH) ?: '', '/');
+$providerRoutePrefix = $appBasePath . '/provider/';
+
+$isProviderWorkspacePage =
+    strpos($requestPath, $providerRoutePrefix) === 0 &&
+    strpos($requestPath, $providerRoutePrefix . 'application/') !== 0;
+
+if ($isProviderWorkspacePage) {
+    require APP_ROOT . '/app/views/provider/layouts/footer.php';
+    return;
+}
+?>
+
 <!-- FOOTER -->
 <footer class="main-footer">
 

@@ -99,16 +99,23 @@ class Router
                         true
                     )
                 ) {
+
                     if (!$isAllowedRoute) {
+
                         header(
                             'Location: ' .
                             APP_URL .
                             '/provider/application/status'
                         );
+
                         exit;
+
                     }
+
                 }
+
             }
+
         }
 
         // Find the matching route

@@ -1,827 +1,820 @@
 
 <?php
 
+$pageTitle = $pageTitle ?? 'Admin Overview';
+$activePage = 'overview';
+
+require APP_ROOT . '/app/views/admin/layouts/header.php';
+
 $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
 $statCards = [
     [
         'label' => 'Total Customers',
         'value' => $stats['total_customers'] ?? 0,
-        'icon' => 'bi-people',
-        'description' => 'Registered customer accounts'
+        'icon' => 'bi-people-fill',
+        'description' => 'Registered customers',
+        'class' => 'stat-red'
     ],
     [
         'label' => 'Approved Providers',
         'value' => $stats['total_providers'] ?? 0,
-        'icon' => 'bi-person-check',
-        'description' => 'Approved provider profiles'
+        'icon' => 'bi-person-check-fill',
+        'description' => 'Active provider profiles',
+        'class' => 'stat-navy'
     ],
     [
         'label' => 'Pending Applications',
         'value' => $stats['pending_applications'] ?? 0,
-        'icon' => 'bi-file-earmark-text',
-        'description' => 'Waiting for your review'
+        'icon' => 'bi-file-earmark-check-fill',
+        'description' => 'Require your attention',
+        'class' => 'stat-coral'
     ],
     [
         'label' => 'Total Services',
         'value' => $stats['total_services'] ?? 0,
-        'icon' => 'bi-briefcase',
-        'description' => 'Services listed on Servora'
+        'icon' => 'bi-briefcase-fill',
+        'description' => 'Services listed',
+        'class' => 'stat-dark'
     ],
     [
         'label' => 'Total Bookings',
         'value' => $stats['total_bookings'] ?? 0,
-        'icon' => 'bi-calendar-check',
-        'description' => 'All booking records'
+        'icon' => 'bi-calendar-check-fill',
+        'description' => 'Bookings on Servora',
+        'class' => 'stat-blue'
     ],
     [
         'label' => 'Total Reviews',
         'value' => $stats['total_reviews'] ?? 0,
-        'icon' => 'bi-star',
-        'description' => 'Customer reviews'
+        'icon' => 'bi-star-fill',
+        'description' => 'Customer feedback',
+        'class' => 'stat-yellow'
     ],
     [
         'label' => 'Categories',
         'value' => $stats['total_categories'] ?? 0,
-        'icon' => 'bi-grid',
-        'description' => 'Main categories and subcategories'
+        'icon' => 'bi-grid-fill',
+        'description' => 'Service categories',
+        'class' => 'stat-green'
     ],
     [
         'label' => 'New Messages',
         'value' => $stats['new_messages'] ?? 0,
-        'icon' => 'bi-envelope',
-        'description' => 'Messages awaiting attention'
+        'icon' => 'bi-envelope-fill',
+        'description' => 'New contact messages',
+        'class' => 'stat-purple'
     ]
 ];
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<style>
+    /* Dashboard welcome section */
 
-<head>
+    .dashboard-welcome {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 28px 30px;
+        margin-bottom: 28px;
+        border-radius: 16px;
+        background: var(--deep-navy);
+        color: #FFFFFF;
+        position: relative;
+        overflow: hidden;
+    }
 
-    <meta charset="UTF-8">
+    .dashboard-welcome::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: 8%;
+        top: -135px;
+        border: 35px solid rgba(255,255,255,.05);
+        border-radius: 50%;
+    }
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+    }
 
-    <title>Admin Dashboard | Servora</title>
+    .welcome-eyebrow {
+        color: #EF988F;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .welcome-title {
+        font-size: 25px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-        rel="stylesheet"
-    >
+    .welcome-description {
+        color: #C7D0DD;
+        font-size: 13px;
+        margin: 0;
+    }
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
+    .welcome-action {
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+    }
 
-    <style>
+    .welcome-action a {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: var(--safety-red);
+        color: #FFFFFF;
+        text-decoration: none;
+        padding: 12px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s ease;
+    }
 
-        :root {
-            --safety-red: #D21216;
-            --deep-navy: #0E1A30;
-            --soft-coral: #EF988F;
-            --white: #FFFFFF;
-            --page-bg: #F4F2EE;
-            --text: #536071;
-            --border: #EAE7E2;
+    .welcome-action a:hover {
+        background: #B50F13;
+        transform: translateY(-2px);
+    }
+
+    /* Section headings */
+
+    .dashboard-section {
+        margin-bottom: 28px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 4px;
+        color: var(--deep-navy);
+    }
+
+    .section-heading p {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    /* Statistics cards */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .stat-card {
+        position: relative;
+        background: #FFFFFF;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 19px;
+        min-width: 0;
+        transition: .2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(14,26,48,.07);
+    }
+
+    .stat-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .stat-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .stat-icon.stat-red {
+        background: #FCE8E7;
+        color: #D21216;
+    }
+
+    .stat-icon.stat-navy {
+        background: #E9EDF4;
+        color: #0E1A30;
+    }
+
+    .stat-icon.stat-coral {
+        background: #FCEAE7;
+        color: #C65E55;
+    }
+
+    .stat-icon.stat-dark {
+        background: #ECEEF1;
+        color: #536071;
+    }
+
+    .stat-icon.stat-blue {
+        background: #E8F0FC;
+        color: #3566A8;
+    }
+
+    .stat-icon.stat-yellow {
+        background: #FFF4D9;
+        color: #A97912;
+    }
+
+    .stat-icon.stat-green {
+        background: #E5F4EA;
+        color: #348254;
+    }
+
+    .stat-icon.stat-purple {
+        background: #F0EAFE;
+        color: #7955B5;
+    }
+
+    .stat-indicator {
+        font-size: 10px;
+        font-weight: 700;
+        color: #8A94A3;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .stat-value {
+        font-size: 29px;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--deep-navy);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #344054;
+        margin-bottom: 4px;
+    }
+
+    .stat-description {
+        color: var(--text-muted);
+        font-size: 11px;
+    }
+
+    /* Pending application emphasis */
+
+    .stat-card.highlight-stat {
+        border-color: #F0C5C2;
+        background: linear-gradient(145deg, #FFFFFF, #FFF8F7);
+    }
+
+    .stat-card.highlight-stat .stat-value {
+        color: var(--safety-red);
+    }
+
+    /* Content panels */
+
+    .dashboard-panel {
+        background: #FFFFFF;
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 21px;
+        border-bottom: 1px solid #F0EEEA;
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--deep-navy);
+        margin: 0 0 4px;
+    }
+
+    .panel-subtitle {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .panel-link {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--safety-red);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .panel-link:hover {
+        color: var(--deep-navy);
+    }
+
+    .panel-count {
+        background: #FCE8E7;
+        color: var(--safety-red);
+        border-radius: 20px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* Bookings table */
+
+    .booking-table {
+        margin: 0;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .booking-table thead th {
+        background: #FAF9F7;
+        color: #8490A0;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #F0EEEA;
+    }
+
+    .booking-table tbody td {
+        padding: 16px;
+        border-bottom: 1px solid #F2F0ED;
+        vertical-align: middle;
+        color: #536071;
+    }
+
+    .booking-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .booking-number {
+        font-weight: 800;
+        color: var(--deep-navy);
+    }
+
+    .booking-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: capitalize;
+        background: #F0F2F5;
+        color: #536071;
+    }
+
+    .booking-status.pending {
+        background: #FFF3D9;
+        color: #9B6500;
+    }
+
+    /* Application list */
+
+    .application-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 19px;
+        border-bottom: 1px solid #F0EEEA;
+    }
+
+    .application-row:last-child {
+        border-bottom: none;
+    }
+
+    .applicant-avatar {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #FCE8E7;
+        color: var(--safety-red);
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .application-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .application-name {
+        color: var(--deep-navy);
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .application-business {
+        color: var(--text-muted);
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .review-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #FCE8E7;
+        color: var(--safety-red);
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .review-button:hover {
+        background: var(--safety-red);
+        color: #FFFFFF;
+    }
+
+    /* Empty states */
+
+    .empty-state {
+        padding: 38px 15px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+
+    .empty-state-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F4F2EE;
+        color: #8792A1;
+        font-size: 21px;
+    }
+
+    .empty-state strong {
+        display: block;
+        color: var(--deep-navy);
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-welcome {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 23px;
         }
 
-        * {
-            box-sizing: border-box;
+        .welcome-title {
+            font-size: 21px;
         }
-
-        body {
-            margin: 0;
-            background: var(--page-bg);
-            font-family: 'DM Sans', sans-serif;
-            color: var(--deep-navy);
-        }
-
-        .admin-shell {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* Sidebar */
-
-        .admin-sidebar {
-    width: 255px;
-    height: 100vh;
-    flex-shrink: 0;
-    position: sticky;
-    top: 0;
-    background: var(--deep-navy);
-    color: var(--white);
-    padding: 28px 18px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-
-        .brand {
-            font-size: 27px;
-            font-weight: 800;
-            color: var(--white);
-            text-decoration: none;
-            padding: 0 12px;
-            margin-bottom: 10px;
-        }
-
-        .brand span {
-            color: var(--soft-coral);
-        }
-
-        .sidebar-caption {
-            color: #AAB4C2;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 700;
-            padding: 20px 12px 10px;
-        }
-
-        .sidebar-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #C5CDD8;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 9px;
-            margin-bottom: 5px;
-            font-size: 14px;
-            font-weight: 500;
-            transition: .2s;
-        }
-
-        .sidebar-link i {
-            font-size: 17px;
-        }
-
-        .sidebar-link:hover {
-            background: rgba(255,255,255,.08);
-            color: white;
-        }
-
-        .sidebar-link.active {
-            background: var(--safety-red);
-            color: white;
-            font-weight: 700;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-            border-top: 1px solid rgba(255,255,255,.12);
-            padding-top: 18px;
-        }
-
-        .logout-link {
-            color: #F0B4B0;
-        }
-
-        /* Main area */
-
-    .admin-main {
-    flex: 1;
-    min-width: 0;
-    height: 100vh;
-    overflow-y: auto;
-}
-
-        .admin-header {
-            height: 76px;
-            background: var(--white);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 35px;
-        }
-
-        .header-title {
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .admin-user {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .admin-avatar {
-            width: 40px;
-            height: 40px;
-            background: #FCE9E7;
-            color: var(--safety-red);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-        }
-
-        .admin-content {
-            padding: 32px 35px;
-        }
-
-        .page-heading {
-            font-size: 25px;
-            font-weight: 800;
-            margin-bottom: 5px;
-        }
-
-        .page-description {
-            color: var(--text);
-            font-size: 14px;
-            margin-bottom: 28px;
-        }
-
-        /* Statistics */
 
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 30px;
+            gap: 12px;
         }
 
         .stat-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 21px;
-            transition: transform .2s, box-shadow .2s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(14,26,48,.07);
-        }
-
-        .stat-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 19px;
-        }
-
-        .stat-icon {
-            width: 43px;
-            height: 43px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 11px;
-            background: #FCE9E7;
-            color: var(--safety-red);
-            font-size: 20px;
+            padding: 15px;
         }
 
         .stat-value {
-            font-size: 29px;
-            font-weight: 800;
-            margin-bottom: 3px;
+            font-size: 25px;
         }
 
-        .stat-label {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 5px;
+        .panel-header {
+            padding: 16px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
         }
 
-        .stat-description {
-            color: var(--text);
-            font-size: 12px;
+        .application-row {
+            padding: 14px;
         }
+    }
+</style>
 
-        /* Dashboard sections */
+<!-- Welcome banner -->
+<div class="dashboard-welcome">
 
-        .dashboard-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-            height: 100%;
-        }
+    <div class="welcome-content">
 
-        .dashboard-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 22px;
-            border-bottom: 1px solid var(--border);
-        }
+        <div class="welcome-eyebrow">
+            Servora Administration
+        </div>
 
-        .dashboard-card-header h5 {
-            font-size: 16px;
-            font-weight: 800;
-            margin: 0;
-        }
+        <h2 class="welcome-title">
+            Welcome back, <?= htmlspecialchars($adminName) ?>!
+        </h2>
 
-        .view-link {
-            font-size: 13px;
-            color: var(--safety-red);
-            font-weight: 700;
-            text-decoration: none;
-        }
+        <p class="welcome-description">
+            Here's an overview of your platform and the latest activity.
+        </p>
 
-        .view-link:hover {
-            color: var(--deep-navy);
-        }
+    </div>
 
-        .table {
-            font-size: 13px;
-            white-space: nowrap;
-        }
+    <div class="welcome-action">
 
-        .table th {
-            background: #FAF9F7;
-            color: #667085;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            padding: 14px 16px;
-        }
-
-        .table td {
-            padding: 15px 16px;
-            vertical-align: middle;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background: #FCE9E7;
-            color: var(--safety-red);
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: capitalize;
-        }
-
-        .status-pending {
-            background: #FFF2DB;
-            color: #9B6500;
-        }
-
-        .empty-state {
-            padding: 35px 15px;
-            text-align: center;
-            color: var(--text);
-            font-size: 13px;
-        }
-
-        .empty-state i {
-            display: block;
-            font-size: 30px;
-            margin-bottom: 10px;
-        }
-
-        .application-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .application-item:last-child {
-            border-bottom: none;
-        }
-
-        .application-name {
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .application-business {
-            font-size: 12px;
-            color: var(--text);
-        }
-
-        .review-button {
-            background: var(--safety-red);
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
-            border-radius: 7px;
-            white-space: nowrap;
-        }
-
-        .review-button:hover {
-            background: var(--deep-navy);
-            color: white;
-        }
-
-        @media (max-width: 1200px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 768px) {
-            .admin-shell {
-                display: block;
-            }
-
-            .admin-sidebar {
-                width: 100%;
-                min-height: auto;
-                padding: 15px;
-            }
-
-            .sidebar-caption,
-            .sidebar-bottom {
-                display: none;
-            }
-
-        
-
-            .sidebar-link {
-                white-space: nowrap;
-                margin: 0;
-                padding: 9px 12px;
-            }
-
-            .admin-header {
-                padding: 0 18px;
-                height: 65px;
-            }
-
-            .admin-content {
-                padding: 23px 16px;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px;
-            }
-
-            .stat-card {
-                padding: 15px;
-            }
-
-            .stat-value {
-                font-size: 24px;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-    </style>
-
-</head>
-
-<body>
-
-<div class="admin-shell">
-
-    <!-- Admin Sidebar -->
-
-    <aside class="admin-sidebar">
-
-        <a href="<?= APP_URL ?>/admin/dashboard" class="brand">
-            servora<span>.</span>
+        <a href="<?= APP_URL ?>/admin/provider-applications">
+            <i class="bi bi-person-check-fill"></i>
+            Review Applications
         </a>
 
-        <div class="sidebar-caption">
-            Administration
+    </div>
+
+</div>
+
+<!-- Platform statistics -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Platform Overview</h2>
+            <p>Key figures from across your Servora platform.</p>
         </div>
 
-        <nav>
+    </div>
 
-            <a
-                href="<?= APP_URL ?>/admin/dashboard"
-                class="sidebar-link active"
-            >
-                <i class="bi bi-grid-1x2"></i>
-                Overview
-            </a>
+    <div class="stats-grid">
 
-            <a
-                href="<?= APP_URL ?>/admin/provider-applications"
-                class="sidebar-link"
-            >
-                <i class="bi bi-file-earmark-check"></i>
-                Provider Applications
+        <?php foreach ($statCards as $index => $card): ?>
 
-                <?php if (($stats['pending_applications'] ?? 0) > 0): ?>
-                    <span class="badge bg-danger ms-auto">
-                        <?= (int) $stats['pending_applications'] ?>
+            <div class="stat-card <?= $index === 2 ? 'highlight-stat' : '' ?>">
+
+                <div class="stat-card-top">
+
+                    <div class="stat-icon <?= htmlspecialchars($card['class']) ?>">
+                        <i class="bi <?= htmlspecialchars($card['icon']) ?>"></i>
+                    </div>
+
+                    <span class="stat-indicator">
+                        <?= $index === 2 ? 'Attention' : 'Overview' ?>
                     </span>
+
+                </div>
+
+                <div class="stat-value">
+                    <?= number_format((int) $card['value']) ?>
+                </div>
+
+                <div class="stat-label">
+                    <?= htmlspecialchars($card['label']) ?>
+                </div>
+
+                <div class="stat-description">
+                    <?= htmlspecialchars($card['description']) ?>
+                </div>
+
+            </div>
+
+        <?php endforeach; ?>
+
+    </div>
+
+</section>
+
+<!-- Recent activity -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Recent Activity</h2>
+            <p>Keep track of bookings and provider applications.</p>
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Recent bookings -->
+        <div class="col-xl-7">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h3 class="panel-title">Recent Bookings</h3>
+                        <p class="panel-subtitle">Latest 5 booking records</p>
+                    </div>
+
+                    <span class="panel-count">
+                        <?= count($recentBookings ?? []) ?> Records
+                    </span>
+
+                </div>
+
+                <?php if (empty($recentBookings)): ?>
+
+                    <div class="empty-state">
+
+                        <div class="empty-state-icon">
+                            <i class="bi bi-calendar-x"></i>
+                        </div>
+
+                        <strong>No bookings yet</strong>
+
+                        Bookings will appear here when customers make reservations.
+
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="table-responsive">
+
+                        <table class="table booking-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <?php foreach ($recentBookings as $booking): ?>
+
+                                    <tr>
+
+                                        <td>
+                                            <span class="booking-number">
+                                                <?= htmlspecialchars($booking['booking_number'] ?? 'N/A') ?>
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <?= htmlspecialchars($booking['customer_name'] ?? 'Unknown') ?>
+                                        </td>
+
+                                        <td>
+                                            <?= htmlspecialchars($booking['service_title'] ?? 'Unknown') ?>
+                                        </td>
+
+                                        <td>
+
+                                            <?php
+                                            $bookingStatus = $booking['status'] ?? 'unknown';
+                                            ?>
+
+                                            <span class="booking-status <?= $bookingStatus === 'pending' ? 'pending' : '' ?>">
+                                                <?= htmlspecialchars(str_replace('_', ' ', $bookingStatus)) ?>
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
                 <?php endif; ?>
 
-            </a>
-
-        </nav>
-
-        <div class="sidebar-caption">
-            Account
-        </div>
-
-        <div class="sidebar-bottom">
-
-            <a
-                href="<?= APP_URL ?>/logout"
-                class="sidebar-link logout-link"
-            >
-                <i class="bi bi-box-arrow-left"></i>
-                Logout
-            </a>
+            </div>
 
         </div>
 
-    </aside>
+        <!-- Pending provider applications -->
+        <div class="col-xl-5">
 
+            <div class="dashboard-panel">
 
-    <!-- Main Dashboard -->
+                <div class="panel-header">
 
-    <main class="admin-main">
-
-        <!-- Header -->
-
-        <header class="admin-header">
-
-            <h5 class="header-title">
-                Admin Workspace
-            </h5>
-
-            <div class="admin-user">
-
-                <div class="text-end d-none d-sm-block">
-
-                    <div class="fw-bold small">
-                        <?= htmlspecialchars($adminName) ?>
+                    <div>
+                        <h3 class="panel-title">Provider Applications</h3>
+                        <p class="panel-subtitle">Waiting for admin review</p>
                     </div>
 
-                    <div class="text-muted" style="font-size: 11px;">
-                        Administrator
-                    </div>
+                    <a
+                        href="<?= APP_URL ?>/admin/provider-applications"
+                        class="panel-link"
+                    >
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
 
                 </div>
 
-                <div class="admin-avatar">
-                    <?= htmlspecialchars(
-                        strtoupper(substr($adminName, 0, 1))
-                    ) ?>
-                </div>
+                <?php if (empty($recentApplications)): ?>
 
-            </div>
+                    <div class="empty-state">
 
-        </header>
-
-
-        <!-- Dashboard Content -->
-
-        <section class="admin-content">
-
-            <h1 class="page-heading">
-                Dashboard Overview
-            </h1>
-
-            <p class="page-description">
-                Welcome back, <?= htmlspecialchars($adminName) ?>.
-                Here's what's happening on Servora.
-            </p>
-
-
-            <!-- Statistics Cards -->
-
-            <div class="stats-grid">
-
-                <?php foreach ($statCards as $card): ?>
-
-                    <div class="stat-card">
-
-                        <div class="stat-top">
-
-                            <div class="stat-icon">
-                                <i class="bi <?= htmlspecialchars($card['icon']) ?>"></i>
-                            </div>
-
+                        <div class="empty-state-icon">
+                            <i class="bi bi-inbox"></i>
                         </div>
 
-                        <div class="stat-value">
-                            <?= number_format((int) $card['value']) ?>
-                        </div>
+                        <strong>All caught up!</strong>
 
-                        <div class="stat-label">
-                            <?= htmlspecialchars($card['label']) ?>
-                        </div>
-
-                        <div class="stat-description">
-                            <?= htmlspecialchars($card['description']) ?>
-                        </div>
+                        There are no pending provider applications.
 
                     </div>
 
-                <?php endforeach; ?>
+                <?php else: ?>
 
-            </div>
+                    <?php foreach ($recentApplications as $application): ?>
 
+                        <div class="application-row">
 
-            <!-- Recent Bookings and Applications -->
-
-            <div class="row g-4">
-
-                <!-- Recent Bookings -->
-
-                <div class="col-xl-7">
-
-                    <div class="dashboard-card">
-
-                        <div class="dashboard-card-header">
-
-                            <h5>Recent Bookings</h5>
-
-                            <span class="text-muted small">
-                                Latest 5 records
-                            </span>
-
-                        </div>
-
-                        <?php if (empty($recentBookings)): ?>
-
-                            <div class="empty-state">
-                                <i class="bi bi-calendar-x"></i>
-                                No bookings available yet.
+                            <div class="applicant-avatar">
+                                <i class="bi bi-person-fill"></i>
                             </div>
 
-                        <?php else: ?>
+                            <div class="application-info">
 
-                            <div class="table-responsive">
+                                <div class="application-name">
+                                    <?= htmlspecialchars($application['applicant_name'] ?? 'Unknown Applicant') ?>
+                                </div>
 
-                                <table class="table mb-0">
+                                <div class="application-business">
+                                    <?= htmlspecialchars($application['business_name'] ?? 'Business name unavailable') ?>
+                                </div>
 
-                                    <thead>
-                                        <tr>
-                                            <th>Booking</th>
-                                            <th>Customer</th>
-                                            <th>Service</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-
-                                        <?php foreach ($recentBookings as $booking): ?>
-
-                                            <tr>
-
-                                                <td class="fw-bold">
-                                                    <?= htmlspecialchars(
-                                                        $booking['booking_number']
-                                                    ) ?>
-                                                </td>
-
-                                                <td>
-                                                    <?= htmlspecialchars(
-                                                        $booking['customer_name'] ?? 'Unknown'
-                                                    ) ?>
-                                                </td>
-
-                                                <td>
-                                                    <?= htmlspecialchars(
-                                                        $booking['service_title'] ?? 'Unknown'
-                                                    ) ?>
-                                                </td>
-
-                                                <td>
-
-                                                    <span class="status-badge
-                                                        <?= ($booking['status'] === 'pending')
-                                                            ? 'status-pending'
-                                                            : ''
-                                                        ?>">
-
-                                                        <?= htmlspecialchars(
-                                                            str_replace(
-                                                                '_',
-                                                                ' ',
-                                                                $booking['status']
-                                                            )
-                                                        ) ?>
-
-                                                    </span>
-
-                                                </td>
-
-                                            </tr>
-
-                                        <?php endforeach; ?>
-
-                                    </tbody>
-
-                                </table>
+                                <div class="application-business">
+                                    <?= htmlspecialchars($application['category_name'] ?? 'Uncategorized') ?>
+                                </div>
 
                             </div>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Pending Applications -->
-
-                <div class="col-xl-5">
-
-                    <div class="dashboard-card">
-
-                        <div class="dashboard-card-header">
-
-                            <h5>Pending Applications</h5>
 
                             <a
-                                href="<?= APP_URL ?>/admin/provider-applications"
-                                class="view-link"
+                                href="<?= APP_URL ?>/admin/provider-application/details?user_id=<?= (int) $application['user_id'] ?>"
+                                class="review-button"
                             >
-                                View All
+                                Review <i class="bi bi-arrow-up-right"></i>
                             </a>
 
                         </div>
 
-                        <?php if (empty($recentApplications)): ?>
+                    <?php endforeach; ?>
 
-                            <div class="empty-state">
-                                <i class="bi bi-inbox"></i>
-                                No pending provider applications.
-                            </div>
-
-                        <?php else: ?>
-
-                            <?php foreach ($recentApplications as $application): ?>
-
-                                <div class="application-item">
-
-                                    <div>
-
-                                        <div class="application-name">
-                                            <?= htmlspecialchars(
-                                                $application['applicant_name']
-                                            ) ?>
-                                        </div>
-
-                                        <div class="application-business">
-                                            <?= htmlspecialchars(
-                                                $application['business_name']
-                                            ) ?>
-                                        </div>
-
-                                        <div class="application-business">
-                                            <?= htmlspecialchars(
-                                                $application['category_name']
-                                                ?? 'Uncategorized'
-                                            ) ?>
-                                        </div>
-
-                                    </div>
-
-                                    <a
-                                        href="<?= APP_URL ?>/admin/provider-application/details?user_id=<?= (int) $application['user_id'] ?>"
-                                        class="review-button"
-                                    >
-                                        Review
-                                    </a>
-
-                                </div>
-
-                            <?php endforeach; ?>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                </div>
+                <?php endif; ?>
 
             </div>
 
-        </section>
+        </div>
 
-    </main>
+    </div>
 
-</div>
+</section>
 
-</body>
-</html>
+<?php
+require APP_ROOT . '/app/views/admin/layouts/footer.php';
+?>

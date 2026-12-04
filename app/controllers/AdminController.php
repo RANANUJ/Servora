@@ -1,4 +1,3 @@
-
 <?php
 
 class AdminController extends Controller
@@ -17,9 +16,8 @@ class AdminController extends Controller
         }
     }
 
-
     /**
-     * Admin Dashboard Overview
+     * Admin Dashboard Overview.
      */
     public function dashboard()
     {
@@ -27,46 +25,35 @@ class AdminController extends Controller
 
         $adminModel = new Admin();
 
-        $stats = $adminModel->getDashboardStats();
-        $recentBookings = $adminModel->getRecentBookings(5);
-        $recentApplications = $adminModel->getRecentApplications(5);
-
         $this->view('admin.dashboard', [
             'pageTitle' => 'Dashboard Overview',
             'activePage' => 'overview',
-            'stats' => $stats,
-            'recentBookings' => $recentBookings,
-            'recentApplications' => $recentApplications
+            'stats' => $adminModel->getDashboardStats(),
+            'recentBookings' => $adminModel->getRecentBookings(5),
+            'recentApplications' => $adminModel->getRecentApplications(5)
         ]);
     }
 
-
     /**
-     * Display pending provider applications
+     * Display pending provider applications.
      */
     public function providerApplications()
     {
         $this->requireAdmin();
 
         $providerModel = new Provider();
-
         $applications = $providerModel->getPendingApplications();
-
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
 
         $this->view('admin.providers.index', [
             'pageTitle' => 'Provider Applications',
             'activePage' => 'applications',
             'applications' => $applications,
-            'csrfToken' => $_SESSION['csrf_token']
+            'csrfToken' => Csrf::token()
         ]);
     }
 
-
     /**
-     * Display one provider application
+     * Display one provider application.
      */
     public function providerApplicationDetails()
     {
@@ -79,84 +66,319 @@ class AdminController extends Controller
         }
 
         $providerModel = new Provider();
-
         $application = $providerModel->findApplicationByUserId($userId);
 
-        if (
-            !$application ||
-            ($application['application_status'] ?? '') !== 'pending'
-        ) {
+        if (!$application || ($application['application_status'] ?? '') !== 'pending') {
             $this->redirect(APP_URL . '/admin/provider-applications');
-        }
-
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
         $this->view('admin.providers.details', [
             'pageTitle' => 'Review Provider Application',
             'activePage' => 'applications',
             'application' => $application,
-            'csrfToken' => $_SESSION['csrf_token']
+            'csrfToken' => Csrf::token()
         ]);
     }
 
-
     /**
-     * Approve a provider application
+     * Approve a provider application.
      */
     public function approveProviderApplication()
     {
         $this->requireAdmin();
 
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-            $this->redirect(APP_URL . '/admin/provider-applications');
+            $this->redirect(APP_URL . '/admin/provider-applications?result=failed');
         }
 
         $userId = (int) ($_POST['user_id'] ?? 0);
-
         if ($userId <= 0) {
-            $this->redirect(APP_URL . '/admin/provider-applications');
+            $this->redirect(APP_URL . '/admin/provider-applications?result=failed');
         }
 
-        $providerModel = new Provider();
-
-        $approved = $providerModel->approveApplication($userId);
+        $approved = (new Provider())->approveApplication($userId);
 
         $this->redirect(
-            APP_URL . '/admin/provider-applications' .
-            ($approved ? '?result=approved' : '?result=failed')
+            APP_URL . '/admin/provider-applications?result=' .
+            ($approved ? 'approved' : 'failed')
         );
     }
 
-
     /**
-     * Reject a provider application
+     * Reject a provider application.
      */
     public function rejectProviderApplication()
     {
         $this->requireAdmin();
 
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-            $this->redirect(APP_URL . '/admin/provider-applications');
+            $this->redirect(APP_URL . '/admin/provider-applications?result=failed');
         }
 
         $userId = (int) ($_POST['user_id'] ?? 0);
         $reason = trim($_POST['rejection_reason'] ?? '');
 
         if ($userId <= 0 || $reason === '') {
-            $this->redirect(
-                APP_URL . '/admin/provider-applications?result=missing'
-            );
+            $this->redirect(APP_URL . '/admin/provider-applications?result=missing');
         }
 
-        $providerModel = new Provider();
-
-        $rejected = $providerModel->rejectApplication($userId, $reason);
+        $rejected = (new Provider())->rejectApplication($userId, $reason);
 
         $this->redirect(
-            APP_URL . '/admin/provider-applications' .
-            ($rejected ? '?result=rejected' : '?result=failed')
+            APP_URL . '/admin/provider-applications?result=' .
+            ($rejected ? 'rejected' : 'failed')
         );
     }
+
+    /**
+     * Display User Management.
+     */
+    public function users()
+    {
+        $this->requireAdmin();
+
+        $search = trim($_GET['search'] ?? '');
+        $role = trim($_GET['role'] ?? '');
+        $status = trim($_GET['status'] ?? '');
+
+        // Ignore unsupported filter values.
+        if (!in_array($role, ['', 'customer', 'provider', 'admin'], true)) {
+            $role = '';
+        }
+
+        if (!in_array($status, ['', 'active', 'suspended'], true)) {
+            $status = '';
+        }
+
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 20;
+
+        $adminModel = new Admin();
+        $totalUsers = $adminModel->countUsers($search, $role, $status);
+        $totalPages = max(1, (int) ceil($totalUsers / $perPage));
+
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
+
+        $users = $adminModel->getUsers(
+            $search,
+            $role,
+            $status,
+            $perPage,
+            ($page - 1) * $perPage
+        );
+
+        $this->view('admin.users.index', [
+            'pageTitle' => 'User Management',
+            'activePage' => 'users',
+            'users' => $users,
+            'search' => $search,
+            'roleFilter' => $role,
+            'statusFilter' => $status,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalUsers' => $totalUsers,
+            'csrfToken' => Csrf::token()
+        ]);
+    }
+
+    /**
+     * Activate or suspend a user account.
+     */
+    public function updateUserStatus()
+    {
+        $this->requireAdmin();
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->redirect(APP_URL . '/admin/users?result=failed');
+        }
+
+        $userId = (int) ($_POST['user_id'] ?? 0);
+        $status = trim($_POST['status'] ?? '');
+
+        if ($userId <= 0 || !in_array($status, ['active', 'suspended'], true)) {
+            $this->redirect(APP_URL . '/admin/users?result=failed');
+        }
+
+        $updated = (new Admin())->updateUserStatus(
+            $userId,
+            $status,
+            (int) $_SESSION['user_id']
+        );
+
+        $result = $updated ? 'updated' : 'failed';
+
+        $this->redirect(APP_URL . '/admin/users?result=' . $result);
+    }
+
+
+    private function adminPage($view, $title, $active, $data = [])
+    {
+        $this->requireAdmin();
+        $data['pageTitle'] = $title;
+        $data['activePage'] = $active;
+        $data['csrfToken'] = Csrf::token();
+        $this->view($view, $data);
+    }
+
+    public function providers()
+    {
+        $this->requireAdmin();
+        $model = new Admin();
+        $this->adminPage('admin.providers.manage', 'Provider Management', 'providers', [
+            'providers' => $model->getManagedProviders(trim($_GET['search'] ?? ''), trim($_GET['status'] ?? '')),
+            'search' => trim($_GET['search'] ?? ''), 'statusFilter' => trim($_GET['status'] ?? '')
+        ]);
+    }
+
+    public function updateProviderStatus()
+    {
+        $this->requireAdmin();
+        if (!Csrf::verify($_POST['csrf_token'] ?? ''))
+             $this->redirect(APP_URL.'/admin/providers?result=failed');
+
+        $ok=(new Admin())->updateProviderStatus((int)($_POST['provider_id']??0),
+         trim($_POST['status']??''));
+        $this->redirect(APP_URL.'/admin/providers?result='.($ok?'updated':'failed'));
+    }
+
+    public function categories()
+    {
+        $this->requireAdmin(); $model=new Admin();
+        $this->adminPage('admin.categories.index','Category Management','categories',
+        [
+            'categories'=>$model->getAdminCategories(trim($_GET['search']??'')),
+            'parentCategories'=>$model->getCategoryOptions(), 'search'=>trim($_GET['search']??'')
+        ]);
+    }
+
+    public function saveCategory()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/categories?result=failed');
+        $ok=(new Admin())->saveCategory((int)($_POST['category_id']??0)
+    ,(int)($_POST['parent_id']??0),trim($_POST['name']??''),
+    trim($_POST['description']??''),
+    (int)($_POST['sort_order']??0),
+    trim($_POST['status']??'active'));
+        $this->redirect(APP_URL.'/admin/categories?result='.($ok?'saved':'failed'));
+    }
+
+    public function updateCategoryStatus()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/categories?result=failed');
+        $ok=(new Admin())->toggleCategoryStatus((int)($_POST['category_id']??0),trim($_POST['status']??''));
+        $this->redirect(APP_URL.'/admin/categories?result='.($ok?'updated':'failed'));
+    }
+
+    public function services()
+    {
+        $this->requireAdmin(); $model=new Admin();
+        $this->adminPage('admin.services.index','Service Management','services',[
+            'services'=>$model->getAdminServices(trim($_GET['search']??''),trim($_GET['status']??'')),
+            'search'=>trim($_GET['search']??''),'statusFilter'=>trim($_GET['status']??'')
+        ]);
+    }
+
+    public function updateServiceStatus()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/services?result=failed');
+        $ok=(new Admin())->updateServiceStatus((int)($_POST['service_id']??0),trim($_POST['status']??''));
+        $this->redirect(APP_URL.'/admin/services?result='.($ok?'updated':'failed'));
+    }
+
+    public function bookings()
+    {
+        $this->requireAdmin(); $model=new Admin();
+        $this->adminPage('admin.bookings.index','Booking Management','bookings',[
+            'bookings'=>$model->getAdminBookings(trim($_GET['search']??''),trim($_GET['status']??'')),
+            'search'=>trim($_GET['search']??''),'statusFilter'=>trim($_GET['status']??'')
+        ]);
+    }
+
+    public function updateBookingStatus()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/bookings?result=failed');
+        $ok=(new Admin())->updateBookingStatus((int)($_POST['booking_id']??0),trim($_POST['status']??''));
+        $this->redirect(APP_URL.'/admin/bookings?result='.($ok?'updated':'failed'));
+    }
+
+    public function reviews()
+    {
+        $this->requireAdmin(); $model=new Admin();
+        $this->adminPage('admin.reviews.index','Review Management','reviews',[
+            'reviews'=>$model->getAdminReviews(trim($_GET['status']??'')),'statusFilter'=>trim($_GET['status']??'')
+        ]);
+    }
+
+    public function updateReviewStatus()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/reviews?result=failed');
+        $ok=(new Admin())->updateReviewStatus((int)($_POST['review_id']??0),trim($_POST['status']??''));
+        $this->redirect(APP_URL.'/admin/reviews?result='.($ok?'updated':'failed'));
+    }
+
+    public function messages()
+    {
+        $this->requireAdmin(); $model=new Admin();
+        $this->adminPage('admin.messages.index','Contact Messages','messages',[
+            'messages'=>$model->getAdminMessages(trim($_GET['search']??''),trim($_GET['status']??'')),
+            'search'=>trim($_GET['search']??''),'statusFilter'=>trim($_GET['status']??'')
+        ]);
+    }
+
+    public function updateMessageStatus()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/messages?result=failed');
+        $ok=(new Admin())->updateMessageStatus((int)($_POST['message_id']??0),trim($_POST['status']??''));
+        $this->redirect(APP_URL.'/admin/messages?result='.($ok?'updated':'failed'));
+    }
+
+    public function reports()
+    {
+        $this->requireAdmin(); $this->adminPage('admin.reports.index','Reports & Analytics','reports',['reports'=>(new Admin())->getAdminReports()]);
+    }
+
+    public function notifications()
+    {
+        $this->requireAdmin(); $this->adminPage('admin.notifications.index','Notifications','notifications',['notifications'=>(new Admin())->getAdminNotifications()]);
+    }
+
+    public function settings()
+    {
+        $this->requireAdmin(); $model=new Admin();
+        $this->adminPage('admin.settings.index','Admin Settings','settings',['adminAccount'=>$model->getAdminAccount((int)$_SESSION['user_id'])]);
+    }
+
+    public function updateAdminProfile()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/settings?result=failed');
+        $name=trim($_POST['name']??''); $email=trim($_POST['email']??''); $phone=trim($_POST['phone']??'');
+        if($name==='' || !filter_var($email,FILTER_VALIDATE_EMAIL)) $this->redirect(APP_URL.'/admin/settings?result=invalid');
+        try {
+            $ok=(new Admin())->updateAdminAccount((int)$_SESSION['user_id'],$name,$email,$phone);
+            if($ok) $_SESSION['user_name']=$name;
+            $this->redirect(APP_URL.'/admin/settings?result='.($ok?'profile_saved':'failed'));
+        } catch(PDOException $e) {
+            $this->redirect(APP_URL.'/admin/settings?result=email_used');
+        }
+    }
+
+    public function updateAdminPassword()
+    {
+        $this->requireAdmin();
+        if(!Csrf::verify($_POST['csrf_token']??'')) $this->redirect(APP_URL.'/admin/settings?result=failed');
+        $current=$_POST['current_password']??''; $new=$_POST['new_password']??''; $confirm=$_POST['confirm_password']??'';
+        if(strlen($new)<8 || $new!==$confirm) $this->redirect(APP_URL.'/admin/settings?result=password_invalid');
+        $ok=(new Admin())->changeAdminPassword((int)$_SESSION['user_id'],$current,$new);
+        $this->redirect(APP_URL.'/admin/settings?result='.($ok?'password_saved':'password_failed'));
+    }
+
 }

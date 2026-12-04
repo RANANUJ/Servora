@@ -1,24 +1,31 @@
 
 <?php
+$activePage = 'services';
+$pageTitle = 'Add New Service';
 
-// Load website header
-require APP_ROOT . '/app/views/layouts/header.php';
+require APP_ROOT . '/app/views/provider/layouts/header.php';
 
-// CSRF token
 $csrfToken = $csrfToken ?? '';
 
+$escape = function ($value) {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
 ?>
 
-<div class="container py-4">
+<div class="provider-page provider-service-form-page">
 
-    <!-- PAGE HEADER -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div class="provider-page-heading">
 
         <div>
-            <h2 class="fw-bold mb-1">Create New Service</h2>
+            <span class="provider-eyebrow">
+                <i class="bi bi-briefcase"></i>
+                SERVICE MANAGEMENT
+            </span>
 
-            <p class="text-muted mb-0">
-                Add a service to your Servora business profile.
+            <h1>Create New Service</h1>
+
+            <p>
+                Add a service to your Servora business and make it available to customers.
             </p>
         </div>
 
@@ -32,448 +39,401 @@ $csrfToken = $csrfToken ?? '';
 
     </div>
 
+    <?php if (!empty($_SESSION['service_error'])): ?>
+        <div class="alert alert-danger">
+            <?= $escape($_SESSION['service_error']) ?>
+        </div>
+        <?php unset($_SESSION['service_error']); ?>
+    <?php endif; ?>
 
-    <!-- SERVICE FORM CARD -->
-    <div class="card border-0 shadow-sm rounded-4">
+    <div class="provider-panel-card">
 
-        <div class="card-body p-4 p-md-5">
+        <div class="provider-panel-heading">
 
-            <form
-                action="<?= APP_URL ?>/provider/services/store"
-                method="POST"
-                enctype="multipart/form-data"
-                id="createServiceForm"
-            >
+            <div>
+                <span class="provider-section-label">
+                    SERVICE INFORMATION
+                </span>
 
-                <!-- CSRF TOKEN -->
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
-                >
+                <h2>Tell customers about your service</h2>
 
+                <p>
+                    Complete the details below to create your service listing.
+                </p>
+            </div>
 
-                <!-- SERVICE TITLE -->
-                <div class="mb-4">
+            <div class="provider-panel-icon">
+                <i class="bi bi-tools"></i>
+            </div>
 
-                    <label for="title" class="form-label fw-semibold">
+        </div>
+
+        <form action="<?= APP_URL ?>/provider/services/store"
+              method="POST"
+              enctype="multipart/form-data"
+              id="createServiceForm">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= $escape($csrfToken) ?>">
+
+            <div class="row g-4">
+
+                <div class="col-12">
+
+                    <label for="title" class="form-label">
                         Service Title
                     </label>
 
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="title"
-                        name="title"
-                        placeholder="Example: Professional Home Electrical Repair"
-                        maxlength="150"
-                        required
-                    >
+                    <input type="text"
+                           class="form-control"
+                           id="title"
+                           name="title"
+                           placeholder="Example: Professional Home Electrical Repair"
+                           maxlength="180"
+                           required>
 
-                    <small class="text-muted">
-                        Enter a clear title describing your service.
+                    <small class="provider-field-help">
+                        Use a clear title that explains the service you provide.
                     </small>
 
                 </div>
 
+                <div class="col-md-6">
 
-                <!-- CATEGORY SELECTION -->
-                <div class="row g-4 mb-4">
+                    <label for="mainCategory" class="form-label">
+                        Main Category
+                    </label>
 
-                    <!-- MAIN CATEGORY -->
-                    <div class="col-md-6">
-
-                        <label for="mainCategory" class="form-label fw-semibold">
-                            Main Category
-                        </label>
-
-                        <select
-                            class="form-select"
+                    <select class="form-select"
                             id="mainCategory"
                             name="main_category_id"
-                            required
-                        >
+                            required>
 
-                            <option value="">Select Main Category</option>
+                        <option value="">Select Main Category</option>
 
-                            <?php foreach ($categories as $category): ?>
+                        <?php foreach ($categories as $category): ?>
 
-                                <option value="<?= (int) $category['id'] ?>">
-                                    <?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?>
-                                </option>
+                            <option value="<?= (int) $category['id'] ?>">
+                                <?= $escape($category['name']) ?>
+                            </option>
 
-                            <?php endforeach; ?>
+                        <?php endforeach; ?>
 
-                        </select>
+                    </select>
 
-                    </div>
+                </div>
 
+                <div class="col-md-6">
 
-                    <!-- SUBCATEGORY -->
-                    <div class="col-md-6">
+                    <label for="subcategory" class="form-label">
+                        Subcategory
+                    </label>
 
-                        <label for="subcategory" class="form-label fw-semibold">
-                            Subcategory
-                        </label>
-
-                        <select
-                            class="form-select"
+                    <select class="form-select"
                             id="subcategory"
                             name="category_id"
                             required
-                            disabled
-                        >
+                            disabled>
 
-                            <option value="">
-                                Select Main Category First
-                            </option>
+                        <option value="">
+                            Select Main Category First
+                        </option>
 
-                        </select>
+                    </select>
 
-                    </div>
+                    <small class="provider-field-help" id="subcategoryHelp">
+                        Select a main category first.
+                    </small>
 
                 </div>
 
+                <div class="col-12">
 
-                <!-- DESCRIPTION -->
-                <div class="mb-4">
-
-                    <label for="description" class="form-label fw-semibold">
+                    <label for="description" class="form-label">
                         Service Description
                     </label>
 
-                    <textarea
-                        class="form-control"
-                        id="description"
-                        name="description"
-                        rows="5"
-                        placeholder="Describe your service, experience, and what customers can expect..."
-                        required
-                    ></textarea>
+                    <textarea class="form-control"
+                              id="description"
+                              name="description"
+                              rows="5"
+                              placeholder="Describe your service, experience, and what customers can expect..."
+                              required></textarea>
 
                 </div>
 
+                <div class="col-md-6">
 
-                <!-- PRICE DETAILS -->
-                <div class="row g-4 mb-4">
+                    <label for="price" class="form-label">
+                        Price (₹)
+                    </label>
 
-                    <!-- PRICE -->
-                    <div class="col-md-6">
+                    <input type="number"
+                           class="form-control"
+                           id="price"
+                           name="price"
+                           min="0"
+                           max="99999999.99"
+                           step="0.01"
+                           placeholder="Enter service price"
+                           required>
 
-                        <label for="price" class="form-label fw-semibold">
-                            Price (₹)
-                        </label>
+                </div>
 
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="price"
-                            name="price"
-                            min="0"
-                            max="99999999.99"
-                            step="0.01"
-                            placeholder="Enter service price"
-                            required
-                        >
+                <div class="col-md-6">
 
-                    </div>
+                    <label for="price_type" class="form-label">
+                        Price Type
+                    </label>
 
-
-                    <!-- PRICE TYPE -->
-                    <div class="col-md-6">
-
-                        <label for="price_type" class="form-label fw-semibold">
-                            Price Type
-                        </label>
-
-                        <select
-                            class="form-select"
+                    <select class="form-select"
                             id="price_type"
                             name="price_type"
-                            required
-                        >
+                            required>
 
-                            <option value="fixed">Fixed Price</option>
+                        <option value="fixed">Fixed Price</option>
+                        <option value="starting_from">Starting From</option>
+                        <option value="hourly">Hourly</option>
+                        <option value="negotiable">Negotiable</option>
 
-                            <option value="starting_from">Starting From</option>
-
-                            <option value="hourly">Hourly</option>
-
-                            <option value="negotiable">Negotiable</option>
-
-                        </select>
-
-                    </div>
+                    </select>
 
                 </div>
 
+                <div class="col-12">
 
-                <!-- SERVICE IMAGE -->
-                <div class="mb-4">
-
-                    <label for="serviceImage" class="form-label fw-semibold">
+                    <label for="serviceImage" class="form-label">
                         Service Image
                     </label>
 
-                    <input
-                        type="file"
-                        class="form-control"
-                        id="serviceImage"
-                        name="service_image"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
+                    <input type="file"
+                           class="form-control"
+                           id="serviceImage"
+                           name="service_image"
+                           accept="image/jpeg,image/png,image/webp">
 
-                    <small class="text-muted">
-                        Upload one JPG, PNG, or WEBP image. Maximum size 3 MB.
+                    <small class="provider-field-help">
+                        JPG, PNG, or WEBP. Maximum file size: 3 MB.
                     </small>
 
+                    <div class="provider-image-preview"
+                         id="imagePreviewContainer"
+                         hidden>
 
-                    <!-- IMAGE PREVIEW -->
-                    <div class="mt-3" id="imagePreviewContainer" style="display: none;">
-
-                        <img
-                            id="imagePreview"
-                            src=""
-                            alt="Service image preview"
-                            style="
-                                width: 220px;
-                                height: 150px;
-                                object-fit: cover;
-                                border-radius: 12px;
-                                border: 1px solid #e8edf5;
-                            "
-                        >
+                        <img id="imagePreview"
+                             src=""
+                             alt="Service image preview">
 
                     </div>
 
                 </div>
 
+                <div class="col-12">
 
-                <!-- SUBMIT BUTTON -->
-                <div class="d-flex justify-content-end gap-3 flex-wrap pt-3 border-top">
+                    <div class="provider-form-actions">
 
-                    <a
-                        href="<?= APP_URL ?>/provider/services"
-                        class="btn btn-light px-4"
-                    >
-                        Cancel
-                    </a>
+                        <a href="<?= APP_URL ?>/provider/services"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
 
-                    <button
-                        type="submit"
-                        class="btn btn-primary px-4"
-                    >
+                        <button type="submit"
+                                class="btn btn-primary"
+                                id="createServiceButton">
 
-                        <i class="bi bi-plus-lg me-2"></i>
-                        Create Service
+                            <i class="bi bi-plus-lg me-2"></i>
+                            Create Service
 
-                    </button>
+                        </button>
+
+                    </div>
 
                 </div>
 
-            </form>
+            </div>
 
-        </div>
+        </form>
 
     </div>
 
 </div>
 
-
-<!-- CATEGORY AND IMAGE JAVASCRIPT -->
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Get dropdown elements
     const mainCategory = document.getElementById('mainCategory');
-
     const subcategory = document.getElementById('subcategory');
+    const subcategoryHelp = document.getElementById('subcategoryHelp');
 
+    let activeRequest = null;
 
-    // Load subcategories when main category changes
-    mainCategory.addEventListener('change', function () {
+    mainCategory.addEventListener('change', async function () {
 
         const parentId = this.value;
 
-        // Reset subcategory dropdown
         subcategory.innerHTML = '';
-
         subcategory.disabled = true;
 
+        if (activeRequest) {
+            activeRequest.abort();
+            activeRequest = null;
+        }
 
-        // Check whether a category is selected
         if (!parentId) {
-
             subcategory.innerHTML =
                 '<option value="">Select Main Category First</option>';
+
+            subcategoryHelp.textContent =
+                'Select a main category first.';
 
             return;
         }
 
-
-        // Display loading message
         subcategory.innerHTML =
             '<option value="">Loading subcategories...</option>';
 
+        subcategoryHelp.textContent =
+            'Please wait while we load the subcategories.';
 
-        // Fetch subcategories from server
-        fetch(
-            '<?= APP_URL ?>/dashboard/provider-subcategories?parent_id='
-            + encodeURIComponent(parentId)
-        )
+        activeRequest = new AbortController();
 
-        .then(function (response) {
+        try {
 
-            if (!response.ok) {
-                throw new Error('Unable to load subcategories.');
+            const response = await fetch(
+                '<?= APP_URL ?>/provider/subcategories?parent_id=' +
+                encodeURIComponent(parentId),
+                {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    signal: activeRequest.signal
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success ||
+                !Array.isArray(data.subcategories)) {
+
+                throw new Error(
+                    data.message || 'Unable to load subcategories.'
+                );
             }
 
-            return response.json();
-
-        })
-
-        .then(function (data) {
-
-            // Clear dropdown
             subcategory.innerHTML = '';
 
-
-            // Check response
-            if (!data.success || !Array.isArray(data.subcategories)) {
-
-                subcategory.innerHTML =
-                    '<option value="">No subcategories available</option>';
-
-                return;
-            }
-
-
-            // Default option
             const defaultOption = document.createElement('option');
-
             defaultOption.value = '';
-
             defaultOption.textContent = 'Select Subcategory';
 
             subcategory.appendChild(defaultOption);
 
-
-            // Add subcategories
             data.subcategories.forEach(function (item) {
 
                 const option = document.createElement('option');
 
                 option.value = item.id;
-
                 option.textContent = item.name;
 
                 subcategory.appendChild(option);
 
             });
 
+            if (data.subcategories.length > 0) {
 
-            // Enable dropdown when options are available
-            subcategory.disabled = data.subcategories.length === 0;
+                subcategory.disabled = false;
 
-        })
+                subcategoryHelp.textContent =
+                    'Choose the subcategory for this service.';
 
-        .catch(function (error) {
+            } else {
 
-            console.error('Subcategory error:', error);
+                subcategory.disabled = true;
+
+                subcategory.innerHTML =
+                    '<option value="">No subcategories available</option>';
+
+                subcategoryHelp.textContent =
+                    'There are no active subcategories under this category.';
+
+            }
+
+        } catch (error) {
+
+            if (error.name === 'AbortError') {
+                return;
+            }
+
+            console.error('Subcategory loading error:', error);
 
             subcategory.innerHTML =
                 '<option value="">Unable to load subcategories</option>';
 
-        });
+            subcategory.disabled = true;
+
+            subcategoryHelp.textContent =
+                error.message || 'Please try selecting the category again.';
+
+        } finally {
+            activeRequest = null;
+        }
 
     });
 
 
-    // IMAGE PREVIEW
+    // Service image preview
     const serviceImage = document.getElementById('serviceImage');
-
     const imagePreview = document.getElementById('imagePreview');
-
     const imagePreviewContainer =
         document.getElementById('imagePreviewContainer');
 
     let previousImageUrl = null;
 
-
     serviceImage.addEventListener('change', function () {
 
         const file = this.files[0];
 
+        if (previousImageUrl) {
+            URL.revokeObjectURL(previousImageUrl);
+            previousImageUrl = null;
+        }
 
-        // Hide preview if no image is selected
         if (!file) {
-
             imagePreview.src = '';
-
-            imagePreviewContainer.style.display = 'none';
-
+            imagePreviewContainer.hidden = true;
             return;
         }
 
-
-        // Allowed image types
         const allowedTypes = [
             'image/jpeg',
             'image/png',
             'image/webp'
         ];
 
-
-        // Validate image type
         if (!allowedTypes.includes(file.type)) {
-
             alert('Please select a JPG, PNG, or WEBP image.');
-
             this.value = '';
-
-            imagePreviewContainer.style.display = 'none';
-
+            imagePreviewContainer.hidden = true;
             return;
         }
 
-
-        // Maximum image size: 3 MB
         if (file.size > 3 * 1024 * 1024) {
-
             alert('Image size must not exceed 3 MB.');
-
             this.value = '';
-
-            imagePreviewContainer.style.display = 'none';
-
+            imagePreviewContainer.hidden = true;
             return;
         }
 
-
-        // Release previous preview URL
-        if (previousImageUrl) {
-            URL.revokeObjectURL(previousImageUrl);
-        }
-
-
-        // Create and display new preview
         previousImageUrl = URL.createObjectURL(file);
 
         imagePreview.src = previousImageUrl;
-
-        imagePreviewContainer.style.display = 'block';
+        imagePreviewContainer.hidden = false;
 
     });
 
 });
-
 </script>
 
-
-<?php
-
-// Load website footer
-require APP_ROOT . '/app/views/layouts/footer.php';
-
-?>
+<?php require APP_ROOT . '/app/views/provider/layouts/footer.php'; ?>

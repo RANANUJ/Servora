@@ -4,22 +4,24 @@
 class ProviderApplicationController extends Controller
 {
     /**
-     * Ensure that the user can access provider application pages.
+     * Check whether the current user can access application pages.
      */
     private function requireApplicationUser()
     {
         if (empty($_SESSION['user_id'])) {
             $this->redirect(APP_URL . '/login');
+            exit;
         }
 
         if (($_SESSION['user_role'] ?? '') === 'admin') {
             $this->redirect(APP_URL . '/admin/dashboard');
+            exit;
         }
     }
 
 
     /**
-     * Display application status.
+     * Display provider application status.
      */
     public function status()
     {
@@ -31,18 +33,22 @@ class ProviderApplicationController extends Controller
             $_SESSION['user_id']
         );
 
-        if (!$provider) {
-            $this->view('provider.application.status', [
-                'provider' => null,
-                'message' => 'No provider application was found for your account.'
-            ]);
+        $message = '';
 
-            return;
+        if (!$provider) {
+            $message = 'No provider application was found for your account.';
+        }
+
+        if (
+            isset($_GET['result']) &&
+            $_GET['result'] === 'resubmitted'
+        ) {
+            $message = 'Your updated application has been submitted successfully. Please wait for admin review.';
         }
 
         $this->view('provider.application.status', [
             'provider' => $provider,
-            'message' => ''
+            'message' => $message
         ]);
     }
 
@@ -66,6 +72,7 @@ class ProviderApplicationController extends Controller
             ($provider['application_status'] ?? '') !== 'rejected'
         ) {
             $this->redirect(APP_URL . '/provider/application/status');
+            exit;
         }
 
         $this->renderEditForm($provider);
@@ -73,16 +80,16 @@ class ProviderApplicationController extends Controller
 
 
     /**
-     * Save and resubmit the rejected application.
+     * Update and resubmit a rejected provider application.
      */
     public function update()
     {
         $this->requireApplicationUser();
 
-        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-            $this->redirect(
-                APP_URL . '/provider/application/edit?error=csrf'
-            );
+        // Only POST requests are allowed.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(APP_URL . '/provider/application/status');
+            exit;
         }
 
         $providerModel = new Provider();
@@ -91,16 +98,31 @@ class ProviderApplicationController extends Controller
             $_SESSION['user_id']
         );
 
-        // Prevent editing an application that is no longer rejected.
+        // Verify that the application exists and is rejected.
         if (
             !$provider ||
             ($provider['application_status'] ?? '') !== 'rejected'
         ) {
             $this->redirect(APP_URL . '/provider/application/status');
+            exit;
         }
 
+        // Verify CSRF token.
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+
+            $this->renderEditForm(
+                $provider,
+                $_POST,
+                ['Your session security token is invalid. Please try again.']
+            );
+
+            return;
+        }
+
+
+        // Collect form data.
+        // Only the MAIN CATEGORY is required.
         $mainCategoryId = (int) ($_POST['main_category_id'] ?? 0);
-        $subcategoryId = (int) ($_POST['subcategory_id'] ?? 0);
 
         $businessName = trim($_POST['business_name'] ?? '');
         $description = trim($_POST['description'] ?? '');
@@ -110,9 +132,10 @@ class ProviderApplicationController extends Controller
         $pincode = trim($_POST['pincode'] ?? '');
         $resubmissionNote = trim($_POST['resubmission_note'] ?? '');
 
+
+        // Preserve submitted values if validation fails.
         $oldInput = [
             'main_category_id' => $mainCategoryId,
-            'subcategory_id' => $subcategoryId,
             'business_name' => $businessName,
             'description' => $description,
             'address' => $address,
@@ -122,11 +145,13 @@ class ProviderApplicationController extends Controller
             'resubmission_note' => $resubmissionNote
         ];
 
+
+        // Validation.
         $errors = [];
 
         $categoryModel = new Category();
 
-        // Validate the main category.
+        // Validate the selected MAIN CATEGORY.
         $mainCategory = $categoryModel->findMainCategoryById(
             $mainCategoryId
         );
@@ -135,56 +160,69 @@ class ProviderApplicationController extends Controller
             $errors[] = 'Please select a valid main category.';
         }
 
-        // Validate that the subcategory belongs to the selected main category.
+        // Business name validation.
         if (
-            $mainCategoryId <= 0 ||
-            $subcategoryId <= 0 ||
-            !$categoryModel->subcategoryBelongsToParent(
-                $subcategoryId,
-                $mainCategoryId
-            )
+            $businessName === '' ||
+            strlen($businessName) > 150
         ) {
-            $errors[] = 'Please select a valid service subcategory.';
-        }
-
-        if ($businessName === '' || strlen($businessName) > 150) {
             $errors[] = 'Business name is required and must not exceed 150 characters.';
         }
 
-        if (strlen($description) < 30 || strlen($description) > 2000) {
+        // Description validation.
+        if (
+            strlen($description) < 30 ||
+            strlen($description) > 2000
+        ) {
             $errors[] = 'Description must contain between 30 and 2000 characters.';
         }
 
+        // Address validation.
         if ($address === '') {
             $errors[] = 'Business address is required.';
         }
 
+        // City validation.
         if ($city === '') {
             $errors[] = 'City is required.';
         }
 
+        // State validation.
         if ($state === '') {
             $errors[] = 'State is required.';
         }
 
+        // Pincode validation.
         if (!preg_match('/^[0-9]{6}$/', $pincode)) {
             $errors[] = 'Please enter a valid 6-digit PIN code.';
         }
 
-        if (strlen($resubmissionNote) < 20 || strlen($resubmissionNote) > 2000) {
+        // Resubmission explanation validation.
+        if (
+            strlen($resubmissionNote) < 20 ||
+            strlen($resubmissionNote) > 2000
+        ) {
             $errors[] = 'Additional information must contain between 20 and 2000 characters.';
         }
 
-        // Redisplay the form if validation fails.
+
+        // Return to the form if validation fails.
         if (!empty($errors)) {
-            $this->renderEditForm($provider, $oldInput, $errors);
+
+            $this->renderEditForm(
+                $provider,
+                $oldInput,
+                $errors
+            );
+
             return;
         }
 
-        // Save the changes and submit the application again.
+
+        // Resubmit the application.
+        // IMPORTANT: Pass mainCategoryId, NOT a subcategory ID.
         $resubmitted = $providerModel->resubmitApplication(
             $_SESSION['user_id'],
-            $subcategoryId,
+            $mainCategoryId,
             $businessName,
             $description,
             $address,
@@ -194,54 +232,62 @@ class ProviderApplicationController extends Controller
             $resubmissionNote
         );
 
+
+        // Handle database update failure.
         if (!$resubmitted) {
+
             $errors[] = 'Your application could not be resubmitted. Please try again.';
 
-            $this->renderEditForm($provider, $oldInput, $errors);
+            $this->renderEditForm(
+                $provider,
+                $oldInput,
+                $errors
+            );
+
             return;
         }
 
+
+        // Redirect after successful resubmission.
         $this->redirect(
             APP_URL . '/provider/application/status?result=resubmitted'
         );
+
+        exit;
     }
 
 
     /**
-     * Load the edit form with categories and previous application details.
+     * Load the provider application edit form.
      */
-    private function renderEditForm($provider, $oldInput = [], $errors = [])
-    {
+    private function renderEditForm(
+        $provider,
+        $oldInput = [],
+        $errors = []
+    ) {
         $categoryModel = new Category();
 
+        // Load only main categories.
         $categories = $categoryModel->getMainCategories();
 
-        // Find the main category for the previously selected subcategory.
-        $mainCategory = $categoryModel->findMainCategoryBySubcategoryId(
-            $provider['category_id']
-        );
-
+        // The provider_profiles.category_id now stores a main category ID.
         $selectedMainCategoryId = (int) (
             $oldInput['main_category_id']
-            ?? ($mainCategory['id'] ?? 0)
+            ?? $provider['category_id']
+            ?? 0
         );
 
-        $subcategories = $selectedMainCategoryId > 0
-            ? $categoryModel->getSubcategories($selectedMainCategoryId)
-            : [];
+        // Generate CSRF token.
+        $csrfToken = Csrf::token();
 
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
-
+        // Display the edit form.
         $this->view('provider.application.edit', [
             'provider' => $provider,
             'categories' => $categories,
-            'subcategories' => $subcategories,
             'selectedMainCategoryId' => $selectedMainCategoryId,
             'oldInput' => $oldInput,
             'errors' => $errors,
-            'csrfToken' => $_SESSION['csrf_token']
+            'csrfToken' => $csrfToken
         ]);
     }
 }

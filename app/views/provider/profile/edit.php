@@ -1,382 +1,294 @@
 
 <?php
+$activePage = 'profile';
+$pageTitle = 'Business Profile';
 
-require APP_ROOT . '/app/views/layouts/header.php';
+require APP_ROOT . '/app/views/provider/layouts/header.php';
 
 $escape = function ($value) {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
 
-$selectedMainCategoryId = $mainCategory['id'] ?? '';
-
+$selectedMainCategoryId = $provider['category_id'] ?? '';
 ?>
 
-<section class="customer-dashboard">
+<div class="provider-page provider-profile-page">
 
-    <div class="container">
+    <div class="provider-page-heading">
 
-        <!-- PAGE HEADING -->
-        <div class="dashboard-welcome">
+        <div>
+            <span class="provider-eyebrow">
+                <i class="bi bi-shop"></i>
+                BUSINESS SETTINGS
+            </span>
 
-            <div>
+            <h1>Edit Business Profile</h1>
 
-                <span class="dashboard-eyebrow">
-                    <i class="bi bi-briefcase"></i>
-                    BUSINESS SETTINGS
-                </span>
-
-                <h1>Edit Business Profile</h1>
-
-                <p>
-                    Keep your business information accurate and up to date.
-                </p>
-
-            </div>
-
-            <div class="dashboard-account-status">
-                <span class="status-dot"></span>
-                Provider Active
-            </div>
-
+            <p>
+                Keep your business information accurate and up to date.
+            </p>
         </div>
 
-
-        <!-- SUCCESS MESSAGE -->
-        <?php if (!empty($profileMessage)): ?>
-
-            <div class="alert alert-success alert-dismissible fade show">
-                <?= $escape($profileMessage) ?>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"></button>
-            </div>
-
-        <?php endif; ?>
-
-
-        <!-- ERROR MESSAGE -->
-        <?php if (!empty($profileError)): ?>
-
-            <div class="alert alert-danger alert-dismissible fade show">
-                <?= $escape($profileError) ?>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"></button>
-            </div>
-
-        <?php endif; ?>
-
-
-        <div class="row g-4">
-
-            <!-- EDIT FORM -->
-            <div class="col-lg-8">
-
-                <div class="dashboard-card profile-card">
-
-                    <div class="dashboard-card-heading">
-
-                        <div>
-                            <span class="section-eyebrow">
-                                BUSINESS INFORMATION
-                            </span>
-
-                            <h2>Edit your details</h2>
-                        </div>
-
-                        <span class="card-heading-icon">
-                            <i class="bi bi-pencil-square"></i>
-                        </span>
-
-                    </div>
-
-
-                    <form method="POST"
-                          action="<?= APP_URL ?>/provider/profile/update">
-
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="<?= $escape($csrfToken) ?>">
-
-                        <div class="row g-3">
-
-                            <!-- BUSINESS NAME -->
-                            <div class="col-12">
-
-                                <label class="form-label">
-                                    Business Name
-                                </label>
-
-                                <input type="text"
-                                       name="business_name"
-                                       class="form-control"
-                                       value="<?= $escape($provider['business_name']) ?>"
-                                       maxlength="150"
-                                       required>
-
-                            </div>
-
-
-                            <!-- MAIN CATEGORY -->
-                            <div class="col-md-6">
-
-                                <label class="form-label">
-                                    Main Category
-                                </label>
-
-                                <select name="main_category_id"
-                                        id="mainCategory"
-                                        class="form-select"
-                                        required>
-
-                                    <option value="">
-                                        Select Main Category
-                                    </option>
-
-                                    <?php foreach ($categories as $category): ?>
-
-                                        <option
-                                            value="<?= (int) $category['id'] ?>"
-                                            <?= (string) $selectedMainCategoryId === (string) $category['id'] ? 'selected' : '' ?>
-                                        >
-                                            <?= $escape($category['name']) ?>
-                                        </option>
-
-                                    <?php endforeach; ?>
-
-                                </select>
-
-                            </div>
-
-
-                            <!-- SUBCATEGORY -->
-                            <div class="col-md-6">
-
-                                <label class="form-label">
-                                    Subcategory
-                                </label>
-
-                                <select name="category_id"
-                                        id="subcategory"
-                                        class="form-select"
-                                        required>
-
-                                    <option value="">
-                                        Select Subcategory
-                                    </option>
-
-                                    <?php foreach ($subcategories as $subcategory): ?>
-
-                                        <option
-                                            value="<?= (int) $subcategory['id'] ?>"
-                                            <?= (string) $provider['category_id'] === (string) $subcategory['id'] ? 'selected' : '' ?>
-                                        >
-                                            <?= $escape($subcategory['name']) ?>
-                                        </option>
-
-                                    <?php endforeach; ?>
-
-                                </select>
-
-                            </div>
-
-
-                            <!-- DESCRIPTION -->
-                            <div class="col-12">
-
-                                <label class="form-label">
-                                    Business Description
-                                </label>
-
-                                <textarea name="description"
-                                          class="form-control"
-                                          rows="5"
-                                          minlength="30"
-                                          maxlength="2000"
-                                          required><?= $escape($provider['description']) ?></textarea>
-
-                                <small class="text-muted">
-                                    Describe your business and the services you provide.
-                                    Minimum 30 characters.
-                                </small>
-
-                            </div>
-
-
-                            <!-- ADDRESS -->
-                            <div class="col-12">
-
-                                <label class="form-label">
-                                    Business Address
-                                </label>
-
-                                <textarea name="address"
-                                          class="form-control"
-                                          rows="3"
-                                          maxlength="255"
-                                          required><?= $escape($provider['address']) ?></textarea>
-
-                            </div>
-
-
-                            <!-- CITY -->
-                            <div class="col-md-4">
-
-                                <label class="form-label">
-                                    City
-                                </label>
-
-                                <input type="text"
-                                       name="city"
-                                       class="form-control"
-                                       maxlength="100"
-                                       value="<?= $escape($provider['city']) ?>"
-                                       required>
-
-                            </div>
-
-
-                            <!-- STATE -->
-                            <div class="col-md-4">
-
-                                <label class="form-label">
-                                    State
-                                </label>
-
-                                <input type="text"
-                                       name="state"
-                                       class="form-control"
-                                       maxlength="100"
-                                       value="<?= $escape($provider['state']) ?>"
-                                       required>
-
-                            </div>
-
-
-                            <!-- PINCODE -->
-                            <div class="col-md-4">
-
-                                <label class="form-label">
-                                    Pincode
-                                </label>
-
-                                <input type="text"
-                                       name="pincode"
-                                       class="form-control"
-                                       maxlength="6"
-                                       pattern="[0-9]{6}"
-                                       inputmode="numeric"
-                                       value="<?= $escape($provider['pincode']) ?>"
-                                       required>
-
-                            </div>
-
-
-                            <!-- BUTTONS -->
-                            <div class="col-12 mt-4">
-
-                                <div class="d-flex flex-wrap gap-3">
-
-                                    <button type="submit"
-                                            class="btn btn-primary">
-                                        <i class="bi bi-check-circle me-2"></i>
-                                        Save Changes
-                                    </button>
-
-                                    <a href="<?= APP_URL ?>/provider/dashboard"
-                                       class="btn btn-outline-secondary">
-                                        Cancel
-                                    </a>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-
-            <!-- PROFILE INFORMATION -->
-            <div class="col-lg-4">
-
-                <div class="dashboard-card activity-card">
-
-                    <div class="activity-card-top">
-
-                        <span class="activity-icon activity-blue">
-                            <i class="bi bi-info-circle"></i>
-                        </span>
-
-                    </div>
-
-                    <h3>Keep your profile updated</h3>
-
-                    <p>
-                        Accurate business information helps customers
-                        understand your services and find your business.
-                    </p>
-
-                    <hr>
-
-                    <a href="<?= APP_URL ?>/provider/dashboard"
-                       class="activity-explore-link">
-
-                        Back to Provider Dashboard
-
-                        <i class="bi bi-arrow-up-right"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
+        <span class="provider-profile-status">
+            <span></span>
+            Provider Active
+        </span>
+
+    </div>
+
+    <?php if (!empty($profileMessage)): ?>
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>
+            <?= $escape($profileMessage) ?>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"></button>
         </div>
+    <?php endif; ?>
 
+    <?php if (!empty($profileError)): ?>
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            <?= $escape($profileError) ?>
 
-        <!-- DANGER ZONE -->
-        <div class="dashboard-activity-section">
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; ?>
 
-            <div class="dashboard-card profile-card">
+    <div class="row g-4 align-items-start">
 
-                <div class="dashboard-card-heading">
+        <div class="col-xl-8">
+
+            <div class="provider-panel-card">
+
+                <div class="provider-panel-heading">
 
                     <div>
-                        <span class="section-eyebrow">
-                            ACCOUNT SETTINGS
+                        <span class="provider-section-label">
+                            BUSINESS INFORMATION
                         </span>
 
-                        <h2>Deactivate Provider Profile</h2>
+                        <h2>Business details</h2>
+
+                        <p>
+                            Update the information customers see about your business.
+                        </p>
                     </div>
 
-                    <span class="card-heading-icon text-danger">
-                        <i class="bi bi-exclamation-triangle"></i>
-                    </span>
+                    <div class="provider-panel-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
 
                 </div>
 
-                <p class="text-muted">
-                    Deactivating your provider profile will stop your
-                    provider account from being used. Your customer
-                    account and existing booking history will remain.
+                <form method="POST"
+                      action="<?= APP_URL ?>/provider/profile/update">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="<?= $escape($csrfToken) ?>">
+
+                    <div class="row g-4">
+
+                        <div class="col-12">
+
+                            <label for="businessName" class="form-label">
+                                Business Name
+                            </label>
+
+                            <input type="text"
+                                   id="businessName"
+                                   name="business_name"
+                                   class="form-control"
+                                   value="<?= $escape($provider['business_name'] ?? '') ?>"
+                                   maxlength="150"
+                                   placeholder="Enter your business name"
+                                   required>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label for="mainCategory" class="form-label">
+                                Main Business Category
+                            </label>
+
+                            <select name="main_category_id"
+                                    id="mainCategory"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select Main Category
+                                </option>
+
+                                <?php foreach ($categories as $category): ?>
+
+                                    <option
+                                        value="<?= (int) $category['id'] ?>"
+                                        <?= (string) $selectedMainCategoryId === (string) $category['id'] ? 'selected' : '' ?>
+                                    >
+                                        <?= $escape($category['name']) ?>
+                                    </option>
+
+                                <?php endforeach; ?>
+
+                            </select>
+
+                            <small class="provider-field-help">
+                                Select the main category that best describes your business.
+                                Individual services can have their own subcategories.
+                            </small>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label for="description" class="form-label">
+                                Business Description
+                            </label>
+
+                            <textarea id="description"
+                                      name="description"
+                                      class="form-control"
+                                      rows="5"
+                                      minlength="30"
+                                      maxlength="2000"
+                                      placeholder="Describe your business and the services you provide..."
+                                      required><?= $escape($provider['description'] ?? '') ?></textarea>
+
+                            <small class="provider-field-help">
+                                Write at least 30 characters about your business.
+                            </small>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label for="address" class="form-label">
+                                Business Address
+                            </label>
+
+                            <textarea id="address"
+                                      name="address"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="255"
+                                      placeholder="Enter your full business address"
+                                      required><?= $escape($provider['address'] ?? '') ?></textarea>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label for="city" class="form-label">
+                                City
+                            </label>
+
+                            <input type="text"
+                                   id="city"
+                                   name="city"
+                                   class="form-control"
+                                   maxlength="100"
+                                   value="<?= $escape($provider['city'] ?? '') ?>"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label for="state" class="form-label">
+                                State
+                            </label>
+
+                            <input type="text"
+                                   id="state"
+                                   name="state"
+                                   class="form-control"
+                                   maxlength="100"
+                                   value="<?= $escape($provider['state'] ?? '') ?>"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label for="pincode" class="form-label">
+                                Pincode
+                            </label>
+
+                            <input type="text"
+                                   id="pincode"
+                                   name="pincode"
+                                   class="form-control"
+                                   maxlength="6"
+                                   pattern="[0-9]{6}"
+                                   inputmode="numeric"
+                                   value="<?= $escape($provider['pincode'] ?? '') ?>"
+                                   required>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="provider-form-actions">
+
+                                <a href="<?= APP_URL ?>/provider/dashboard"
+                                   class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Save Changes
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-4">
+
+            <div class="provider-profile-info-card">
+
+                <div class="provider-info-icon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <h3>Keep your profile updated</h3>
+
+                <p>
+                    Accurate business information helps customers understand
+                    your services, find your business, and contact you with confidence.
                 </p>
 
-                <button type="button"
-                        class="btn btn-outline-danger"
-                        data-bs-toggle="modal"
-                        data-bs-target="#deactivateProviderModal">
+                <div class="provider-info-divider"></div>
 
-                    <i class="bi bi-person-x me-2"></i>
-                    Deactivate Provider Profile
+                <div class="provider-info-tip">
+                    <i class="bi bi-lightbulb"></i>
+                    <span>
+                        Use a clear business name and a detailed description
+                        to help customers understand what you offer.
+                    </span>
+                </div>
 
-                </button>
+                <a href="<?= APP_URL ?>/provider/dashboard"
+                   class="provider-text-link">
+                    Back to Provider Dashboard
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
 
             </div>
 
@@ -384,13 +296,48 @@ $selectedMainCategoryId = $mainCategory['id'] ?? '';
 
     </div>
 
-</section>
+    <div class="provider-danger-card">
 
+        <div class="provider-danger-content">
 
-<!-- DEACTIVATION CONFIRMATION MODAL -->
+            <div class="provider-danger-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+            <div>
+                <span class="provider-section-label">
+                    ACCOUNT SETTINGS
+                </span>
+
+                <h2>Deactivate Provider Profile</h2>
+
+                <p>
+                    Deactivating your provider profile will stop your provider
+                    business from being used. Your account and existing booking
+                    history will remain.
+                </p>
+            </div>
+
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#deactivateProviderModal">
+
+            <i class="bi bi-person-x me-2"></i>
+            Deactivate Provider Profile
+
+        </button>
+
+    </div>
+
+</div>
+
 <div class="modal fade"
      id="deactivateProviderModal"
      tabindex="-1"
+     aria-labelledby="deactivateProviderTitle"
      aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
@@ -398,15 +345,13 @@ $selectedMainCategoryId = $mainCategory['id'] ?? '';
         <div class="modal-content">
 
             <div class="modal-header">
-
-                <h5 class="modal-title">
+                <h5 class="modal-title" id="deactivateProviderTitle">
                     Deactivate Provider Profile?
                 </h5>
 
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="modal"></button>
-
             </div>
 
             <div class="modal-body">
@@ -416,9 +361,8 @@ $selectedMainCategoryId = $mainCategory['id'] ?? '';
                 </p>
 
                 <p class="text-muted mb-0">
-                    Your customer account will remain active, but you
-                    will no longer be able to manage your provider business.
-                    You cannot deactivate while unfinished bookings exist.
+                    You will no longer be able to manage your provider business.
+                    Your existing booking history will remain.
                 </p>
 
             </div>
@@ -428,9 +372,7 @@ $selectedMainCategoryId = $mainCategory['id'] ?? '';
                 <button type="button"
                         class="btn btn-outline-secondary"
                         data-bs-dismiss="modal">
-
                     Cancel
-
                 </button>
 
                 <form method="POST"
@@ -442,9 +384,7 @@ $selectedMainCategoryId = $mainCategory['id'] ?? '';
 
                     <button type="submit"
                             class="btn btn-danger">
-
                         Yes, Deactivate
-
                     </button>
 
                 </form>
@@ -457,122 +397,4 @@ $selectedMainCategoryId = $mainCategory['id'] ?? '';
 
 </div>
 
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    const mainCategory = document.getElementById('mainCategory');
-    const subcategory = document.getElementById('subcategory');
-
-    if (!mainCategory || !subcategory) {
-        return;
-    }
-
-    // Remember the currently selected subcategory
-    const existingSubcategoryId = subcategory.value;
-
-    // Load subcategories for the selected main category
-    async function loadSubcategories(parentId, selectedSubcategoryId = '') {
-
-        subcategory.innerHTML =
-            '<option value="">Loading subcategories...</option>';
-
-        subcategory.disabled = true;
-
-        if (!parentId) {
-            subcategory.innerHTML =
-                '<option value="">Select Subcategory</option>';
-
-            subcategory.disabled = false;
-            return;
-        }
-
-        try {
-
-            const response = await fetch(
-                '<?= APP_URL ?>/dashboard/provider-subcategories?parent_id=' +
-                encodeURIComponent(parentId),
-                {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error('Unable to load subcategories.');
-            }
-
-            const data = await response.json();
-
-            // Support the endpoint's JSON object response
-            const items = Array.isArray(data)
-                ? data
-                : data.subcategories;
-
-            if (data.success === false || !Array.isArray(items)) {
-                throw new Error(
-                    data.message || 'Invalid subcategory response.'
-                );
-            }
-
-            subcategory.innerHTML =
-                '<option value="">Select Subcategory</option>';
-
-            items.forEach(function (item) {
-
-                const option = document.createElement('option');
-
-                option.value = item.id;
-                option.textContent = item.name;
-
-                if (
-                    String(item.id) ===
-                    String(selectedSubcategoryId)
-                ) {
-                    option.selected = true;
-                }
-
-                subcategory.appendChild(option);
-
-            });
-
-        } catch (error) {
-
-            console.error('Subcategory error:', error);
-
-            subcategory.innerHTML =
-                '<option value="">Unable to load subcategories</option>';
-
-        } finally {
-
-            subcategory.disabled = false;
-
-        }
-    }
-
-
-    // When the main category changes, load its subcategories
-    mainCategory.addEventListener('change', function () {
-
-        loadSubcategories(this.value);
-
-    });
-
-
-    // Existing subcategories are already rendered by PHP.
-    // Reload them only if the server did not provide any options.
-    if (mainCategory.value && subcategory.options.length <= 1) {
-
-        loadSubcategories(
-            mainCategory.value,
-            existingSubcategoryId
-        );
-
-    }
-
-});
-</script>
-
-<?php require APP_ROOT . '/app/views/layouts/footer.php'; ?>
+<?php require APP_ROOT . '/app/views/provider/layouts/footer.php'; ?>
