@@ -3,16 +3,21 @@
 
 class HomeController extends Controller
 {
-    // Display the homepage
+    /**
+     * Display the Servora homepage.
+     *
+     * Guests see up to 20 popular services in a scrollable section.
+     * Signed-in users retain the existing eight-service limit.
+     */
     public function index()
     {
         $categoryModel = new Category();
         $serviceModel = new Service();
 
-        // Get all active main categories
+        // Get all active main categories.
         $categories = $categoryModel->getMainCategories();
 
-        // Attach subcategories to each main category
+        // Attach subcategories to each main category.
         foreach ($categories as &$category) {
 
             $category['subcategories'] =
@@ -22,13 +27,22 @@ class HomeController extends Controller
 
         unset($category);
 
-        // Get actual services for the homepage
-        $featuredServices = $serviceModel->getFeaturedServices(8);
+        // Check whether the visitor is logged in.
+        $isGuest = empty($_SESSION['user_id']);
 
-        // Display homepage
+        /*
+         * Guests: load up to 20 featured services for horizontal scrolling.
+         * Logged-in users: retain the existing eight-service limit.
+         */
+        $featuredServices = $serviceModel->getFeaturedServices(
+            $isGuest ? 20 : 8
+        );
+
+        // Send homepage data to the view.
         $this->view('home.index', [
             'categories' => $categories,
-            'featuredServices' => $featuredServices
+            'featuredServices' => $featuredServices,
+            'isGuest' => $isGuest
         ]);
     }
 }

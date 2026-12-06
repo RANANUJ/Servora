@@ -42,20 +42,34 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             box-sizing: border-box;
         }
 
+        html,
         body {
             margin: 0;
+            min-height: 100%;
             font-family: 'DM Sans', sans-serif;
             background: var(--page-bg);
             color: var(--text-dark);
         }
 
-        /* Main dashboard structure */
+        body {
+            overflow: hidden;
+        }
+
+        /* =====================================================
+           MAIN DASHBOARD STRUCTURE
+        ===================================================== */
 
         .admin-shell {
             min-height: 100vh;
+            height: 100vh;
+            height: 100dvh;
         }
 
-        /* Fixed sidebar: never scrolls */
+        /* =====================================================
+           ADMIN SIDEBAR
+           Logo and logout remain fixed.
+           Only the navigation menu scrolls.
+        ===================================================== */
 
         .admin-sidebar {
             position: fixed;
@@ -66,11 +80,12 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
             width: 255px;
             height: 100vh;
+            height: 100dvh;
 
             display: flex;
             flex-direction: column;
 
-            padding: 28px 18px;
+            padding: 22px 18px;
 
             background: var(--deep-navy);
             color: var(--clean-white);
@@ -78,55 +93,103 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             overflow: hidden;
         }
 
+        /* Sidebar logo */
+
         .admin-brand {
             display: flex;
             align-items: center;
             gap: 10px;
+
+            flex-shrink: 0;
+
             padding: 0 10px;
             margin-bottom: 25px;
+
             color: var(--clean-white);
             text-decoration: none;
+
             font-size: 25px;
             font-weight: 800;
+        }
+
+        .admin-brand > i {
+            flex-shrink: 0;
         }
 
         .admin-brand span {
             color: var(--safety-red);
         }
 
+        /* Admin menu heading */
+
         .admin-menu-label {
+            flex-shrink: 0;
+
             padding: 0 12px;
             margin-bottom: 12px;
+
             color: #9CA9BB;
+
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 1.2px;
         }
 
+        /* Navigation scroll area */
+
         .admin-nav {
             display: flex;
             flex-direction: column;
             gap: 5px;
+
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            padding-bottom: 10px;
+
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
+
+        .admin-nav::-webkit-scrollbar {
+            display: none;
+            width: 0;
+        }
+
+        /* Navigation links */
 
         .admin-nav-link {
             display: flex;
             align-items: center;
             gap: 13px;
 
+            flex-shrink: 0;
+
+            min-height: 48px;
             padding: 9px 12px;
+
             border-radius: 9px;
 
             color: #D6DCE6;
             text-decoration: none;
+
             font-size: 12.5px;
             font-weight: 600;
 
-            transition: 0.2s ease;
+            transition: background 0.2s ease, color 0.2s ease;
         }
 
         .admin-nav-link i {
+            flex-shrink: 0;
             font-size: 18px;
+        }
+
+        .admin-nav-link span {
+            min-width: 0;
         }
 
         .admin-nav-link:hover {
@@ -139,22 +202,45 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: var(--clean-white);
         }
 
+        /* =====================================================
+           FIXED LOGOUT AREA
+        ===================================================== */
+
         .admin-sidebar-bottom {
+            flex: 0 0 auto;
+            flex-shrink: 0;
+
+            width: 100%;
+
             margin-top: auto;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.12);
+            padding-top: 12px;
+
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+            background: var(--deep-navy);
         }
 
         .admin-logout {
             display: flex;
             align-items: center;
             gap: 13px;
+
+            min-height: 48px;
             padding: 12px 14px;
+
             border-radius: 9px;
+
             color: #F2B5B5;
             text-decoration: none;
+
             font-size: 14px;
             font-weight: 600;
+
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .admin-logout i {
+            flex-shrink: 0;
         }
 
         .admin-logout:hover {
@@ -162,19 +248,28 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: #FFFFFF;
         }
 
-        /* Main content scrolls independently */
+        /* =====================================================
+           MAIN CONTENT
+        ===================================================== */
 
         .admin-main {
             min-height: 100vh;
             height: 100vh;
+            height: 100dvh;
+
             margin-left: 255px;
+
             overflow-y: auto;
             overflow-x: hidden;
         }
 
+        /* Topbar */
+
         .admin-topbar {
             min-height: 78px;
+
             padding: 18px 32px;
+
             background: var(--clean-white);
             border-bottom: 1px solid var(--border-color);
 
@@ -186,6 +281,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
         .admin-topbar h1 {
             margin: 0;
+
             font-size: 21px;
             font-weight: 800;
         }
@@ -194,10 +290,13 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: var(--text-muted);
         }
 
+        /* Admin user information */
+
         .admin-user {
             display: flex;
             align-items: center;
             gap: 10px;
+
             font-size: 14px;
             font-weight: 700;
         }
@@ -205,20 +304,28 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
         .admin-user-icon {
             width: 38px;
             height: 38px;
+
             border-radius: 50%;
+
             display: flex;
             align-items: center;
             justify-content: center;
+
             background: #FCE7E6;
             color: var(--safety-red);
+
             font-size: 17px;
         }
+
+        /* Page content */
 
         .admin-content {
             padding: 30px 32px;
         }
 
-        /* Shared dashboard styles */
+        /* =====================================================
+           SHARED DASHBOARD STYLES
+        ===================================================== */
 
         .admin-card {
             background: var(--clean-white);
@@ -238,12 +345,15 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             font-size: 13px;
         }
 
-        /* Logout confirmation popup */
+        /* =====================================================
+           LOGOUT CONFIRMATION POPUP
+        ===================================================== */
 
         .admin-logout-modal .modal-content {
             border: none;
             border-radius: 18px;
             overflow: hidden;
+
             box-shadow: 0 15px 50px rgba(14, 26, 48, 0.18);
         }
 
@@ -254,7 +364,9 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
         .admin-logout-icon {
             width: 65px;
             height: 65px;
+
             border-radius: 50%;
+
             background: #FCE7E6;
             color: var(--safety-red);
 
@@ -263,6 +375,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             justify-content: center;
 
             font-size: 27px;
+
             margin: 0 auto 18px;
         }
 
@@ -287,12 +400,17 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
         .admin-logout-cancel,
         .admin-logout-confirm {
             flex: 1;
+
             padding: 11px 12px;
+
             border-radius: 9px;
+
             font-size: 13px;
             font-weight: 700;
+
             text-decoration: none;
             text-align: center;
+
             transition: 0.2s ease;
         }
 
@@ -319,19 +437,28 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: #FFFFFF;
         }
 
-        /* Compact fixed sidebar on smaller screens */
+        /* =====================================================
+           COMPACT SIDEBAR ON SMALLER SCREENS
+        ===================================================== */
 
         @media (max-width: 768px) {
 
             .admin-sidebar {
                 width: 76px;
-                padding: 22px 10px;
+
+                padding: 18px 10px;
+
                 align-items: center;
             }
 
             .admin-brand {
+                justify-content: center;
+
+                width: 100%;
+
                 padding: 0;
-                margin-bottom: 35px;
+                margin-bottom: 25px;
+
                 font-size: 20px;
             }
 
@@ -371,6 +498,10 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             }
         }
 
+        /* =====================================================
+           VERY SMALL SCREENS
+        ===================================================== */
+
         @media (max-width: 480px) {
 
             .admin-topbar h1 {
@@ -383,6 +514,54 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
             .admin-logout-actions {
                 flex-direction: column;
+            }
+
+            .admin-content {
+                padding: 16px 12px;
+            }
+
+        }
+
+        /* =====================================================
+           SHORT SCREEN HEIGHT
+           Keep logo and logout visible.
+           Allow menu to use remaining height.
+        ===================================================== */
+
+        @media (max-height: 650px) {
+
+            .admin-sidebar {
+                padding-top: 12px;
+                padding-bottom: 12px;
+            }
+
+            .admin-brand {
+                margin-bottom: 12px;
+                font-size: 22px;
+            }
+
+            .admin-menu-label {
+                margin-bottom: 7px;
+            }
+
+            .admin-nav {
+                gap: 3px;
+            }
+
+            .admin-nav-link {
+                min-height: 40px;
+                padding-top: 7px;
+                padding-bottom: 7px;
+            }
+
+            .admin-sidebar-bottom {
+                padding-top: 7px;
+            }
+
+            .admin-logout {
+                min-height: 40px;
+                padding-top: 8px;
+                padding-bottom: 8px;
             }
 
         }

@@ -26,7 +26,6 @@ class ServiceController extends Controller
         $mainCategories = [];
         $subcategories = [];
 
-        // First, collect main categories.
         foreach ($allCategories as $category) {
 
             $parentId = (int) ($category['parent_id'] ?? 0);
@@ -41,7 +40,6 @@ class ServiceController extends Controller
             }
         }
 
-        // Next, collect subcategories and attach them to parents.
         foreach ($allCategories as $category) {
 
             $parentId = (int) ($category['parent_id'] ?? 0);
@@ -68,7 +66,29 @@ class ServiceController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Display category services or search results
+    | Render the correct services listing
+    |--------------------------------------------------------------------------
+    | Visitors receive the redesigned public listing.
+    | Logged-in users retain the existing services.index view.
+    |--------------------------------------------------------------------------
+    */
+
+    private function renderServicesListing($data)
+    {
+        if (empty($_SESSION['user_id'])) {
+
+            $this->view('services.public-index', $data);
+
+            return;
+        }
+
+        $this->view('services.index', $data);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display services, search results and category results
     |--------------------------------------------------------------------------
     */
 
@@ -84,14 +104,13 @@ class ServiceController extends Controller
         $mainCategories = $categories;
         $subcategories = $categoryData['subcategories'];
 
+
         /*
         |--------------------------------------------------------------------------
         | SEARCH SERVICES
         |--------------------------------------------------------------------------
         */
 
-        
-        // SEARCH SERVICES - USE THE SAME SERVICES LISTING SCREEN
         if ($searchQuery !== '') {
 
             $searchQuery = substr($searchQuery, 0, 100);
@@ -106,7 +125,7 @@ class ServiceController extends Controller
 
             $suggestion = null;
 
-            // Find a spelling suggestion if no services are found
+            // Find a spelling suggestion when no services are found.
             if (empty($services)) {
 
                 $searchableTerms = $serviceModel->getSearchableTerms();
@@ -119,6 +138,7 @@ class ServiceController extends Controller
                 foreach ($searchableTerms as $term) {
 
                     if (is_array($term)) {
+
                         $term = $term['title']
                             ?? $term['name']
                             ?? $term['term']
@@ -198,8 +218,8 @@ class ServiceController extends Controller
                 }
             }
 
-            // IMPORTANT: Render the SAME services.index page
-            $this->view('services.index', [
+            $this->renderServicesListing([
+
                 'pageTitle' => 'Search Services',
 
                 'category' => null,
@@ -214,10 +234,12 @@ class ServiceController extends Controller
                 'searchLocation' => $location,
 
                 'suggestion' => $suggestion
+
             ]);
 
             return;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -231,19 +253,26 @@ class ServiceController extends Controller
 
             $services = $serviceModel->searchServices('', '');
 
-            $this->view('services.index', [
-                'pageTitle' => 'Browse Services',
+            $this->renderServicesListing([
+
+                'pageTitle' => 'Explore Services',
+
                 'category' => null,
+
                 'categories' => $categories,
                 'mainCategories' => $mainCategories,
                 'subcategories' => $subcategories,
+
                 'services' => $services,
+
                 'searchQuery' => '',
                 'searchLocation' => ''
+
             ]);
 
             return;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -274,15 +303,21 @@ class ServiceController extends Controller
             $category['id']
         );
 
-        $this->view('services.index', [
+        $this->renderServicesListing([
+
             'pageTitle' => $category['name'] . ' Services',
+
             'category' => $category,
+
             'categories' => $categories,
             'mainCategories' => $mainCategories,
             'subcategories' => $subcategories,
+
             'services' => $services,
+
             'searchQuery' => '',
             'searchLocation' => ''
+
         ]);
     }
 
@@ -333,11 +368,17 @@ class ServiceController extends Controller
         $ratingSummary = $reviewModel->getServiceRatingSummary($serviceId);
 
         $this->view('services.details', [
+
             'pageTitle' => $service['title'],
+
             'service' => $service,
+
             'reviews' => $reviews,
+
             'ratingSummary' => $ratingSummary,
+
             'csrfToken' => Csrf::token()
+
         ]);
     }
 }

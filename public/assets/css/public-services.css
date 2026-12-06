@@ -1,0 +1,511 @@
+
+/*
+|--------------------------------------------------------------------------
+| SERVORA PUBLIC SERVICES PAGE
+|--------------------------------------------------------------------------
+| This stylesheet is loaded only by the public services listing.
+| It does not affect Admin, Customer or Provider dashboard screens.
+|--------------------------------------------------------------------------
+*/
+
+.servora-services {
+    width: 100%;
+    min-height: 75vh;
+    padding: 20px 0 45px;
+    background: #F4F2EE;
+    color: #0E1A30;
+}
+
+/* Wider page container */
+.servora-services .servora-services-container {
+    width: calc(100% - 40px);
+    max-width: 1800px;
+    margin: 0 auto;
+}
+
+/* Search and category container */
+.servora-services .sv-search-category-section {
+    padding: 18px 20px 12px;
+    margin-bottom: 22px;
+    border: 1px solid #EAE5E1;
+    border-radius: 17px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 20px rgba(14, 26, 48, .045);
+}
+
+/* Search form */
+.servora-services .sv-search-form {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    gap: 12px;
+}
+
+.servora-services .sv-search-field {
+    height: 46px;
+    padding: 0 15px;
+    border: 1px solid #E7E9ED;
+    border-radius: 11px;
+    background: #F8F8F9;
+    transition: .2s ease;
+}
+
+.servora-services .sv-search-field:focus-within {
+    border-color: #D21216;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
+}
+
+.servora-services .sv-search-field i {
+    color: #D21216;
+    font-size: 17px;
+}
+
+.servora-services .sv-search-field input {
+    font-size: 13px;
+}
+
+.servora-services .sv-search-submit {
+    height: 46px;
+    min-width: 105px;
+    padding: 0 24px;
+    border-radius: 11px;
+    background: #D21216;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(210, 18, 22, .13);
+}
+
+.servora-services .sv-search-submit:hover {
+    background: #B90F13;
+}
+
+/* Category navigation */
+.servora-services .sv-category-navigation {
+    gap: 10px;
+    margin-top: 15px;
+    padding-top: 14px;
+}
+
+.servora-services .sv-category-arrow {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    border-color: #E9E3DF;
+    background: #FAF9F8;
+    font-size: 14px;
+}
+
+.servora-services .sv-category-pill {
+    min-height: 38px;
+    padding: 0 15px;
+    font-size: 12px;
+    border-color: #EAE5E1;
+    background: #FAF9F8;
+}
+
+.servora-services .sv-category-pill.active {
+    background: #D21216;
+    border-color: #D21216;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(210, 18, 22, .16);
+}
+
+/* Main layout */
+.servora-services .sv-listing-layout {
+    grid-template-columns: 255px minmax(0, 1fr);
+    gap: 23px;
+    align-items: start;
+}
+
+/* Filter panel */
+.servora-services .sv-filter-panel {
+    top: 18px;
+    padding: 19px;
+    border: 1px solid #EAE5E1;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(14, 26, 48, .045);
+}
+
+.servora-services .sv-filter-top {
+    padding-bottom: 15px;
+}
+
+.servora-services .sv-filter-top h3 {
+    font-size: 16px;
+}
+
+.servora-services .sv-filter-reset {
+    font-size: 12px;
+}
+
+.servora-services .sv-filter-section {
+    padding: 15px 0;
+}
+
+.servora-services .sv-filter-heading {
+    font-size: 13px;
+}
+
+.servora-services .sv-filter-label {
+    font-size: 11px;
+}
+
+.servora-services #svMainCategory {
+    min-height: 39px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.servora-services .sv-filter-section h4 {
+    font-size: 12px;
+}
+
+.servora-services .sv-filter-option {
+    gap: 9px;
+    font-size: 12px;
+}
+
+.servora-services .sv-filter-option input {
+    width: 15px;
+    height: 15px;
+}
+
+/* Results heading */
+.servora-services .sv-results {
+    min-width: 0;
+}
+
+.servora-services .sv-results-toolbar {
+    margin-bottom: 15px;
+    padding: 2px 0;
+}
+
+.servora-services .sv-results-title {
+    font-size: 19px;
+}
+
+.servora-services .sv-results-title span {
+    color: #D21216;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.servora-services #svSelectedCategoryText {
+    color: #77808D !important;
+    font-size: 12px !important;
+}
+
+.servora-services .sv-sort {
+    gap: 10px;
+    color: #687080;
+    font-size: 12px;
+}
+
+.servora-services .sv-sort select {
+    height: 40px;
+    max-width: 190px;
+    padding: 0 12px;
+    border: 1px solid #E6E1DD;
+    border-radius: 10px;
+    color: #0E1A30;
+    font-size: 12px;
+    background-color: #FFFFFF;
+}
+
+.servora-services .sv-sort select:focus {
+    border-color: #D21216;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
+}
+
+/* Four service cards on desktop */
+.servora-services .sv-service-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    align-items: stretch;
+}
+
+.servora-services .sv-service-card {
+    min-width: 0;
+    border: 1px solid #EAE5E1;
+    border-radius: 15px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 15px rgba(14, 26, 48, .045);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.servora-services .sv-service-card:hover {
+    transform: translateY(-4px);
+    border-color: #EFBBBB;
+    box-shadow: 0 12px 26px rgba(14, 26, 48, .10);
+}
+
+.servora-services .sv-service-image-wrap {
+    height: 155px;
+    background: #F0ECE8;
+}
+
+.servora-services .sv-service-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.servora-services .sv-service-placeholder {
+    background: linear-gradient(135deg, #FFF0F0, #F4F2EE);
+    color: #D21216;
+}
+
+.servora-services .sv-service-category {
+    left: 11px;
+    bottom: 10px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    color: #D21216;
+    font-size: 10px;
+    box-shadow: 0 2px 8px rgba(14, 26, 48, .08);
+}
+
+.servora-services .sv-service-body {
+    padding: 14px;
+}
+
+.servora-services .sv-service-title {
+    min-height: 38px;
+    margin-bottom: 9px;
+    color: #0E1A30;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.servora-services .sv-service-rating {
+    min-height: 17px;
+    margin-bottom: 9px;
+    font-size: 11px;
+}
+
+.servora-services .sv-service-rating i {
+    color: #EF988F;
+    font-size: 11px;
+}
+
+.servora-services .sv-service-provider {
+    min-height: 17px;
+    margin-bottom: 11px;
+    color: #77808D;
+    font-size: 10px;
+}
+
+.servora-services .sv-service-provider i {
+    color: #D21216;
+}
+
+.servora-services .sv-service-footer {
+    gap: 8px;
+    padding-top: 11px;
+    border-top: 1px solid #F0EAE6;
+}
+
+.servora-services .sv-service-price {
+    color: #0E1A30;
+    font-size: 14px;
+}
+
+.servora-services .sv-service-price small {
+    color: #9299A3;
+    font-size: 9px;
+}
+
+.servora-services .sv-service-button {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    background: #D21216;
+    font-size: 10px;
+}
+
+.servora-services .sv-service-button:hover {
+    background: #B90F13;
+}
+
+/* Empty states */
+.servora-services .sv-empty-state,
+.servora-services .sv-filter-empty {
+    border: 1px solid #EAE5E1;
+    border-radius: 16px;
+    background: #FFFFFF;
+}
+
+.servora-services .sv-empty-icon {
+    background: #FFF0F0;
+    color: #D21216;
+}
+
+.servora-services .sv-empty-state h3 {
+    color: #0E1A30;
+}
+
+.servora-services .sv-empty-state a {
+    background: #D21216;
+}
+
+.servora-services .sv-empty-state a:hover {
+    background: #B90F13;
+}
+
+/* Large laptops and smaller desktop screens */
+@media (max-width: 1399px) {
+
+    .servora-services .servora-services-container {
+        width: calc(100% - 32px);
+    }
+
+    .servora-services .sv-listing-layout {
+        grid-template-columns: 235px minmax(0, 1fr);
+        gap: 17px;
+    }
+
+    .servora-services .sv-service-grid {
+        gap: 13px;
+    }
+
+    .servora-services .sv-service-image-wrap {
+        height: 140px;
+    }
+
+    .servora-services .sv-service-body {
+        padding: 12px;
+    }
+
+}
+
+/* Tablet */
+@media (max-width: 1050px) {
+
+    .servora-services .sv-listing-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .servora-services .sv-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .servora-services .sv-service-image-wrap {
+        height: 155px;
+    }
+
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+
+    .servora-services {
+        padding: 12px 0 30px;
+    }
+
+    .servora-services .servora-services-container {
+        width: calc(100% - 22px);
+    }
+
+    .servora-services .sv-search-category-section {
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 13px;
+    }
+
+    .servora-services .sv-search-form {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .servora-services .sv-search-field,
+    .servora-services .sv-search-submit {
+        height: 43px;
+    }
+
+    .servora-services .sv-category-navigation {
+        gap: 6px;
+    }
+
+    .servora-services .sv-category-arrow {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .servora-services .sv-category-pill {
+        min-height: 34px;
+        padding: 0 11px;
+        font-size: 10px;
+    }
+
+    .servora-services .sv-listing-layout {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .servora-services .sv-filter-panel {
+        position: static;
+        padding: 14px;
+    }
+
+    .servora-services .sv-results-toolbar {
+        align-items: center;
+    }
+
+    .servora-services .sv-results-title {
+        font-size: 17px;
+    }
+
+    .servora-services .sv-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .servora-services .sv-service-image-wrap {
+        height: 125px;
+    }
+
+    .servora-services .sv-service-body {
+        padding: 10px;
+    }
+
+    .servora-services .sv-service-title {
+        min-height: 34px;
+        font-size: 12px;
+    }
+
+    .servora-services .sv-service-footer {
+        flex-wrap: wrap;
+    }
+
+    .servora-services .sv-service-price {
+        font-size: 12px;
+    }
+
+    .servora-services .sv-service-button {
+        min-height: 30px;
+        font-size: 9px;
+    }
+
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+
+    .servora-services .sv-service-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .servora-services .sv-service-card {
+        display: grid;
+        grid-template-columns: 115px minmax(0, 1fr);
+        min-height: 135px;
+    }
+
+    .servora-services .sv-service-image-wrap {
+        height: 100%;
+        min-height: 135px;
+    }
+
+}
