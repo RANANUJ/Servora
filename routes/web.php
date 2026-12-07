@@ -14,6 +14,29 @@ $router->get('/', function () {
 });
 
 
+
+/*
+|--------------------------------------------------------------------------
+| PUBLIC INFORMATION PAGES
+|--------------------------------------------------------------------------
+*/
+
+// How It Works
+$router->get('/how-it-works', function () {
+    (new PageController())->howItWorks();
+});
+
+// About Servora
+$router->get('/about', function () {
+    (new PageController())->about();
+});
+
+// Contact Servora
+$router->get('/contact', function () {
+    (new PageController())->contact();
+});
+
+
 // Login page
 $router->get('/login', function () {
     $controller = new AuthController();
@@ -506,6 +529,24 @@ $router->post(
     [$adminController, 'updateAdminPassword']
 );
 
+
+/*
+|--------------------------------------------------------------------------
+| LOCATION AJAX ROUTES
+|--------------------------------------------------------------------------
+*/
+
+$router->get('/locations/states', function () {
+    (new LocationController())->states();
+});
+
+$router->get('/locations/districts', function () {
+    (new LocationController())->districts();
+});
+
+$router->get('/locations/post-offices', function () {
+    (new LocationController())->postOffices();
+});
 
 /*
 |--------------------------------------------------------------------------

@@ -19,7 +19,6 @@ class ProviderApplicationController extends Controller
         }
     }
 
-
     /**
      * Display provider application status.
      */
@@ -52,7 +51,6 @@ class ProviderApplicationController extends Controller
         ]);
     }
 
-
     /**
      * Display the rejected application editing form.
      */
@@ -66,7 +64,6 @@ class ProviderApplicationController extends Controller
             $_SESSION['user_id']
         );
 
-        // Only rejected applications can be edited.
         if (
             !$provider ||
             ($provider['application_status'] ?? '') !== 'rejected'
@@ -78,7 +75,6 @@ class ProviderApplicationController extends Controller
         $this->renderEditForm($provider);
     }
 
-
     /**
      * Update and resubmit a rejected provider application.
      */
@@ -86,7 +82,6 @@ class ProviderApplicationController extends Controller
     {
         $this->requireApplicationUser();
 
-        // Only POST requests are allowed.
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect(APP_URL . '/provider/application/status');
             exit;
@@ -98,7 +93,6 @@ class ProviderApplicationController extends Controller
             $_SESSION['user_id']
         );
 
-        // Verify that the application exists and is rejected.
         if (
             !$provider ||
             ($provider['application_status'] ?? '') !== 'rejected'
@@ -107,31 +101,49 @@ class ProviderApplicationController extends Controller
             exit;
         }
 
-        // Verify CSRF token.
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-
             $this->renderEditForm(
                 $provider,
                 $_POST,
                 ['Your session security token is invalid. Please try again.']
             );
-
             return;
         }
 
-
         // Collect form data.
-        // Only the MAIN CATEGORY is required.
         $mainCategoryId = (int) ($_POST['main_category_id'] ?? 0);
 
         $businessName = trim($_POST['business_name'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $address = trim($_POST['address'] ?? '');
-        $city = trim($_POST['city'] ?? '');
-        $state = trim($_POST['state'] ?? '');
-        $pincode = trim($_POST['pincode'] ?? '');
-        $resubmissionNote = trim($_POST['resubmission_note'] ?? '');
 
+        $stateId = (int) ($_POST['state_id'] ?? 0);
+        $districtId = (int) ($_POST['district_id'] ?? 0);
+        $postOfficeId = (int) ($_POST['post_office_id'] ?? 0);
+
+        $locationModel = new Location();
+
+        $selectedLocation = $locationModel->resolveSelection(
+            $stateId,
+            $districtId,
+            $postOfficeId
+        );
+
+        $city = $selectedLocation
+            ? trim($selectedLocation['office_name'])
+            : '';
+
+        $state = $selectedLocation
+            ? trim($selectedLocation['state_name'])
+            : '';
+
+        $pincode = $selectedLocation
+            ? trim($selectedLocation['pincode'])
+            : '';
+
+        $resubmissionNote = trim(
+            $_POST['resubmission_note'] ?? ''
+        );
 
         // Preserve submitted values if validation fails.
         $oldInput = [
@@ -142,16 +154,17 @@ class ProviderApplicationController extends Controller
             'city' => $city,
             'state' => $state,
             'pincode' => $pincode,
+            'state_id' => $stateId,
+            'district_id' => $districtId,
+            'post_office_id' => $postOfficeId,
             'resubmission_note' => $resubmissionNote
         ];
 
-
-        // Validation.
+        // Validate form data.
         $errors = [];
 
         $categoryModel = new Category();
 
-        // Validate the selected MAIN CATEGORY.
         $mainCategory = $categoryModel->findMainCategoryById(
             $mainCategoryId
         );
@@ -160,7 +173,6 @@ class ProviderApplicationController extends Controller
             $errors[] = 'Please select a valid main category.';
         }
 
-        // Business name validation.
         if (
             $businessName === '' ||
             strlen($businessName) > 150
@@ -168,7 +180,6 @@ class ProviderApplicationController extends Controller
             $errors[] = 'Business name is required and must not exceed 150 characters.';
         }
 
-        // Description validation.
         if (
             strlen($description) < 30 ||
             strlen($description) > 2000
@@ -176,27 +187,20 @@ class ProviderApplicationController extends Controller
             $errors[] = 'Description must contain between 30 and 2000 characters.';
         }
 
-        // Address validation.
         if ($address === '') {
             $errors[] = 'Business address is required.';
         }
 
-        // City validation.
-        if ($city === '') {
-            $errors[] = 'City is required.';
+        if (!$selectedLocation) {
+            $errors[] = 'Please select a valid state, district and city/area from the location lists.';
+        } elseif (
+            $city === '' || strlen($city) > 100 ||
+            $state === '' || strlen($state) > 100 ||
+            !preg_match('/^[0-9]{6}$/', $pincode)
+        ) {
+            $errors[] = 'The selected location does not contain valid address details. Please choose it again.';
         }
 
-        // State validation.
-        if ($state === '') {
-            $errors[] = 'State is required.';
-        }
-
-        // Pincode validation.
-        if (!preg_match('/^[0-9]{6}$/', $pincode)) {
-            $errors[] = 'Please enter a valid 6-digit PIN code.';
-        }
-
-        // Resubmission explanation validation.
         if (
             strlen($resubmissionNote) < 20 ||
             strlen($resubmissionNote) > 2000
@@ -204,22 +208,16 @@ class ProviderApplicationController extends Controller
             $errors[] = 'Additional information must contain between 20 and 2000 characters.';
         }
 
-
-        // Return to the form if validation fails.
         if (!empty($errors)) {
-
             $this->renderEditForm(
                 $provider,
                 $oldInput,
                 $errors
             );
-
             return;
         }
 
-
-        // Resubmit the application.
-        // IMPORTANT: Pass mainCategoryId, NOT a subcategory ID.
+        // Resubmit using the selected MAIN CATEGORY.
         $resubmitted = $providerModel->resubmitApplication(
             $_SESSION['user_id'],
             $mainCategoryId,
@@ -232,10 +230,7 @@ class ProviderApplicationController extends Controller
             $resubmissionNote
         );
 
-
-        // Handle database update failure.
         if (!$resubmitted) {
-
             $errors[] = 'Your application could not be resubmitted. Please try again.';
 
             $this->renderEditForm(
@@ -243,19 +238,15 @@ class ProviderApplicationController extends Controller
                 $oldInput,
                 $errors
             );
-
             return;
         }
 
-
-        // Redirect after successful resubmission.
         $this->redirect(
             APP_URL . '/provider/application/status?result=resubmitted'
         );
 
         exit;
     }
-
 
     /**
      * Load the provider application edit form.
@@ -267,27 +258,47 @@ class ProviderApplicationController extends Controller
     ) {
         $categoryModel = new Category();
 
-        // Load only main categories.
         $categories = $categoryModel->getMainCategories();
 
-        // The provider_profiles.category_id now stores a main category ID.
         $selectedMainCategoryId = (int) (
             $oldInput['main_category_id']
             ?? $provider['category_id']
             ?? 0
         );
 
-        // Generate CSRF token.
+        // Restore previous location selection when possible.
+        $locationSelection = [
+            'state_id' => (int) ($oldInput['state_id'] ?? 0),
+            'district_id' => (int) ($oldInput['district_id'] ?? 0),
+            'post_office_id' => (int) ($oldInput['post_office_id'] ?? 0)
+        ];
+
+        if (
+            !$locationSelection['state_id'] ||
+            !$locationSelection['district_id'] ||
+            !$locationSelection['post_office_id']
+        ) {
+            $existingSelection = (new Location())->findSelectionByNames(
+                $provider['state'] ?? '',
+                $provider['city'] ?? '',
+                $provider['pincode'] ?? ''
+            );
+
+            if ($existingSelection) {
+                $locationSelection = $existingSelection;
+            }
+        }
+
         $csrfToken = Csrf::token();
 
-        // Display the edit form.
         $this->view('provider.application.edit', [
             'provider' => $provider,
             'categories' => $categories,
             'selectedMainCategoryId' => $selectedMainCategoryId,
             'oldInput' => $oldInput,
             'errors' => $errors,
-            'csrfToken' => $csrfToken
+            'csrfToken' => $csrfToken,
+            'locationSelection' => $locationSelection
         ]);
     }
 }

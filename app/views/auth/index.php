@@ -1,4 +1,3 @@
-
 <?php
 
 // Start session if needed.
@@ -45,7 +44,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
             </div>
 
-
             <!-- Authentication message -->
             <div
                 id="authMessage"
@@ -54,7 +52,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
                 aria-live="polite"
                 style="display:none;"
             ></div>
-
 
             <!-- ================= LOGIN PANEL ================= -->
 
@@ -72,13 +69,10 @@ include APP_ROOT . '/app/views/layouts/header.php';
                         value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
                     >
 
-
                     <!-- Email -->
                     <div class="auth-form-group">
 
-                        <label for="loginEmail">
-                            Email Address
-                        </label>
+                        <label for="loginEmail">Email Address</label>
 
                         <input
                             type="email"
@@ -90,20 +84,14 @@ include APP_ROOT . '/app/views/layouts/header.php';
                             required
                         >
 
-                        <small
-                            id="loginEmailFeedback"
-                            class="field-feedback"
-                        ></small>
+                        <small id="loginEmailFeedback" class="field-feedback"></small>
 
                     </div>
-
 
                     <!-- Password -->
                     <div class="auth-form-group">
 
-                        <label for="loginPassword">
-                            Password
-                        </label>
+                        <label for="loginPassword">Password</label>
 
                         <div class="password-input-wrapper">
 
@@ -128,13 +116,9 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                         </div>
 
-                        <small
-                            id="loginPasswordFeedback"
-                            class="field-feedback"
-                        ></small>
+                        <small id="loginPasswordFeedback" class="field-feedback"></small>
 
                     </div>
-
 
                     <!-- Login button -->
                     <button
@@ -147,7 +131,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
                     </button>
 
                 </form>
-
 
                 <!-- Create account link -->
                 <div class="auth-switch">
@@ -163,7 +146,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
                 </div>
 
             </div>
-
 
             <!-- ================= REGISTER PANEL ================= -->
 
@@ -185,7 +167,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
                         name="csrf_token"
                         value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
                     >
-
 
                     <!-- Account type -->
                     <div class="auth-form-group">
@@ -226,7 +207,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                             </div>
 
-
                             <!-- Provider -->
                             <div class="col-6">
 
@@ -260,13 +240,10 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                     </div>
 
-
                     <!-- Full name -->
                     <div class="auth-form-group">
 
-                        <label for="registerName">
-                            Full Name
-                        </label>
+                        <label for="registerName">Full Name</label>
 
                         <input
                             type="text"
@@ -279,20 +256,14 @@ include APP_ROOT . '/app/views/layouts/header.php';
                             required
                         >
 
-                        <small
-                            id="nameFeedback"
-                            class="field-feedback"
-                        ></small>
+                        <small id="nameFeedback" class="field-feedback"></small>
 
                     </div>
-
 
                     <!-- Email -->
                     <div class="auth-form-group">
 
-                        <label for="registerEmail">
-                            Email Address
-                        </label>
+                        <label for="registerEmail">Email Address</label>
 
                         <input
                             type="email"
@@ -304,26 +275,18 @@ include APP_ROOT . '/app/views/layouts/header.php';
                             required
                         >
 
-                        <small
-                            id="emailFeedback"
-                            class="field-feedback"
-                        ></small>
+                        <small id="emailFeedback" class="field-feedback"></small>
 
                     </div>
-
 
                     <!-- Mobile number -->
                     <div class="auth-form-group">
 
-                        <label for="registerPhone">
-                            Mobile Number
-                        </label>
+                        <label for="registerPhone">Mobile Number</label>
 
                         <div class="phone-input-wrapper">
 
-                            <span class="phone-prefix">
-                                +91
-                            </span>
+                            <span class="phone-prefix">+91</span>
 
                             <input
                                 type="tel"
@@ -339,20 +302,14 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                         </div>
 
-                        <small
-                            id="phoneFeedback"
-                            class="field-feedback"
-                        ></small>
+                        <small id="phoneFeedback" class="field-feedback"></small>
 
                     </div>
-
 
                     <!-- Password -->
                     <div class="auth-form-group">
 
-                        <label for="registerPassword">
-                            Password
-                        </label>
+                        <label for="registerPassword">Password</label>
 
                         <div class="password-input-wrapper">
 
@@ -379,11 +336,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                         </div>
 
-                        <small
-                            id="passwordFeedback"
-                            class="field-feedback"
-                        ></small>
-
+                        <small id="passwordFeedback" class="field-feedback"></small>
 
                         <!-- Password requirements -->
                         <div class="password-requirements">
@@ -417,13 +370,10 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                     </div>
 
-
                     <!-- Confirm password -->
                     <div class="auth-form-group">
 
-                        <label for="confirmPassword">
-                            Confirm Password
-                        </label>
+                        <label for="confirmPassword">Confirm Password</label>
 
                         <div class="password-input-wrapper">
 
@@ -448,13 +398,9 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                         </div>
 
-                        <small
-                            id="confirmPasswordFeedback"
-                            class="field-feedback"
-                        ></small>
+                        <small id="confirmPasswordFeedback" class="field-feedback"></small>
 
                     </div>
-
 
                     <!-- ================= PROVIDER INFORMATION ================= -->
 
@@ -471,18 +417,12 @@ include APP_ROOT . '/app/views/layouts/header.php';
                             Provider features will be available after approval.
                         </p>
 
-
                         <!-- Main category -->
                         <div class="auth-form-group">
 
-                            <label for="mainCategory">
-                                Main Service Category
-                            </label>
+                            <label for="mainCategory">Main Service Category</label>
 
-                            <select
-                                id="mainCategory"
-                                name="main_category_id"
-                            >
+                            <select id="mainCategory" name="main_category_id">
 
                                 <option value="">
                                     Select your service category
@@ -515,28 +455,20 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                             </select>
 
-                            <small
-                                id="categoryFeedback"
-                                class="field-feedback"
-                            ></small>
+                            <small id="categoryFeedback" class="field-feedback"></small>
 
                             <div id="categoryHelp" class="category-help">
-
                                 <small>
                                     Select a category to see the services included in it.
                                 </small>
-
                             </div>
 
                         </div>
 
-
                         <!-- Business name -->
                         <div class="auth-form-group">
 
-                            <label for="businessName">
-                                Business Name
-                            </label>
+                            <label for="businessName">Business Name</label>
 
                             <input
                                 type="text"
@@ -546,20 +478,14 @@ include APP_ROOT . '/app/views/layouts/header.php';
                                 placeholder="Your business name"
                             >
 
-                            <small
-                                id="businessNameFeedback"
-                                class="field-feedback"
-                            ></small>
+                            <small id="businessNameFeedback" class="field-feedback"></small>
 
                         </div>
-
 
                         <!-- Description -->
                         <div class="auth-form-group">
 
-                            <label for="providerDescription">
-                                Business Description
-                            </label>
+                            <label for="providerDescription">Business Description</label>
 
                             <textarea
                                 id="providerDescription"
@@ -570,20 +496,14 @@ include APP_ROOT . '/app/views/layouts/header.php';
                                 placeholder="Describe your experience and services"
                             ></textarea>
 
-                            <small
-                                id="descriptionFeedback"
-                                class="field-feedback"
-                            ></small>
+                            <small id="descriptionFeedback" class="field-feedback"></small>
 
                         </div>
-
 
                         <!-- Address -->
                         <div class="auth-form-group">
 
-                            <label for="providerAddress">
-                                Business Address
-                            </label>
+                            <label for="providerAddress">Business Address</label>
 
                             <textarea
                                 id="providerAddress"
@@ -593,84 +513,94 @@ include APP_ROOT . '/app/views/layouts/header.php';
                                 placeholder="Enter your business address"
                             ></textarea>
 
-                            <small
-                                id="addressFeedback"
-                                class="field-feedback"
-                            ></small>
+                            <small id="addressFeedback" class="field-feedback"></small>
 
                         </div>
-
-
-                        <!-- City -->
-                        <div class="auth-form-group">
-
-                            <label for="providerCity">
-                                City
-                            </label>
-
-                            <input
-                                type="text"
-                                id="providerCity"
-                                name="city"
-                                maxlength="100"
-                                placeholder="Enter city"
-                            >
-
-                            <small
-                                id="cityFeedback"
-                                class="field-feedback"
-                            ></small>
-
-                        </div>
-
 
                         <!-- State -->
-                        <div class="auth-form-group">
+                        <div class="auth-form-group location-picker-group">
 
-                            <label for="providerState">
-                                State
-                            </label>
+                            <label for="providerStateSelect">State</label>
 
-                            <input
-                                type="text"
-                                id="providerState"
-                                name="state"
-                                maxlength="100"
-                                placeholder="Enter state"
+                            <select
+                                id="providerStateSelect"
+                                name="state_id"
+                                class="form-select searchable-location-select"
+                                required
                             >
+                                <option value="">Loading states...</option>
+                            </select>
 
-                            <small
-                                id="stateFeedback"
-                                class="field-feedback"
-                            ></small>
+                            <small class="field-feedback" id="stateFeedback"></small>
 
                         </div>
 
+                        <!-- District -->
+                        <div class="auth-form-group location-picker-group">
 
-                        <!-- Pincode -->
-                        <div class="auth-form-group">
+                            <label for="providerDistrictSelect">District</label>
 
-                            <label for="providerPincode">
-                                Pincode
-                            </label>
-
-                            <input
-                                type="text"
-                                id="providerPincode"
-                                name="pincode"
-                                minlength="6"
-                                maxlength="6"
-                                inputmode="numeric"
-                                placeholder="6-digit pincode"
+                            <select
+                                id="providerDistrictSelect"
+                                name="district_id"
+                                class="form-select searchable-location-select"
+                                required
+                                disabled
                             >
+                                <option value="">Select a state first</option>
+                            </select>
 
-                            <small
-                                id="pincodeFeedback"
-                                class="field-feedback"
-                            ></small>
+                            <small class="field-feedback" id="districtFeedback"></small>
 
                         </div>
 
+                        <!-- City / Area / Post Office -->
+                        <div class="auth-form-group location-picker-group">
+
+                            <label for="providerPostOfficeSelect">
+                                City / Area / Post Office
+                            </label>
+
+                            <select
+                                id="providerPostOfficeSelect"
+                                name="post_office_id"
+                                class="form-select searchable-location-select"
+                                required
+                                disabled
+                            >
+                                <option value="">Select a district first</option>
+                            </select>
+
+                            <small class="field-feedback" id="cityFeedback"></small>
+
+                            <div class="form-text">
+                                Select your area or post office. The corresponding PIN Code
+                                will be filled automatically.
+                            </div>
+
+                        </div>
+
+                        <!-- PIN Code -->
+                        <div class="auth-form-group">
+
+                            <label for="providerPincodeDisplay">PIN Code</label>
+
+                            <input
+                                type="text"
+                                id="providerPincodeDisplay"
+                                class="form-control"
+                                placeholder="Automatically filled"
+                                readonly
+                            >
+
+                            <small class="field-feedback" id="pincodeFeedback"></small>
+
+                        </div>
+
+                        <!-- Hidden values stored in provider_profiles -->
+                        <input type="hidden" id="providerCity" name="city">
+                        <input type="hidden" id="providerState" name="state">
+                        <input type="hidden" id="providerPincode" name="pincode">
 
                         <!-- Provider application notice -->
                         <div class="alert alert-info mt-3">
@@ -684,7 +614,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
                     </div>
 
-
                     <!-- Register button -->
                     <button
                         type="submit"
@@ -696,7 +625,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
                     </button>
 
                 </form>
-
 
                 <!-- Login link -->
                 <div class="auth-switch">
@@ -713,7 +641,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
             </div>
 
-
             <!-- Back to homepage -->
             <div class="auth-back">
 
@@ -728,7 +655,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
     </div>
 
 </section>
-
 
 <!-- ================= REGISTRATION SUCCESS MODAL ================= -->
 
@@ -768,6 +694,51 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
 </div>
 
+<!-- ================= REGISTRATION VALIDATION MODAL ================= -->
+
+<div
+    id="registrationErrorModal"
+    class="registration-modal registration-error-modal"
+    aria-hidden="true"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="registrationErrorTitle"
+>
+
+    <div class="registration-modal-content registration-error-content">
+
+        <button
+            type="button"
+            class="registration-modal-close"
+            id="closeRegistrationError"
+            aria-label="Close validation message"
+        >
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <div class="registration-error-icon">
+            <i class="bi bi-exclamation-lg"></i>
+        </div>
+
+        <h3 id="registrationErrorTitle">
+            Please check your details
+        </h3>
+
+        <p id="registrationErrorMessage" aria-live="assertive">
+            Please correct the highlighted fields and try again.
+        </p>
+
+        <button
+            type="button"
+            class="registration-login-button"
+            id="registrationErrorOk"
+        >
+            Okay
+        </button>
+
+    </div>
+
+</div>
 
 <style>
 
@@ -784,13 +755,13 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 .auth-switch a {
-    color: var(--primary, #2457D6);
+    color: var(--primary, #D21216);
     font-weight: 600;
     text-decoration: none;
 }
 
 .auth-switch a:hover {
-    color: var(--primary-dark, #1744B5);
+    color: var(--primary-dark, #A90F13);
     text-decoration: underline;
 }
 
@@ -825,13 +796,13 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 .account-type-option input:checked + .account-type-card {
-    border-color: var(--primary, #2457D6);
-    background: rgba(36, 87, 214, .06);
-    color: var(--primary, #2457D6);
+    border-color: #D21216;
+    background: rgba(210, 18, 22, .06);
+    color: #D21216;
 }
 
 .account-type-card:hover {
-    border-color: var(--primary, #2457D6);
+    border-color: #D21216;
 }
 
 
@@ -852,19 +823,83 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 
+/* Select2 dropdown styling */
+#registerForm .select2-container {
+    width: 100% !important;
+}
+
+#registerForm .select2-container .select2-selection--single {
+    height: 46px;
+    border: 1px solid var(--border, #E8EDF5);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+#registerForm .select2-container .select2-selection__rendered {
+    color: #17243A;
+    line-height: normal;
+    padding-left: 14px;
+    padding-right: 36px;
+}
+
+#registerForm .select2-container .select2-selection__arrow {
+    height: 44px;
+    right: 8px;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border: 1px solid #D21216;
+    border-radius: 7px;
+    padding: 9px 11px;
+    outline: none;
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background: #D21216;
+    color: #fff;
+}
+
+.select2-container--default .select2-results__option--selected {
+    background: #F4F2EE;
+    color: #0E1A30;
+}
+
+.select2-dropdown {
+    border: 1px solid #E8EDF5;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(14, 26, 48, .12);
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .10);
+}
+
+#registerForm select.is-invalid + .select2 .select2-selection {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .10);
+}
+
+#registerForm select.is-valid + .select2 .select2-selection {
+    border-color: #198754 !important;
+}
+
+
 /* Password input wrapper */
 .password-input-wrapper {
     position: relative;
     width: 100%;
 }
 
-/* Leave space for the eye icon */
 .password-input-wrapper input {
     width: 100%;
     padding-right: 48px !important;
 }
 
-/* Password visibility button */
 .toggle-password {
     position: absolute;
     top: 50%;
@@ -883,11 +918,11 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 .toggle-password:hover {
-    color: var(--primary, #2457D6);
+    color: #D21216;
 }
 
 .toggle-password:focus-visible {
-    outline: 2px solid var(--primary, #2457D6);
+    outline: 2px solid #D21216;
     outline-offset: 3px;
     border-radius: 4px;
 }
@@ -989,7 +1024,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 .category-help strong {
-    color: var(--dark, #17243A);
+    color: #0E1A30;
 }
 
 .category-help ul {
@@ -1018,7 +1053,54 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 
-/* Registration success modal */
+/* Registration validation modal */
+.registration-error-modal {
+    z-index: 10001;
+}
+
+.registration-error-content {
+    position: relative;
+    border-top: 5px solid #D21216;
+}
+
+.registration-error-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(210, 18, 22, .10);
+    color: #D21216;
+    font-size: 34px;
+}
+
+.registration-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #F4F2EE;
+    color: #0E1A30;
+    cursor: pointer;
+}
+
+.registration-error-content .registration-login-button {
+    border: 0;
+    cursor: pointer;
+    background: #D21216;
+}
+
+.registration-error-content .registration-login-button:hover {
+    background: #A90F13;
+}
+
+
+/* Registration modal */
 .registration-modal {
     display: none;
     position: fixed;
@@ -1080,7 +1162,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
     width: 100%;
     padding: 13px 20px;
     border-radius: 10px;
-    background: var(--primary, #2457D6);
+    background: #D21216;
     color: #fff;
     text-decoration: none;
     font-weight: 600;
@@ -1088,14 +1170,13 @@ include APP_ROOT . '/app/views/layouts/header.php';
 }
 
 .registration-login-button:hover {
-    background: var(--primary-dark, #1744B5);
+    background: #A90F13;
     color: #fff;
 }
 
 
 /* Modal animation */
 @keyframes registrationPopup {
-
     from {
         opacity: 0;
         transform: translateY(15px) scale(.97);
@@ -1106,10 +1187,147 @@ include APP_ROOT . '/app/views/layouts/header.php';
         transform: translateY(0) scale(1);
     }
 
+/* =========================================
+   SERVORA - PREMIUM LOCATION DROPDOWNS
+========================================= */
+
+#registerForm .select2-container {
+    width: 100% !important;
+    font-family: inherit;
+}
+
+/* Main dropdown field */
+#registerForm .select2-container--default .select2-selection--single {
+    height: 50px;
+    background: #fff;
+    border: 1px solid #E3E8F0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+/* Selected text */
+#registerForm .select2-container--default
+.select2-selection--single .select2-selection__rendered {
+    color: #17243A;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    padding-left: 15px;
+    padding-right: 38px;
+}
+
+/* Placeholder */
+#registerForm .select2-container--default
+.select2-selection--single .select2-selection__placeholder {
+    color: #98A2B3;
+    font-weight: 400;
+}
+
+/* Dropdown arrow */
+#registerForm .select2-container--default
+.select2-selection--single .select2-selection__arrow {
+    height: 48px;
+    right: 10px;
+}
+
+/* Focus and open state */
+#registerForm .select2-container--default.select2-container--open
+.select2-selection--single,
+#registerForm .select2-container--default.select2-container--focus
+.select2-selection--single {
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .09);
+}
+
+/* Disabled dropdown */
+#registerForm .select2-container--default.select2-container--disabled
+.select2-selection--single {
+    background: #F5F6F8;
+    border-color: #E8EDF5;
+    cursor: not-allowed;
+    opacity: .75;
+}
+
+/* Dropdown panel */
+.select2-dropdown {
+    border: 1px solid #E3E8F0 !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(23, 36, 58, .12);
+    z-index: 9999;
+}
+
+/* Search area */
+.select2-container--default .select2-search--dropdown {
+    padding: 10px;
+    background: #fff;
+}
+
+/* Search input */
+.select2-container--default .select2-search--dropdown
+.select2-search__field {
+    height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #E3E8F0 !important;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: #17243A;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.select2-container--default .select2-search--dropdown
+.select2-search__field:focus {
+    border-color: #D21216 !important;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
+}
+
+/* Options */
+.select2-container--default .select2-results__option {
+    padding: 11px 14px;
+    font-size: 13px;
+    color: #344054;
+    transition: background .15s ease, color .15s ease;
+}
+
+/* Hovered option */
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: #D21216 !important;
+    color: #fff !important;
+}
+
+/* Selected option */
+.select2-container--default .select2-results__option[aria-selected="true"] {
+    background: #FFF0EF;
+    color: #D21216;
+    font-weight: 600;
+}
+
+/* No results message */
+.select2-container--default .select2-results__option--disabled {
+    color: #98A2B3;
+}
+
+/* Scrollable results */
+.select2-results__options {
+    max-height: 220px !important;
+}
+
+/* Validation styling */
+#registerForm select.is-invalid + .select2 .select2-selection {
+    border-color: #DC3545 !important;
+}
+
+#registerForm select.is-valid + .select2 .select2-selection {
+    border-color: #198754 !important;
+}
+
 }
 
 </style>
-
 
 <script>
 
@@ -1117,7 +1335,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Application URL.
     const appUrl = <?= json_encode(APP_URL) ?>;
-
 
     // Authentication panels.
     const loginPanel = document.getElementById('loginPanel');
@@ -1130,12 +1347,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const authDescription = document.getElementById('authDescription');
     const authMessage = document.getElementById('authMessage');
 
-
     // Login fields.
     const loginForm = document.getElementById('loginForm');
     const loginEmail = document.getElementById('loginEmail');
     const loginPassword = document.getElementById('loginPassword');
-
 
     // Registration fields.
     const registerForm = document.getElementById('registerForm');
@@ -1155,17 +1370,446 @@ document.addEventListener('DOMContentLoaded', function () {
         'input[name="account_type"]'
     );
 
-
     // Success modal.
     const successModal = document.getElementById(
         'registrationSuccessModal'
     );
 
+    // Error modal.
+    const errorModal = document.getElementById('registrationErrorModal');
+    const errorModalMessage = document.getElementById('registrationErrorMessage');
+    const closeErrorModalButton = document.getElementById('closeRegistrationError');
+    const errorModalOkButton = document.getElementById('registrationErrorOk');
+
+    // ==========================================
+    // INDIA POST LOCATION SELECTORS
+    // ==========================================
+
+    const stateSelect = document.getElementById('providerStateSelect');
+    const districtSelect = document.getElementById('providerDistrictSelect');
+    const postOfficeSelect = document.getElementById('providerPostOfficeSelect');
+
+    const pincodeDisplay = document.getElementById('providerPincodeDisplay');
+
+    const providerCity = document.getElementById('providerCity');
+    const providerState = document.getElementById('providerState');
+    const providerPincode = document.getElementById('providerPincode');
+
+    // ==========================================
+    // INITIALIZE SELECT2 SEARCHABLE DROPDOWNS
+    // ==========================================
+
+    if (
+        typeof jQuery === 'undefined' ||
+        typeof jQuery.fn.select2 !== 'function'
+    ) {
+        console.error(
+            'Select2 could not be initialized. Check jQuery and Select2 script loading.'
+        );
+    } else {
+
+        $('.searchable-location-select').select2({
+            width: '100%',
+            minimumResultsForSearch: 0,
+            placeholder: 'Select an option',
+            allowClear: true,
+            language: {
+                noResults: function () {
+                    return 'No matching locations found.';
+                },
+                searching: function () {
+                    return 'Searching...';
+                }
+            }
+        });
+
+    }
+
+    // Reset a location dropdown.
+    function resetLocationSelect(select, placeholder) {
+
+        select.innerHTML = '';
+
+        const option = document.createElement('option');
+
+        option.value = '';
+        option.textContent = placeholder;
+
+        select.appendChild(option);
+
+        // Refresh Select2 without triggering the normal change event.
+        $(select).val('').trigger('change.select2');
+
+    }
+
+    // Populate a location dropdown.
+    function populateLocationSelect(select, rows, placeholder, labelCallback) {
+
+        resetLocationSelect(select, placeholder);
+
+        rows.forEach(function (row) {
+
+            const option = document.createElement('option');
+
+            option.value = row.id;
+            option.textContent = labelCallback(row);
+
+            option.dataset.name = row.name || '';
+
+            if (row.pincode) {
+                option.dataset.pincode = row.pincode;
+            }
+
+            select.appendChild(option);
+
+        });
+
+        // Refresh the Select2 display after adding options.
+        $(select).val('').trigger('change.select2');
+
+    }
+
+    // Load location records from the server.
+    async function fetchLocations(url) {
+
+        const response = await fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || 'Unable to load location information.'
+            );
+
+        }
+
+        return result.data || [];
+
+    }
+
+    // Clear selected location values.
+    function clearProviderLocationValues() {
+
+        providerCity.value = '';
+        providerState.value = '';
+        providerPincode.value = '';
+
+        pincodeDisplay.value = '';
+
+        pincodeDisplay.classList.remove('is-valid', 'is-invalid');
+
+        document.getElementById('pincodeFeedback').textContent = '';
+
+    }
+
+    // Update the hidden state value.
+    function updateProviderStateValue() {
+
+        const selectedState = stateSelect.selectedOptions[0];
+
+        providerState.value =
+            selectedState && stateSelect.value
+                ? selectedState.textContent.trim()
+                : '';
+
+    }
+
+    // Load all Indian states and union territories.
+    async function loadProviderStates() {
+
+        try {
+
+            resetLocationSelect(
+                stateSelect,
+                'Loading states...'
+            );
+
+            const states = await fetchLocations(
+                appUrl + '/locations/states'
+            );
+
+            populateLocationSelect(
+                stateSelect,
+                states,
+                'Select State',
+                function (row) {
+                    return row.name;
+                }
+            );
+
+            stateSelect.disabled = false;
+
+            $(stateSelect).trigger('change.select2');
+
+        } catch (error) {
+
+            console.error('State loading error:', error);
+
+            resetLocationSelect(
+                stateSelect,
+                'Unable to load states. Refresh the page.'
+            );
+
+            stateSelect.disabled = true;
+
+            $(stateSelect).trigger('change.select2');
+
+            showMessage(
+                'Unable to load location information. Please refresh the page.',
+                false
+            );
+
+        }
+
+    }
+
+    // Load districts after a state is selected.
+    async function loadProviderDistricts() {
+
+        resetLocationSelect(
+            districtSelect,
+            'Loading districts...'
+        );
+
+        resetLocationSelect(
+            postOfficeSelect,
+            'Select a district first'
+        );
+
+        districtSelect.disabled = true;
+        postOfficeSelect.disabled = true;
+
+        $(districtSelect).trigger('change.select2');
+        $(postOfficeSelect).trigger('change.select2');
+
+        clearProviderLocationValues();
+
+        if (!stateSelect.value) {
+
+            resetLocationSelect(
+                districtSelect,
+                'Select a state first'
+            );
+
+            resetLocationSelect(
+                postOfficeSelect,
+                'Select a district first'
+            );
+
+            updateProviderStateValue();
+
+            return;
+
+        }
+
+        updateProviderStateValue();
+
+        try {
+
+            const districts = await fetchLocations(
+                appUrl + '/locations/districts?state_id=' +
+                encodeURIComponent(stateSelect.value)
+            );
+
+            populateLocationSelect(
+                districtSelect,
+                districts,
+                'Select District',
+                function (row) {
+                    return row.name;
+                }
+            );
+
+            districtSelect.disabled = false;
+
+            $(districtSelect).trigger('change.select2');
+
+        } catch (error) {
+
+            console.error('District loading error:', error);
+
+            resetLocationSelect(
+                districtSelect,
+                'Unable to load districts'
+            );
+
+            districtSelect.disabled = true;
+
+            $(districtSelect).trigger('change.select2');
+
+            showInputError(
+                stateSelect,
+                'stateFeedback',
+                'Unable to load districts. Please select the state again.'
+            );
+
+        }
+
+    }
+
+    // Load post offices after a district is selected.
+    async function loadProviderPostOffices() {
+
+        resetLocationSelect(
+            postOfficeSelect,
+            'Loading areas and post offices...'
+        );
+
+        postOfficeSelect.disabled = true;
+
+        $(postOfficeSelect).trigger('change.select2');
+
+        clearProviderLocationValues();
+
+        if (!districtSelect.value) {
+
+            resetLocationSelect(
+                postOfficeSelect,
+                'Select a district first'
+            );
+
+            return;
+
+        }
+
+        try {
+
+            const offices = await fetchLocations(
+                appUrl + '/locations/post-offices?district_id=' +
+                encodeURIComponent(districtSelect.value)
+            );
+
+            populateLocationSelect(
+                postOfficeSelect,
+                offices,
+                'Select City / Area / Post Office',
+                function (row) {
+                    return row.name + ' — ' + row.pincode;
+                }
+            );
+
+            postOfficeSelect.disabled = false;
+
+            $(postOfficeSelect).trigger('change.select2');
+
+        } catch (error) {
+
+            console.error('Post office loading error:', error);
+
+            resetLocationSelect(
+                postOfficeSelect,
+                'Unable to load areas'
+            );
+
+            postOfficeSelect.disabled = true;
+
+            $(postOfficeSelect).trigger('change.select2');
+
+            showInputError(
+                districtSelect,
+                'districtFeedback',
+                'Unable to load areas. Please select the district again.'
+            );
+
+        }
+
+    }
+
+    // Update hidden form values when an area is selected.
+    function updateProviderLocationValues() {
+
+        const stateOption = stateSelect.selectedOptions[0];
+        const officeOption = postOfficeSelect.selectedOptions[0];
+
+        providerState.value =
+            stateOption && stateSelect.value
+                ? stateOption.textContent.trim()
+                : '';
+
+        if (!officeOption || !postOfficeSelect.value) {
+
+            providerCity.value = '';
+            providerPincode.value = '';
+            pincodeDisplay.value = '';
+
+            return;
+
+        }
+
+        providerCity.value = officeOption.dataset.name || '';
+
+        providerPincode.value =
+            officeOption.dataset.pincode || '';
+
+        pincodeDisplay.value = providerPincode.value;
+
+        showInputSuccess(
+            stateSelect,
+            'stateFeedback',
+            'State selected.'
+        );
+
+        showInputSuccess(
+            districtSelect,
+            'districtFeedback',
+            'District selected.'
+        );
+
+        showInputSuccess(
+            postOfficeSelect,
+            'cityFeedback',
+            'Area selected successfully.'
+        );
+
+        if (providerPincode.value) {
+
+            showInputSuccess(
+                pincodeDisplay,
+                'pincodeFeedback',
+                'PIN Code filled automatically.'
+            );
+
+        }
+
+    }
+
+  // When a state is selected, load its districts.
+$(stateSelect).on('change', async function () {
+    await loadProviderDistricts();
+    updateProviderLocationValues();
+});
+
+// When a district is selected, load its post offices.
+$(districtSelect).on('change', async function () {
+    await loadProviderPostOffices();
+    updateProviderLocationValues();
+});
+
+// When a post office is selected, update the PIN code.
+$(postOfficeSelect).on('change', function () {
+    updateProviderLocationValues();
+});
+
+    // Load states when the authentication page opens.
+    loadProviderStates();
+
+
+    // ==========================================
+    // GENERAL MESSAGE FUNCTIONS
+    // ==========================================
 
     // Show authentication message.
     function showMessage(message, success) {
 
         authMessage.textContent = message;
+
         authMessage.style.display = 'block';
 
         authMessage.classList.remove('success', 'error');
@@ -1176,63 +1820,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Hide authentication message.
     function hideMessage() {
 
         authMessage.style.display = 'none';
+
         authMessage.textContent = '';
 
         authMessage.classList.remove('success', 'error');
 
     }
-
-
-    // Switch to registration.
-    showRegisterLink.addEventListener('click', function (event) {
-
-        event.preventDefault();
-
-        loginPanel.style.setProperty('display', 'none', 'important');
-        registerPanel.style.setProperty('display', 'block', 'important');
-
-        authHeading.textContent = 'Create your account';
-
-        authDescription.textContent =
-            'Join Servora and get started with trusted services.';
-
-        hideMessage();
-
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-
-    });
-
-
-    // Switch to login.
-    showLoginLink.addEventListener('click', function (event) {
-
-        event.preventDefault();
-
-        registerPanel.style.setProperty('display', 'none', 'important');
-        loginPanel.style.setProperty('display', 'block', 'important');
-
-        authHeading.textContent = 'Welcome back';
-
-        authDescription.textContent =
-            'Sign in to manage your bookings, services and reviews.';
-
-        hideMessage();
-
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-
-    });
-
 
     // Set field feedback.
     function setFieldFeedback(input, feedbackId, message, valid) {
@@ -1248,6 +1845,7 @@ document.addEventListener('DOMContentLoaded', function () {
             feedback.textContent = '';
 
             return;
+
         }
 
         input.classList.add(
@@ -1262,7 +1860,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Show an input error.
     function showInputError(input, feedbackId, message) {
 
@@ -1274,7 +1871,6 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
     }
-
 
     // Show an input success.
     function showInputSuccess(input, feedbackId, message) {
@@ -1288,6 +1884,61 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
+    // Show registration validation popup.
+    function showRegistrationError(message) {
+
+        errorModalMessage.textContent = message ||
+            'Please review your information and try again.';
+
+        errorModal.classList.add('show');
+
+        errorModal.setAttribute('aria-hidden', 'false');
+
+        document.body.style.overflow = 'hidden';
+
+        errorModalOkButton.focus();
+
+    }
+
+    // Close registration validation popup.
+    function closeRegistrationError() {
+
+        errorModal.classList.remove('show');
+
+        errorModal.setAttribute('aria-hidden', 'true');
+
+        document.body.style.overflow = '';
+
+    }
+
+    closeErrorModalButton.addEventListener(
+        'click',
+        closeRegistrationError
+    );
+
+    errorModalOkButton.addEventListener(
+        'click',
+        closeRegistrationError
+    );
+
+    errorModal.addEventListener('click', function (event) {
+
+        if (event.target === errorModal) {
+            closeRegistrationError();
+        }
+
+    });
+
+    document.addEventListener('keydown', function (event) {
+
+        if (
+            event.key === 'Escape' &&
+            errorModal.classList.contains('show')
+        ) {
+            closeRegistrationError();
+        }
+
+    });
 
     // Focus the first invalid field.
     function focusFirstInvalidField() {
@@ -1313,14 +1964,69 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setTimeout(function () {
 
-            firstInvalid.focus({
-                preventScroll: true
-            });
+            if (
+                firstInvalid.classList.contains('select2-hidden-accessible')
+            ) {
+
+                $(firstInvalid).select2('open');
+
+            } else {
+
+                firstInvalid.focus({
+                    preventScroll: true
+                });
+
+            }
 
         }, 400);
 
     }
 
+    // Switch to registration.
+    showRegisterLink.addEventListener('click', function (event) {
+
+        event.preventDefault();
+
+        loginPanel.style.setProperty('display', 'none', 'important');
+
+        registerPanel.style.setProperty('display', 'block', 'important');
+
+        authHeading.textContent = 'Create your account';
+
+        authDescription.textContent =
+            'Join Servora and get started with trusted services.';
+
+        hideMessage();
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    });
+
+    // Switch to login.
+    showLoginLink.addEventListener('click', function (event) {
+
+        event.preventDefault();
+
+        registerPanel.style.setProperty('display', 'none', 'important');
+
+        loginPanel.style.setProperty('display', 'block', 'important');
+
+        authHeading.textContent = 'Welcome back';
+
+        authDescription.textContent =
+            'Sign in to manage your bookings, services and reviews.';
+
+        hideMessage();
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    });
 
     // Show or hide provider fields.
     function updateAccountType() {
@@ -1337,11 +2043,20 @@ document.addEventListener('DOMContentLoaded', function () {
             !isProvider
         );
 
-        providerFields.querySelectorAll(
-            'input, select, textarea'
-        ).forEach(function (field) {
+        // Only actual provider form fields are required.
+        const requiredProviderFields = [
+            mainCategory,
+            document.getElementById('businessName'),
+            document.getElementById('providerDescription'),
+            document.getElementById('providerAddress'),
+            stateSelect,
+            districtSelect,
+            postOfficeSelect
+        ];
 
-            field.required = isProvider;
+        requiredProviderFields.forEach(function (field) {
+
+            field.required = Boolean(isProvider);
 
         });
 
@@ -1360,6 +2075,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ).forEach(function (feedback) {
 
                 feedback.textContent = '';
+
                 feedback.classList.remove('valid', 'invalid');
 
             });
@@ -1367,7 +2083,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
     }
-
 
     accountTypeInputs.forEach(function (input) {
 
@@ -1377,6 +2092,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     updateAccountType();
 
+
+    // ==========================================
+    // REGISTRATION FIELD VALIDATION
+    // ==========================================
 
     // Validate name.
     function validateName() {
@@ -1401,7 +2120,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Validate email.
     function validateEmail() {
 
@@ -1424,7 +2142,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Validate phone.
     function validatePhone() {
 
@@ -1445,14 +2162,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Update password requirement.
     function updatePasswordRule(ruleId, valid) {
 
         const rule = document.getElementById(ruleId);
+
         const icon = rule.querySelector('i');
 
         rule.classList.toggle('valid', valid);
+
         rule.classList.toggle('invalid', !valid);
 
         icon.className = valid
@@ -1460,7 +2178,6 @@ document.addEventListener('DOMContentLoaded', function () {
             : 'bi bi-circle';
 
     }
-
 
     // Validate password strength.
     function validatePassword() {
@@ -1499,9 +2216,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             passwordInput.classList.remove('is-valid', 'is-invalid');
 
-            document.getElementById(
-                'passwordFeedback'
-            ).textContent = '';
+            document.getElementById('passwordFeedback').textContent = '';
 
         } else if (!valid) {
 
@@ -1527,11 +2242,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Validate password confirmation.
     function validateConfirmPassword() {
 
         const password = passwordInput.value;
+
         const confirmation = confirmPasswordInput.value;
 
         const valid =
@@ -1566,7 +2281,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Validate category.
     function validateCategory() {
 
@@ -1584,7 +2298,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return valid;
 
     }
-
 
     // Display subcategory examples.
     mainCategory.addEventListener('change', function () {
@@ -1659,18 +2372,68 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-
-    // Validate provider fields individually.
+    // Validate provider fields.
     function validateProviderFields() {
 
         let valid = true;
 
+        // State validation.
+        if (!stateSelect.value) {
+
+            showInputError(
+                stateSelect,
+                'stateFeedback',
+                'Please select a state.'
+            );
+
+            valid = false;
+
+        }
+
+        // District validation.
+        if (!districtSelect.value) {
+
+            showInputError(
+                districtSelect,
+                'districtFeedback',
+                'Please select a district.'
+            );
+
+            valid = false;
+
+        }
+
+        // Post office validation.
+        if (!postOfficeSelect.value) {
+
+            showInputError(
+                postOfficeSelect,
+                'cityFeedback',
+                'Please select a city, area or post office.'
+            );
+
+            valid = false;
+
+        }
+
+        // PIN code validation.
+        if (!/^[0-9]{6}$/.test(providerPincode.value)) {
+
+            showInputError(
+                pincodeDisplay,
+                'pincodeFeedback',
+                'Please select a valid PIN Code.'
+            );
+
+            valid = false;
+
+        }
+
         const businessName = document.getElementById('businessName');
+
         const description = document.getElementById('providerDescription');
+
         const address = document.getElementById('providerAddress');
-        const city = document.getElementById('providerCity');
-        const state = document.getElementById('providerState');
-        const pincode = document.getElementById('providerPincode');
 
         const fields = [
 
@@ -1696,29 +2459,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 check: address.value.trim().length > 0 &&
                        address.value.trim().length <= 255,
                 error: 'Please enter your business address.'
-            },
-
-            {
-                input: city,
-                feedback: 'cityFeedback',
-                check: city.value.trim().length > 0 &&
-                       city.value.trim().length <= 100,
-                error: 'Please enter a valid city.'
-            },
-
-            {
-                input: state,
-                feedback: 'stateFeedback',
-                check: state.value.trim().length > 0 &&
-                       state.value.trim().length <= 100,
-                error: 'Please enter a valid state.'
-            },
-
-            {
-                input: pincode,
-                feedback: 'pincodeFeedback',
-                check: /^[0-9]{6}$/.test(pincode.value.trim()),
-                error: 'Please enter a valid 6-digit pincode.'
             }
 
         ];
@@ -1751,11 +2491,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
     // Live validation listeners.
     nameInput.addEventListener('input', validateName);
-    emailInput.addEventListener('input', validateEmail);
 
+    emailInput.addEventListener('input', validateEmail);
 
     phoneInput.addEventListener('input', function () {
 
@@ -1767,20 +2506,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-
     passwordInput.addEventListener(
         'input',
         validatePassword
     );
-
 
     confirmPasswordInput.addEventListener(
         'input',
         validateConfirmPassword
     );
 
-
-    // Live provider field validation.
+    // Live business name validation.
     document.getElementById('businessName').addEventListener('input', function () {
 
         const value = this.value.trim();
@@ -1805,7 +2541,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-
+    // Live description validation.
     document.getElementById('providerDescription').addEventListener('input', function () {
 
         const value = this.value.trim();
@@ -1830,7 +2566,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-
+    // Live address validation.
     document.getElementById('providerAddress').addEventListener('input', function () {
 
         const value = this.value.trim();
@@ -1855,85 +2591,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-
-    document.getElementById('providerCity').addEventListener('input', function () {
-
-        const valid = this.value.trim().length > 0;
-
-        if (valid) {
-
-            showInputSuccess(
-                this,
-                'cityFeedback',
-                'Looks good.'
-            );
-
-        } else {
-
-            showInputError(
-                this,
-                'cityFeedback',
-                'Please enter your city.'
-            );
-
-        }
-
-    });
-
-
-    document.getElementById('providerState').addEventListener('input', function () {
-
-        const valid = this.value.trim().length > 0;
-
-        if (valid) {
-
-            showInputSuccess(
-                this,
-                'stateFeedback',
-                'Looks good.'
-            );
-
-        } else {
-
-            showInputError(
-                this,
-                'stateFeedback',
-                'Please enter your state.'
-            );
-
-        }
-
-    });
-
-
-    document.getElementById('providerPincode').addEventListener('input', function () {
-
-        this.value = this.value
-            .replace(/\D/g, '')
-            .slice(0, 6);
-
-        const valid = /^[0-9]{6}$/.test(this.value);
-
-        if (valid) {
-
-            showInputSuccess(
-                this,
-                'pincodeFeedback',
-                'Pincode looks valid.'
-            );
-
-        } else {
-
-            showInputError(
-                this,
-                'pincodeFeedback',
-                'Enter a valid 6-digit pincode.'
-            );
-
-        }
-
-    });
-
+        // ==========================================
+    // LOGIN FIELD VALIDATION
+    // ==========================================
 
     // Login email feedback.
     loginEmail.addEventListener('input', function () {
@@ -1967,7 +2627,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-
     // Login password feedback.
     loginPassword.addEventListener('input', function () {
 
@@ -1986,7 +2645,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Password visibility toggle for all password fields.
+    // ==========================================
+    // PASSWORD VISIBILITY TOGGLE
+    // ==========================================
+
     document.querySelectorAll('.toggle-password').forEach(function (button) {
 
         button.addEventListener('click', function () {
@@ -2003,15 +2665,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const isHidden = passwordField.type === 'password';
 
-            // Change password visibility.
             passwordField.type = isHidden ? 'text' : 'password';
 
-            // Change eye icon.
             icon.className = isHidden
                 ? 'bi bi-eye-slash'
                 : 'bi bi-eye';
 
-            // Update accessibility attributes.
             this.setAttribute(
                 'aria-label',
                 isHidden ? 'Hide password' : 'Show password'
@@ -2027,7 +2686,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Submit login form using AJAX.
+    // ==========================================
+    // LOGIN FORM AJAX SUBMISSION
+    // ==========================================
+
     loginForm.addEventListener('submit', async function (event) {
 
         event.preventDefault();
@@ -2135,7 +2797,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Submit registration form using AJAX.
+    // ==========================================
+    // REGISTRATION FORM AJAX SUBMISSION
+    // ==========================================
+
     registerForm.addEventListener('submit', async function (event) {
 
         event.preventDefault();
@@ -2152,7 +2817,6 @@ document.addEventListener('DOMContentLoaded', function () {
             ? selectedAccount.value
             : '';
 
-
         // Validate common fields.
         const nameValid = validateName();
 
@@ -2164,14 +2828,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const confirmValid = validateConfirmPassword();
 
-
         // Validate provider fields if provider is selected.
         const categoryValid =
             selectedType !== 'provider' || validateCategory();
 
         const providerValid =
             selectedType !== 'provider' || validateProviderFields();
-
 
         // Stop submission if validation fails.
         if (
@@ -2184,9 +2846,8 @@ document.addEventListener('DOMContentLoaded', function () {
             !providerValid
         ) {
 
-            showMessage(
-                'Please correct the highlighted fields before continuing.',
-                false
+            showRegistrationError(
+                'Some required information is missing or incorrect. Please review the highlighted fields and try again.'
             );
 
             focusFirstInvalidField();
@@ -2195,8 +2856,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         }
 
-
         button.disabled = true;
+
         button.textContent = 'Creating account...';
 
         hideMessage();
@@ -2215,14 +2876,46 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             );
 
+            // Fetch follows redirects automatically. A redirected response means
+            // the request did not reach the expected JSON registration handler.
+            if (response.redirected) {
+
+                showRegistrationError(
+                    'Your registration could not be validated. Please remain on this page, refresh it, and try again.'
+                );
+
+                return;
+
+            }
+
+            const contentType = response.headers.get('content-type') || '';
+
+            if (!contentType.includes('application/json')) {
+
+                const responseText = await response.text();
+
+                console.error(
+                    'Unexpected registration response:',
+                    responseText
+                );
+
+                showRegistrationError(
+                    'The server returned an unexpected response. Your account has not been confirmed. Please try again.'
+                );
+
+                return;
+
+            }
+
             const result = await response.json();
 
+            // Handle server-side validation errors.
             if (!response.ok || !result.success) {
 
                 const message = result.message ||
-                    'Unable to create your account.';
+                    'Unable to create your account. Please check your details and try again.';
 
-                showMessage(message, false);
+                showRegistrationError(message);
 
                 // Highlight known server-side email errors.
                 const lowerMessage = message.toLowerCase();
@@ -2266,9 +2959,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             }
 
-
             // Registration successful.
-            // Display success popup instead of redirecting.
             const successTitle = document.getElementById(
                 'registrationSuccessTitle'
             );
@@ -2294,7 +2985,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             }
 
-
             // Open success modal.
             successModal.classList.add('show');
 
@@ -2302,12 +2992,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
             document.body.style.overflow = 'hidden';
 
-
             // Reset registration form.
             registerForm.reset();
 
             updateAccountType();
 
+            // Reset location dropdowns and their dependent values.
+            clearProviderLocationValues();
+
+            resetLocationSelect(
+                districtSelect,
+                'Select a state first'
+            );
+
+            resetLocationSelect(
+                postOfficeSelect,
+                'Select a district first'
+            );
+
+            districtSelect.disabled = true;
+            postOfficeSelect.disabled = true;
+
+            $(districtSelect).trigger('change.select2');
+            $(postOfficeSelect).trigger('change.select2');
 
             // Reset validation classes.
             registerForm.querySelectorAll(
@@ -2317,7 +3024,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 field.classList.remove('is-valid', 'is-invalid');
 
             });
-
 
             // Reset feedback messages.
             registerForm.querySelectorAll(
@@ -2329,7 +3035,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 feedback.classList.remove('valid', 'invalid');
 
             });
-
 
             // Reset password requirement indicators.
             document.querySelectorAll('.password-rule').forEach(function (rule) {
@@ -2344,8 +3049,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             });
 
-
-            // Reset all password visibility buttons.
+            // Reset password visibility buttons.
             document.querySelectorAll('.toggle-password').forEach(function (button) {
 
                 const target = document.getElementById(
@@ -2368,19 +3072,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
             });
 
+            // Reset category examples.
+            categoryHelp.textContent =
+                'Select a category to see the services included in it.';
 
         } catch (error) {
 
             console.error('Registration error:', error);
 
-            showMessage(
-                'Something went wrong. Please try again.',
-                false
+            showRegistrationError(
+                'We could not complete your registration because of a connection or server error. Your account has not been confirmed. Please try again.'
             );
 
         } finally {
 
             button.disabled = false;
+
             button.innerHTML = originalText;
 
         }
@@ -2388,7 +3095,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Initialize correct authentication screen.
+    // ==========================================
+    // INITIALIZE AUTHENTICATION SCREEN
+    // ==========================================
+
     const initialTab = <?= json_encode($activeTab) ?>;
 
     if (initialTab === 'register') {
@@ -2418,6 +3128,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 </script>
-
 
 <?php include APP_ROOT . '/app/views/layouts/footer.php'; ?>

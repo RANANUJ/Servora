@@ -1,7 +1,7 @@
 
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
-<link rel="stylesheet" href="<?= APP_URL ?>/assets/css/homepage-guest-services.css?v=5">
+<link rel="stylesheet" href="<?= APP_URL ?>/assets/css/homepage-guest-services.css?v=8">
 
 <!-- =========================================================
      1. HERO SECTION
@@ -72,21 +72,10 @@
                     <div class="servora-popular-searches">
                         <strong>Popular Searches:</strong>
 
-                        <a href="<?= APP_URL ?>/services?q=Cleaning">
-                            Cleaning
-                        </a>
-
-                        <a href="<?= APP_URL ?>/services?q=Tutor">
-                            Tutor
-                        </a>
-
-                        <a href="<?= APP_URL ?>/services?q=House%20for%20Rent">
-                            House for Rent
-                        </a>
-
-                        <a href="<?= APP_URL ?>/services?q=AC%20Repair">
-                            AC Repair
-                        </a>
+                        <a href="<?= APP_URL ?>/services?q=Cleaning">Cleaning</a>
+                        <a href="<?= APP_URL ?>/services?q=Tutor">Tutor</a>
+                        <a href="<?= APP_URL ?>/services?q=House%20for%20Rent">House for Rent</a>
+                        <a href="<?= APP_URL ?>/services?q=AC%20Repair">AC Repair</a>
                     </div>
 
                     <div class="servora-hero-trust">
@@ -149,12 +138,13 @@
 
 
 <!-- =========================================================
-     3. POPULAR SERVICES
+     3. POPULAR SERVICES - HORIZONTAL CAROUSEL
 ========================================================= -->
 <section class="featured-services-section homepage-guest-services" id="services">
     <div class="container">
 
         <div class="featured-services-heading">
+
             <div>
                 <span class="section-label">DISCOVER SERVORA</span>
 
@@ -168,161 +158,198 @@
                 </p>
             </div>
 
-            <a href="<?= APP_URL ?>/services"
-               class="featured-view-all">
+            <!-- Only View All Services appears in the heading -->
+            <a href="<?= APP_URL ?>/services" class="featured-view-all">
                 View All Services
                 <i class="bi bi-arrow-up-right"></i>
             </a>
+
         </div>
 
-       <div class="row g-3 featured-services-track">
 
-            <?php if (!empty($featuredServices)): ?>
+        <?php if (!empty($featuredServices)): ?>
 
-                <?php foreach ($featuredServices as $service): ?>
+            <div class="featured-services-carousel">
 
-                    <?php
-                    $serviceUrl = APP_URL .
-                        '/service/details?id=' .
-                        urlencode($service['id']);
+                <!-- LEFT SCROLL BUTTON -->
+                <button
+                    type="button"
+                    class="featured-scroll-btn featured-scroll-prev"
+                    id="popularServicesPrev"
+                    aria-label="Scroll services left"
+                    disabled
+                >
+                    <i class="bi bi-chevron-left"></i>
+                </button>
 
-                    $priceLabel = 'Contact for price';
 
-                    if ($service['price_type'] === 'fixed') {
+                <!-- SERVICE CARDS VIEWPORT -->
+                <div class="featured-services-viewport" id="popularServicesViewport">
 
-                        $priceLabel = '₹' .
-                            number_format((float) $service['price'], 0);
+                    <div class="row g-3 featured-services-track" id="popularServicesTrack">
 
-                    } elseif ($service['price_type'] === 'starting_from') {
+                        <?php foreach ($featuredServices as $service): ?>
 
-                        $priceLabel = 'From ₹' .
-                            number_format((float) $service['price'], 0);
+                            <?php
+                            $serviceUrl = APP_URL .
+                                '/service/details?id=' .
+                                urlencode($service['id']);
 
-                    } elseif ($service['price_type'] === 'hourly') {
+                            $priceLabel = 'Contact for price';
 
-                        $priceLabel = '₹' .
-                            number_format((float) $service['price'], 0) .
-                            ' / hour';
+                            if ($service['price_type'] === 'fixed') {
 
-                    } elseif ($service['price_type'] === 'negotiable') {
+                                $priceLabel = '₹' .
+                                    number_format((float) $service['price'], 0);
 
-                        $priceLabel = 'Negotiable';
+                            } elseif ($service['price_type'] === 'starting_from') {
 
-                    }
+                                $priceLabel = 'From ₹' .
+                                    number_format((float) $service['price'], 0);
 
-                    $providerName = !empty($service['business_name'])
-                        ? $service['business_name']
-                        : ($service['provider_name'] ?? 'Local professional');
+                            } elseif ($service['price_type'] === 'hourly') {
 
-                    $serviceImage = !empty($service['service_image'])
-                        ? APP_URL . '/' . ltrim($service['service_image'], '/')
-                        : null;
-                    ?>
+                                $priceLabel = '₹' .
+                                    number_format((float) $service['price'], 0) .
+                                    ' / hour';
 
-                    <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                            } elseif ($service['price_type'] === 'negotiable') {
 
-                        <a
-                            href="<?= htmlspecialchars($serviceUrl, ENT_QUOTES, 'UTF-8') ?>"
-                            class="featured-service-card"
-                        >
+                                $priceLabel = 'Negotiable';
 
-                            <div class="featured-service-image">
+                            }
 
-                                <?php if ($serviceImage): ?>
+                            $providerName = !empty($service['business_name'])
+                                ? $service['business_name']
+                                : ($service['provider_name'] ?? 'Local professional');
 
-                                    <img
-                                        src="<?= htmlspecialchars($serviceImage, ENT_QUOTES, 'UTF-8') ?>"
-                                        alt="<?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>"
-                                        loading="lazy"
-                                        decoding="async"
-                                    >
+                            $serviceImage = !empty($service['service_image'])
+                                ? APP_URL . '/' . ltrim($service['service_image'], '/')
+                                : null;
+                            ?>
 
-                                <?php else: ?>
+                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
 
-                                    <div class="service-image-placeholder">
-                                        <i class="bi bi-tools"></i>
+                                <a
+                                    href="<?= htmlspecialchars($serviceUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                    class="featured-service-card"
+                                >
+
+                                    <div class="featured-service-image">
+
+                                        <?php if ($serviceImage): ?>
+
+                                            <img
+                                                src="<?= htmlspecialchars($serviceImage, ENT_QUOTES, 'UTF-8') ?>"
+                                                alt="<?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>"
+                                                loading="lazy"
+                                                decoding="async"
+                                            >
+
+                                        <?php else: ?>
+
+                                            <div class="service-image-placeholder">
+                                                <i class="bi bi-tools"></i>
+                                            </div>
+
+                                        <?php endif; ?>
+
                                     </div>
 
-                                <?php endif; ?>
 
-                            </div>
+                                    <div class="featured-service-content">
 
-                            <div class="featured-service-content">
-
-                                <span class="featured-service-category">
-                                    <?= htmlspecialchars($service['subcategory_name'] ?? 'Service', ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-
-                                <h4>
-                                    <?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>
-                                </h4>
-
-                                <div class="featured-service-provider">
-                                    <i class="bi bi-person-circle"></i>
-
-                                    <span>
-                                        <?= htmlspecialchars($providerName, ENT_QUOTES, 'UTF-8') ?>
-                                    </span>
-                                </div>
-
-                                <?php if (!empty($service['review_count'])): ?>
-
-                                    <div class="featured-service-rating">
-                                        <i class="bi bi-star-fill"></i>
-
-                                        <strong>
-                                            <?= htmlspecialchars((string) $service['average_rating'], ENT_QUOTES, 'UTF-8') ?>
-                                        </strong>
-
-                                        <span>
-                                            (<?= (int) $service['review_count'] ?> reviews)
+                                        <span class="featured-service-category">
+                                            <?= htmlspecialchars($service['subcategory_name'] ?? 'Service', ENT_QUOTES, 'UTF-8') ?>
                                         </span>
+
+                                        <h4>
+                                            <?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>
+                                        </h4>
+
+                                        <div class="featured-service-provider">
+                                            <i class="bi bi-person-circle"></i>
+
+                                            <span>
+                                                <?= htmlspecialchars($providerName, ENT_QUOTES, 'UTF-8') ?>
+                                            </span>
+                                        </div>
+
+
+                                        <?php if (!empty($service['review_count'])): ?>
+
+                                            <div class="featured-service-rating">
+                                                <i class="bi bi-star-fill"></i>
+
+                                                <strong>
+                                                    <?= htmlspecialchars((string) $service['average_rating'], ENT_QUOTES, 'UTF-8') ?>
+                                                </strong>
+
+                                                <span>
+                                                    (<?= (int) $service['review_count'] ?> reviews)
+                                                </span>
+                                            </div>
+
+                                        <?php else: ?>
+
+                                            <div class="featured-service-rating no-rating">
+                                                <i class="bi bi-star"></i>
+                                                <span>New service</span>
+                                            </div>
+
+                                        <?php endif; ?>
+
+
+                                        <div class="featured-service-footer">
+                                            <strong>
+                                                <?= htmlspecialchars($priceLabel, ENT_QUOTES, 'UTF-8') ?>
+                                            </strong>
+
+                                            <span class="featured-service-arrow">
+                                                <i class="bi bi-arrow-right"></i>
+                                            </span>
+                                        </div>
+
                                     </div>
 
-                                <?php else: ?>
-
-                                    <div class="featured-service-rating no-rating">
-                                        <i class="bi bi-star"></i>
-                                        <span>New service</span>
-                                    </div>
-
-                                <?php endif; ?>
-
-                                <div class="featured-service-footer">
-                                    <strong>
-                                        <?= htmlspecialchars($priceLabel, ENT_QUOTES, 'UTF-8') ?>
-                                    </strong>
-
-                                    <span class="featured-service-arrow">
-                                        <i class="bi bi-arrow-right"></i>
-                                    </span>
-                                </div>
+                                </a>
 
                             </div>
 
-                        </a>
+                        <?php endforeach; ?>
+
                     </div>
 
-                <?php endforeach; ?>
-
-            <?php else: ?>
-
-                <div class="col-12">
-                    <div class="featured-services-empty">
-                        <i class="bi bi-search"></i>
-
-                        <h4>Services are coming soon</h4>
-
-                        <p>
-                            We are working on bringing more
-                            local professionals to Servora.
-                        </p>
-                    </div>
                 </div>
 
-            <?php endif; ?>
 
-        </div>
+                <!-- RIGHT SCROLL BUTTON -->
+                <button
+                    type="button"
+                    class="featured-scroll-btn featured-scroll-next"
+                    id="popularServicesNext"
+                    aria-label="Scroll services right"
+                >
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+            </div>
+
+        <?php else: ?>
+
+            <div class="featured-services-empty">
+                <i class="bi bi-search"></i>
+
+                <h4>Services are coming soon</h4>
+
+                <p>
+                    We are working on bringing more
+                    local professionals to Servora.
+                </p>
+            </div>
+
+        <?php endif; ?>
+
     </div>
 </section>
 
@@ -744,90 +771,180 @@
 
 
 <!-- =========================================================
-     8. CONTACT FORM AJAX
+     8. HOMEPAGE JAVASCRIPT
 ========================================================= -->
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    /* =====================================================
+       1. CONTACT FORM AJAX
+    ===================================================== */
 
     const contactForm = document.getElementById('contactForm');
     const messageBox = document.getElementById('contactFormMessage');
     const submitButton = document.getElementById('contactSubmitButton');
 
-    // Contact form elements may not exist on every page.
-    if (!contactForm || !messageBox || !submitButton) {
-        return;
-    }
+    if (contactForm && messageBox && submitButton) {
 
-    contactForm.addEventListener('submit', async function (event) {
+        contactForm.addEventListener('submit', async function (event) {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        if (!contactForm.checkValidity()) {
-            contactForm.reportValidity();
-            return;
-        }
-
-        const originalButtonContent = submitButton.innerHTML;
-        const formData = new FormData(contactForm);
-
-        messageBox.className = 'alert alert-info';
-        messageBox.textContent = 'Sending your message...';
-
-        submitButton.disabled = true;
-        submitButton.innerHTML = 'Sending...';
-
-        try {
-
-            const response = await fetch(contactForm.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            });
-
-            let result;
-
-            try {
-                result = await response.json();
-            } catch (jsonError) {
-                throw new Error('Invalid server response.');
-            }
-
-            if (!response.ok || !result.success) {
-
-                messageBox.className = 'alert alert-danger';
-
-                messageBox.textContent = result.message
-                    || 'Unable to send your message. Please try again.';
-
+            if (!contactForm.checkValidity()) {
+                contactForm.reportValidity();
                 return;
             }
 
-            messageBox.className = 'alert alert-success';
+            const originalButtonContent = submitButton.innerHTML;
+            const formData = new FormData(contactForm);
 
-            messageBox.textContent = result.message
-                || 'Thank you! Your message has been sent successfully.';
+            messageBox.className = 'alert alert-info';
+            messageBox.textContent = 'Sending your message...';
 
-            contactForm.reset();
+            submitButton.disabled = true;
+            submitButton.innerHTML = 'Sending...';
 
-        } catch (error) {
+            try {
 
-            messageBox.className = 'alert alert-danger';
+                const response = await fetch(contactForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
 
-            messageBox.textContent =
-                'Something went wrong. Please try again.';
+                let result;
 
-        } finally {
+                try {
+                    result = await response.json();
+                } catch (jsonError) {
+                    throw new Error('Invalid server response.');
+                }
 
-            submitButton.disabled = false;
-            submitButton.innerHTML = originalButtonContent;
+                if (!response.ok || !result.success) {
+
+                    messageBox.className = 'alert alert-danger';
+
+                    messageBox.textContent = result.message
+                        || 'Unable to send your message. Please try again.';
+
+                    return;
+                }
+
+                messageBox.className = 'alert alert-success';
+
+                messageBox.textContent = result.message
+                    || 'Thank you! Your message has been sent successfully.';
+
+                contactForm.reset();
+
+            } catch (error) {
+
+                messageBox.className = 'alert alert-danger';
+
+                messageBox.textContent =
+                    'Something went wrong. Please try again.';
+
+            } finally {
+
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonContent;
+
+            }
+
+        });
+
+    }
+
+
+    /* =====================================================
+       2. POPULAR SERVICES HORIZONTAL SCROLL
+    ===================================================== */
+
+    const viewport = document.getElementById('popularServicesViewport');
+    const track = document.getElementById('popularServicesTrack');
+
+    const prevButton = document.getElementById('popularServicesPrev');
+    const nextButton = document.getElementById('popularServicesNext');
+
+    if (viewport && track && prevButton && nextButton) {
+
+        function updateScrollButtons() {
+
+            const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+            const currentScroll = viewport.scrollLeft;
+
+            // Disable left arrow at the beginning.
+            prevButton.disabled = currentScroll <= 2;
+
+            // Disable right arrow at the end.
+            nextButton.disabled = currentScroll >= maxScroll - 2;
+
+            // Keep both buttons visible whenever service cards exist.
+            prevButton.style.display = 'flex';
+            nextButton.style.display = 'flex';
+        }
+
+
+        function getScrollAmount() {
+
+            const firstCard = track.querySelector(':scope > div');
+
+            if (!firstCard) {
+                return viewport.clientWidth;
+            }
+
+            // Include the card width and its horizontal spacing.
+            const cardWidth = firstCard.getBoundingClientRect().width;
+
+            return cardWidth;
+        }
+
+
+        function scrollServices(direction) {
+
+            const amount = getScrollAmount();
+
+            viewport.scrollBy({
+                left: direction * amount,
+                behavior: 'smooth'
+            });
 
         }
 
-    });
+
+        // Scroll left.
+        prevButton.addEventListener('click', function () {
+            scrollServices(-1);
+        });
+
+
+        // Scroll right.
+        nextButton.addEventListener('click', function () {
+            scrollServices(1);
+        });
+
+
+        // Update button states while scrolling.
+        viewport.addEventListener('scroll', updateScrollButtons, {
+            passive: true
+        });
+
+
+        // Recalculate after window resizing.
+        window.addEventListener('resize', updateScrollButtons);
+
+
+        // Recalculate after images and layout have loaded.
+        window.addEventListener('load', updateScrollButtons);
+
+
+        // Initial button state.
+        updateScrollButtons();
+
+    }
 
 });
 </script>
@@ -835,7 +952,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <!-- =========================================================
      9. FOOTER
-     IMPORTANT: INCLUDE ONLY ONCE, AT THE VERY END
+     INCLUDE ONLY ONCE, AT THE VERY END
 ========================================================= -->
-
 <?php include APP_ROOT . '/app/views/layouts/footer.php'; ?>

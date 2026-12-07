@@ -1,4 +1,3 @@
-
 /* ==========================================================
    SERVORA HOMEPAGE - POPULAR SERVICES
    Homepage only. Dashboard and services listing are untouched.
@@ -67,8 +66,49 @@
     white-space: nowrap;
 }
 
-/* ---------------- HORIZONTAL SERVICE TRACK ---------------- */
+/* ==========================================================
+   POPULAR SERVICES CAROUSEL
+========================================================== */
 
+/* Main row: left arrow, viewport, right arrow */
+.homepage-guest-services .featured-services-carousel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    position: relative;
+}
+
+/* ---------------- CARDS VIEWPORT ---------------- */
+
+/* IMPORTANT:
+   This is the ONLY element that should scroll horizontally.
+*/
+.homepage-guest-services .featured-services-viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 6px 3px 12px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.homepage-guest-services .featured-services-viewport::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* ---------------- SERVICE TRACK ---------------- */
+
+/* The track must NOT have overflow-x:auto.
+   The viewport above handles all horizontal scrolling.
+*/
 .homepage-guest-services .featured-services-track {
     display: flex !important;
     flex-direction: row !important;
@@ -76,48 +116,18 @@
     align-items: stretch;
 
     width: 100%;
-    max-width: 100%;
+    min-width: 100%;
+    max-width: none;
 
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
+    overflow: visible !important;
 
     gap: 20px;
 
     margin: 0 !important;
-    padding: 6px 3px 12px !important;
-
-    /* Optimized scrolling for the infinite carousel */
-    scroll-behavior: auto !important;
-    scroll-snap-type: none !important;
-    scroll-padding: 0;
-  overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-
-
-    /* Hide scrollbar */
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
+    padding: 0 !important;
 }
 
-/* Hide scrollbar in Chrome, Edge and Safari */
-
-.homepage-guest-services .featured-services-track::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    background: transparent !important;
-}
-
-.homepage-guest-services .featured-services-track::-webkit-scrollbar-track {
-    display: none !important;
-}
-
-.homepage-guest-services .featured-services-track::-webkit-scrollbar-thumb {
-    display: none !important;
-}
-
-/* Keep service cards in one row */
-
+/* Four cards visible on desktop */
 .homepage-guest-services .featured-services-track > [class*="col-"] {
     float: none !important;
 
@@ -131,6 +141,59 @@
     margin: 0 !important;
 
     display: flex;
+}
+
+/* ---------------- SIDE NAVIGATION BUTTONS ---------------- */
+
+.homepage-guest-services .featured-services-carousel .featured-scroll-btn {
+    position: relative;
+    z-index: 5;
+
+    display: flex !important;
+    visibility: visible !important;
+
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 50%;
+
+    background: #FFFFFF;
+    color: #0E1A30;
+
+    font-size: 18px;
+    cursor: pointer;
+
+    box-shadow: 0 4px 14px rgba(14, 26, 48, .10);
+
+    transition:
+        background .25s ease,
+        color .25s ease,
+        border-color .25s ease,
+        transform .25s ease,
+        opacity .25s ease;
+}
+
+.homepage-guest-services .featured-services-carousel .featured-scroll-btn:not(:disabled):hover {
+    background: #D21216;
+    color: #FFFFFF;
+    border-color: #D21216;
+    transform: scale(1.08);
+}
+
+.homepage-guest-services .featured-services-carousel .featured-scroll-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.homepage-guest-services .featured-services-carousel .featured-scroll-btn:focus-visible {
+    outline: 3px solid rgba(210, 18, 22, .25);
+    outline-offset: 3px;
 }
 
 /* ---------------- SERVICE CARD ---------------- */
@@ -173,8 +236,7 @@
     box-shadow: 0 13px 28px rgba(14, 26, 48, .12);
 }
 
-/* Remove blue underlines from every card element */
-
+/* Remove underlines from card elements */
 .homepage-guest-services .featured-service-card *,
 .homepage-guest-services .featured-service-card *::before,
 .homepage-guest-services .featured-service-card *::after {
@@ -208,8 +270,7 @@
     transition: transform .3s ease;
 }
 
-.homepage-guest-services .featured-service-card:hover
-.featured-service-image img {
+.homepage-guest-services .featured-service-card:hover .featured-service-image img {
     transform: scale(1.04);
 }
 
@@ -289,7 +350,7 @@
     color: #0E1A30 !important;
 }
 
-/* ---------------- PRICE AND ARROW ---------------- */
+/* ---------------- PRICE AND CARD ARROW ---------------- */
 
 .homepage-guest-services .featured-service-footer {
     display: flex;
@@ -327,8 +388,7 @@
     transition: background .2s ease, color .2s ease;
 }
 
-.homepage-guest-services .featured-service-card:hover
-.featured-service-arrow {
+.homepage-guest-services .featured-service-card:hover .featured-service-arrow {
     background: #D21216;
     color: #FFFFFF !important;
 }
@@ -358,9 +418,13 @@
     margin-top: 12px;
 }
 
-/* ---------------- TABLET ---------------- */
+/* ==========================================================
+   RESPONSIVE DESIGN
+========================================================== */
 
+/* Tablet and smaller desktop */
 @media (max-width: 1199.98px) {
+
     .homepage-guest-services .featured-services-track > [class*="col-"] {
         flex-basis: calc((100% - 20px) / 2) !important;
         width: calc((100% - 20px) / 2) !important;
@@ -374,9 +438,9 @@
     }
 }
 
-/* ---------------- MOBILE ---------------- */
-
+/* Mobile and small tablets */
 @media (max-width: 767.98px) {
+
     .homepage-guest-services {
         padding: 42px 0 48px;
     }
@@ -395,6 +459,17 @@
         font-size: 29px;
     }
 
+    .homepage-guest-services .featured-services-carousel {
+        gap: 7px;
+    }
+
+    .homepage-guest-services .featured-services-carousel .featured-scroll-btn {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
     .homepage-guest-services .featured-service-image {
         height: 150px;
         min-height: 150px;
@@ -402,9 +477,9 @@
     }
 }
 
-/* ---------------- SMALL MOBILE ---------------- */
-
+/* Small mobile */
 @media (max-width: 575.98px) {
+
     .homepage-guest-services > .container {
         width: calc(100% - 24px);
     }

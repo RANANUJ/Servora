@@ -11,80 +11,91 @@ class ContactController extends Controller
         );
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
             $this->sendResponse(
                 false,
                 'Invalid request method.',
                 405,
                 $isAjax
             );
+
             return;
         }
 
-        // Verify CSRF token
+        // Verify CSRF token.
         $submittedToken = trim(
             (string) ($_POST['csrf_token'] ?? '')
         );
 
         if (!Csrf::verify($submittedToken)) {
+
             $this->sendResponse(
                 false,
                 'Invalid request. Please refresh and try again.',
                 403,
                 $isAjax
             );
+
             return;
         }
 
-        // Get form values
+        // Get submitted values.
         $name = trim($_POST['name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $subject = trim($_POST['subject'] ?? '');
         $message = trim($_POST['message'] ?? '');
 
-        // Required fields
+        // Required field validation.
         if (
             $name === '' ||
             $email === '' ||
             $subject === '' ||
             $message === ''
         ) {
+
             $this->sendResponse(
                 false,
                 'Please fill in all contact form fields.',
                 422,
                 $isAjax
             );
+
             return;
         }
 
-        // Length validation
+        // Length validation.
         if (
             strlen($name) > 120 ||
             strlen($email) > 190 ||
             strlen($subject) > 180 ||
             strlen($message) > 10000
         ) {
+
             $this->sendResponse(
                 false,
                 'One or more fields exceed the allowed length.',
                 422,
                 $isAjax
             );
+
             return;
         }
 
-        // Email validation
+        // Email validation.
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
             $this->sendResponse(
                 false,
                 'Please enter a valid email address.',
                 422,
                 $isAjax
             );
+
             return;
         }
 
         try {
+
             $contactModel = new ContactMessage();
 
             $saved = $contactModel->create([
@@ -95,12 +106,14 @@ class ContactController extends Controller
             ]);
 
             if ($saved) {
+
                 $this->sendResponse(
                     true,
                     'Thank you! Your message has been sent successfully.',
                     200,
                     $isAjax
                 );
+
                 return;
             }
 
@@ -112,6 +125,7 @@ class ContactController extends Controller
             );
 
         } catch (Exception $e) {
+
             error_log('Contact form error: ' . $e->getMessage());
 
             $this->sendResponse(
@@ -120,11 +134,13 @@ class ContactController extends Controller
                 500,
                 $isAjax
             );
+
         }
     }
 
+
     /**
-     * Send JSON for AJAX requests or redirect for normal requests.
+     * Send JSON for AJAX or redirect for normal requests.
      */
     private function sendResponse(
         $success,
@@ -132,7 +148,9 @@ class ContactController extends Controller
         $statusCode = 200,
         $isAjax = false
     ) {
+
         if ($isAjax) {
+
             http_response_code($statusCode);
 
             header('Content-Type: application/json; charset=utf-8');
@@ -146,11 +164,15 @@ class ContactController extends Controller
         }
 
         if ($success) {
+
             $_SESSION['success'] = $message;
+
         } else {
+
             $_SESSION['error'] = $message;
+
         }
 
-        $this->redirect(APP_URL . '/#contact');
+        $this->redirect(APP_URL . '/contact');
     }
 }

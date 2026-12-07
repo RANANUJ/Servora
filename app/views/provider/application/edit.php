@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -60,6 +59,7 @@ $rejectionReason = $provider['rejection_reason']
     ?? 'No rejection reason was provided.';
 
 $csrfToken = $csrfToken ?? Csrf::token();
+$locationSelection = $locationSelection ?? ['state_id' => 0, 'district_id' => 0, 'post_office_id' => 0];
 
 require APP_ROOT . '/app/views/layouts/header.php';
 
@@ -247,6 +247,9 @@ require APP_ROOT . '/app/views/layouts/header.php';
 
         .form-actions {
             flex-direction: column-reverse;
+        }
+    }
+</style>
         }
 
         .form-actions a,
@@ -463,72 +466,43 @@ require APP_ROOT . '/app/views/layouts/header.php';
 
                     </div>
 
-                    <div class="row">
+                    <div class="mb-4 location-picker" id="providerLocationPicker"
+                         data-state-id="<?= (int) $locationSelection['state_id'] ?>"
+                         data-district-id="<?= (int) $locationSelection['district_id'] ?>"
+                         data-post-office-id="<?= (int) $locationSelection['post_office_id'] ?>">
 
-                        <!-- CITY -->
-                        <div class="col-md-6 mb-4">
-
-                            <label for="city" class="form-label">
-                                City
-                                <span class="required-star">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="city"
-                                id="city"
-                                class="form-control"
-                                value="<?= applicationEscape($city) ?>"
-                                placeholder="Enter city"
-                                required
-                            >
-
+                        <div class="mb-4">
+                            <label for="locationState" class="form-label">State <span class="required-star">*</span></label>
+                            <input type="search" id="locationStateSearch" class="form-control mb-2" placeholder="Search state..." autocomplete="off">
+                            <select name="state_id" id="locationState" class="form-select" required>
+                                <option value="">Loading states...</option>
+                            </select>
                         </div>
 
-                        <!-- STATE -->
-                        <div class="col-md-6 mb-4">
-
-                            <label for="state" class="form-label">
-                                State
-                                <span class="required-star">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="state"
-                                id="state"
-                                class="form-control"
-                                value="<?= applicationEscape($state) ?>"
-                                placeholder="Enter state"
-                                required
-                            >
-
+                        <div class="mb-4">
+                            <label for="locationDistrict" class="form-label">District <span class="required-star">*</span></label>
+                            <input type="search" id="locationDistrictSearch" class="form-control mb-2" placeholder="Search district..." autocomplete="off" disabled>
+                            <select name="district_id" id="locationDistrict" class="form-select" required disabled>
+                                <option value="">Select a state first</option>
+                            </select>
                         </div>
 
-                    </div>
+                        <div class="mb-4">
+                            <label for="locationPostOffice" class="form-label">City / Area / Post Office <span class="required-star">*</span></label>
+                            <input type="search" id="locationPostOfficeSearch" class="form-control mb-2" placeholder="Search city, area or post office..." autocomplete="off" disabled>
+                            <select name="post_office_id" id="locationPostOffice" class="form-select" required disabled>
+                                <option value="">Select a district first</option>
+                            </select>
+                            <div class="form-hint">Choose the relevant post office or area. The matching PIN code will be filled automatically.</div>
+                        </div>
 
-                    <!-- PINCODE -->
-                    <div class="mb-4">
-
-                        <label for="pincode" class="form-label">
-                            Pincode
-                            <span class="required-star">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            name="pincode"
-                            id="pincode"
-                            class="form-control"
-                            maxlength="6"
-                            minlength="6"
-                            pattern="[0-9]{6}"
-                            inputmode="numeric"
-                            value="<?= applicationEscape($pincode) ?>"
-                            placeholder="Enter 6-digit pincode"
-                            required
-                        >
-
+                        <div class="mb-4">
+                            <label for="locationPincode" class="form-label">PIN Code</label>
+                            <input type="text" id="locationPincode" class="form-control" value="<?= applicationEscape($pincode) ?>" readonly placeholder="Auto-filled from selected area">
+                        </div>
+                                                <input type="hidden" name="city" id="locationCityValue" value="<?= applicationEscape($city) ?>">
+                        <input type="hidden" name="state" id="locationStateValue" value="<?= applicationEscape($state) ?>">
+                        <input type="hidden" name="pincode" id="locationPincodeValue" value="<?= applicationEscape($pincode) ?>">
                     </div>
 
                     <!-- RESUBMISSION EXPLANATION -->
@@ -609,11 +583,278 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
+    const picker = document.getElementById('providerLocationPicker');
+    const stateSelect = document.getElementById('locationState');
+    const districtSelect = document.getElementById('locationDistrict');
+    const officeSelect = document.getElementById('locationPostOffice');
+    const stateSearch = document.getElementById('locationStateSearch');
+    const districtSearch = document.getElementById('locationDistrictSearch');
+    const officeSearch = document.getElementById('locationPostOfficeSearch');
+    const pinDisplay = document.getElementById('locationPincode');
+    const cityValue = document.getElementById('locationCityValue');
+    const stateValue = document.getElementById('locationStateValue');
+    const pinValue = document.getElementById('locationPincodeValue');
+
+    const initial = {
+        state: picker.dataset.stateId,
+        district: picker.dataset.districtId,
+        office: picker.dataset.postOfficeId
+    };
+
+    function resetSelect(select, text) {
+        select.innerHTML = '';
+
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = text;
+
+        select.appendChild(option);
+    }
+
+    function fillSelect(select, rows, placeholder, label) {
+        resetSelect(select, placeholder);
+
+        rows.forEach(row => {
+            const option = document.createElement('option');
+
+            option.value = row.id;
+            option.textContent = label(row);
+
+            if (row.name) {
+                option.dataset.name = row.name;
+            }
+
+            if (row.pincode) {
+                option.dataset.pincode = row.pincode;
+            }
+
+            select.appendChild(option);
+        });
+    }
+
+    async function loadRows(url) {
+        const response = await fetch(url, {
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || 'Unable to load locations.'
+            );
+        }
+
+        return result.data || [];
+    }
+
+    function searchOptions(input, select) {
+        input.addEventListener('input', function () {
+            const term = this.value.toLowerCase().trim();
+
+            Array.from(select.options).forEach((option, index) => {
+                option.hidden =
+                    index > 0 &&
+                    term !== '' &&
+                    !option.textContent.toLowerCase().includes(term);
+            });
+        });
+    }
+
+    searchOptions(stateSearch, stateSelect);
+    searchOptions(districtSearch, districtSelect);
+    searchOptions(officeSearch, officeSelect);
+
+    async function loadInitialLocation() {
+        try {
+            const states = await loadRows(
+                '<?= APP_URL ?>/locations/states'
+            );
+
+            fillSelect(
+                stateSelect,
+                states,
+                'Select State',
+                row => row.name
+            );
+
+            if (!initial.state) {
+                return;
+            }
+
+            stateSelect.value = initial.state;
+
+            await loadDistricts(initial.district);
+            await loadPostOffices(initial.office);
+
+        } catch (error) {
+            resetSelect(
+                stateSelect,
+                'Unable to load states. Refresh the page.'
+            );
+
+            console.error(error);
+        }
+    }
+
+    async function loadDistricts(selectedId) {
+        resetSelect(
+            districtSelect,
+            'Loading districts...'
+        );
+
+        resetSelect(
+            officeSelect,
+            'Select a district first'
+        );
+
+        districtSelect.disabled = true;
+        officeSelect.disabled = true;
+        districtSearch.disabled = true;
+        officeSearch.disabled = true;
+
+        if (!stateSelect.value) {
+            return;
+        }
+
+        const rows = await loadRows(
+            '<?= APP_URL ?>/locations/districts?state_id=' +
+            encodeURIComponent(stateSelect.value)
+        );
+
+        fillSelect(
+            districtSelect,
+            rows,
+            'Select District',
+            row => row.name
+        );
+
+        districtSelect.disabled = false;
+        districtSearch.disabled = false;
+
+        if (selectedId) {
+            districtSelect.value = selectedId;
+        }
+
+        stateValue.value =
+            stateSelect.selectedOptions[0].textContent;
+    }
+
+    async function loadPostOffices(selectedId) {
+        resetSelect(
+            officeSelect,
+            'Loading areas and post offices...'
+        );
+
+        officeSelect.disabled = true;
+        officeSearch.disabled = true;
+
+        if (!districtSelect.value) {
+            return;
+        }
+
+        const rows = await loadRows(
+            '<?= APP_URL ?>/locations/post-offices?district_id=' +
+            encodeURIComponent(districtSelect.value)
+        );
+
+        fillSelect(
+            officeSelect,
+            rows,
+            'Select City / Area / Post Office',
+            row => row.name + ' — ' + row.pincode
+        );
+
+        officeSelect.disabled = false;
+        officeSearch.disabled = false;
+
+        if (selectedId) {
+            officeSelect.value = selectedId;
+        }
+
+        updateSelectedOffice();
+    }
+
+    function updateSelectedOffice() {
+        const option = officeSelect.selectedOptions[0];
+
+        if (!option || !option.value) {
+            cityValue.value = '';
+            pinValue.value = '';
+            pinDisplay.value = '';
+
+            return;
+        }
+
+        cityValue.value =
+            option.dataset.name ||
+            option.textContent.split(' — ')[0];
+
+        stateValue.value =
+            stateSelect.selectedOptions[0].textContent;
+
+        pinValue.value = option.dataset.pincode || '';
+        pinDisplay.value = pinValue.value;
+    }
+
+    stateSelect.addEventListener('change', async function () {
+        cityValue.value = '';
+        stateValue.value = '';
+        pinValue.value = '';
+        pinDisplay.value = '';
+
+        try {
+            await loadDistricts();
+        } catch (error) {
+            console.error(error);
+        }
+    });
+
+    districtSelect.addEventListener('change', async function () {
+        cityValue.value = '';
+        pinValue.value = '';
+        pinDisplay.value = '';
+
+        try {
+            await loadPostOffices();
+        } catch (error) {
+            console.error(error);
+        }
+    });
+
+    officeSelect.addEventListener(
+        'change',
+        updateSelectedOffice
+    );
+
+    loadInitialLocation();
+
     form.addEventListener('submit', function (event) {
+
+        updateSelectedOffice();
+
+        if (
+            !stateSelect.value ||
+            !districtSelect.value ||
+            !officeSelect.value ||
+            !pinValue.value
+        ) {
+            event.preventDefault();
+
+            alert(
+                'Please select your state, district and city/area from the location lists.'
+            );
+
+            return;
+        }
 
         if (!form.checkValidity()) {
             event.preventDefault();
             form.reportValidity();
+
             return;
         }
 

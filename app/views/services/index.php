@@ -348,179 +348,114 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
 /* SEARCH */
 
-.sv-search-category-section {
-    background: #fff;
-    border: 1px solid #eceef2;
-    border-radius: 15px;
-    padding: 12px 16px 7px;
-    margin-bottom: 15px;
-    box-shadow: 0 4px 16px rgba(14, 26, 48, .04);
-}
 
-.sv-search-box {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    box-shadow: none;
-}
+/* COMPACT SEARCH IN SERVICES HEADING ROW */
 
-.sv-search-form {
+.sv-services-header {
     display: grid;
-    grid-template-columns: 1.4fr 1fr auto;
-    gap: 9px;
+    grid-template-columns: auto minmax(220px, 1fr) auto;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 16px;
 }
 
-.sv-search-field {
+.sv-results-title {
+    margin: 0;
+    color: #0E1A30;
+    font-size: 19px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.sv-results-title span {
+    margin-left: 4px;
+    color: #8b93a0;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.sv-compact-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) auto;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.sv-compact-search-field {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 7px;
     min-width: 0;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid #edf0f4;
-    border-radius: 9px;
-    background: #f7f8fa;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #e5e8ed;
+    border-radius: 8px;
+    background: #fff;
 }
 
-.sv-search-field:focus-within {
-    background: #fff;
+.sv-compact-search-field:focus-within {
     border-color: #d21216;
     box-shadow: 0 0 0 3px rgba(210, 18, 22, .06);
 }
 
-.sv-search-field i {
+.sv-compact-search-field i {
+    flex-shrink: 0;
     color: #929aa8;
-    font-size: 15px;
+    font-size: 13px;
 }
 
-.sv-search-field input {
+.sv-compact-search-field input {
     width: 100%;
     min-width: 0;
     border: 0;
     outline: 0;
     background: transparent;
     color: #0E1A30;
-    font-size: 12px;
+    font-size: 11px;
 }
 
-.sv-search-field input::placeholder {
+.sv-compact-search-field input::placeholder {
     color: #9ba3af;
 }
 
-.sv-search-submit {
-    height: 40px;
-    padding: 0 22px;
+.sv-compact-search-button {
+    height: 38px;
+    padding: 0 15px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 8px;
     background: #d21216;
     color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    transition: .2s ease;
-}
-
-.sv-search-submit:hover {
-    background: #b90e12;
-}
-
-/* CATEGORY NAVIGATION */
-
-.sv-category-navigation {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    width: 100%;
-    margin-top: 9px;
-    padding-top: 9px;
-    border-top: 1px solid #f0f1f4;
-}
-
-.sv-category-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 31px;
-    width: 31px;
-    height: 31px;
-    border: 1px solid #e9ecf1;
-    border-radius: 50%;
-    background: #f7f8fa;
-    color: #d21216;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.sv-category-arrow:hover {
-    background: #d21216;
-    border-color: #d21216;
-    color: #fff;
-}
-
-.sv-category-strip {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    gap: 7px;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 4px 2px 8px;
-    scrollbar-width: thin;
-    scrollbar-color: #d21216 #eeeeee;
-    scroll-behavior: smooth;
-    cursor: grab;
-    -webkit-overflow-scrolling: touch;
-}
-
-.sv-category-strip::-webkit-scrollbar {
-    height: 4px;
-}
-
-.sv-category-strip::-webkit-scrollbar-track {
-    background: #eeeeee;
-}
-
-.sv-category-strip::-webkit-scrollbar-thumb {
-    background: #d21216;
-    border-radius: 10px;
-}
-
-.sv-category-strip.is-dragging {
-    cursor: grabbing;
-    scroll-behavior: auto;
-    user-select: none;
-}
-
-.sv-category-pill {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 33px;
-    padding: 0 13px;
-    border: 1px solid #e9ecf1;
-    border-radius: 999px;
-    background: #f7f8fa;
-    color: #687284;
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
-    cursor: pointer;
     transition: .2s ease;
 }
 
-.sv-category-pill:hover {
-    background: #fff1f1;
-    border-color: #d21216;
-    color: #d21216;
+.sv-compact-search-button:hover {
+    background: #b90e12;
 }
 
-.sv-category-pill.active {
-    background: #d21216;
-    border-color: #d21216;
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(210, 18, 22, .12);
+.sv-sort {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8a92a0;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.sv-sort select {
+    height: 33px;
+    max-width: 145px;
+    padding: 0 9px;
+    border: 1px solid #e8ebf0;
+    border-radius: 8px;
+    background: #fff;
+    color: #4d586a;
+    font-size: 10px;
+    font-weight: 600;
+    outline: none;
 }
 
 /* MAIN LISTING */
@@ -1102,6 +1037,7 @@ $categoryName = $category['name'] ?? 'Explore Services';
         padding: 0 7px;
         font-size: 9px;
     }
+    
 }
 
 /* VERY SMALL MOBILE */
@@ -1133,6 +1069,410 @@ $categoryName = $category['name'] ?? 'Explore Services';
     .sv-sort select {
         max-width: 125px;
     }
+
+
+@media (max-width: 1000px) {
+    .sv-services-header {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .sv-compact-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .sv-sort {
+        justify-self: end;
+    }
+}
+
+@media (max-width: 650px) {
+    .sv-services-header {
+        grid-template-columns: 1fr auto;
+        gap: 12px 8px;
+    }
+
+    .sv-results-title {
+        font-size: 17px;
+    }
+
+    .sv-compact-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+    }
+
+    .sv-compact-search-field {
+        height: 38px;
+    }
+
+    .sv-compact-search-button {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .sv-sort {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .sv-compact-search {
+        grid-template-columns: 1fr;
+    }
+
+    .sv-compact-search-button {
+        grid-column: 1;
+    }
+
+    .sv-sort select {
+        max-width: 115px;
+    }
+}
+
+}
+
+/* =========================================
+   PREMIUM SERVICES HEADER ROW
+========================================= */
+
+.sv-services-header {
+    display: grid;
+    grid-template-columns: auto minmax(280px, 1fr) auto;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    padding: 17px 20px;
+    margin-bottom: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E8EAF0;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(14, 26, 48, 0.045);
+}
+
+/* Services heading */
+
+.sv-results-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #0E1A30;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+}
+
+.sv-results-title span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 25px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: #FFF0EF;
+    color: #D21216;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+/* Compact search form */
+
+.sv-compact-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) auto;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.sv-compact-search-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 43px;
+    min-width: 0;
+    padding: 0 13px;
+    margin: 0;
+    background: #F8F9FB;
+    border: 1px solid #E8EAF0;
+    border-radius: 9px;
+    transition: border-color 0.2s ease, background 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.sv-compact-search-field:focus-within {
+    background: #FFFFFF;
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.08);
+}
+
+.sv-compact-search-field i {
+    flex-shrink: 0;
+    color: #8992A1;
+    font-size: 15px;
+}
+
+.sv-compact-search-field:focus-within i {
+    color: #D21216;
+}
+
+.sv-compact-search-field input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #0E1A30;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.sv-compact-search-field input::placeholder {
+    color: #9AA2AE;
+    font-weight: 400;
+}
+
+/* Search button */
+
+.sv-compact-search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 43px;
+    padding: 0 19px;
+    border: 1px solid #D21216;
+    border-radius: 9px;
+    background: #D21216;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(210, 18, 22, 0.13);
+    transition: background 0.2s ease, transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.sv-compact-search-button:hover {
+    background: #B90F13;
+    border-color: #B90F13;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(210, 18, 22, 0.2);
+}
+
+.sv-compact-search-button i {
+    font-size: 14px;
+}
+
+/* Sort dropdown */
+
+.sv-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #737D8D;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sv-sort select {
+    height: 39px;
+    min-width: 125px;
+    padding: 0 27px 0 10px;
+    border: 1px solid #E8EAF0;
+    border-radius: 8px;
+    outline: none;
+    background-color: #F8F9FB;
+    color: #0E1A30;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sv-sort select:focus {
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.07);
+}
+
+/* Selected category information */
+
+#svSelectedCategoryText {
+    margin: 0 0 15px 2px !important;
+    color: #8992A1 !important;
+    font-size: 12px !important;
+    font-weight: 500;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1050px) {
+    .sv-services-header {
+        grid-template-columns: auto 1fr;
+        gap: 14px 18px;
+    }
+
+    .sv-compact-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .sv-sort {
+        justify-self: end;
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 650px) {
+    .sv-services-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px 8px;
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .sv-results-title {
+        font-size: 18px;
+        gap: 7px;
+    }
+
+    .sv-results-title span {
+        min-width: 24px;
+        height: 23px;
+        font-size: 11px;
+    }
+
+    .sv-sort {
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .sv-sort select {
+        min-width: 112px;
+        height: 36px;
+        font-size: 11px;
+    }
+
+    .sv-compact-search {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .sv-compact-search-field {
+        height: 40px;
+        padding: 0 10px;
+        gap: 7px;
+    }
+
+    .sv-compact-search-field input {
+        font-size: 12px;
+    }
+
+    .sv-compact-search-button {
+        grid-column: 1 / -1;
+        height: 40px;
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .sv-services-header {
+        padding: 12px;
+    }
+
+    .sv-compact-search {
+        grid-template-columns: 1fr;
+    }
+
+    .sv-compact-search-button {
+        grid-column: 1;
+    }
+
+    .sv-sort select {
+        min-width: 100px;
+        max-width: 110px;
+    }
+}
+
+/* Search field clear button */
+
+.sv-compact-search-field {
+    position: relative;
+}
+
+.sv-compact-search-field input {
+    flex: 1;
+    padding-right: 2px;
+}
+
+.sv-search-clear {
+    flex-shrink: 0;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #9AA2AE;
+    cursor: pointer;
+    font-size: 15px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.sv-search-clear:hover {
+    color: #D21216;
+    transform: scale(1.1);
+}
+
+.sv-search-clear[hidden] {
+    display: none !important;
+}
+
+/* Search validation message */
+
+.sv-search-validation-message {
+    grid-column: 1 / -1;
+    color: #D21216;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: -3px;
+}
+
+.sv-search-validation-message i {
+    margin-right: 4px;
+}
+
+.sv-compact-search-field.sv-search-invalid {
+    border-color: #D21216 !important;
+    background: #FFF7F7 !important;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.07);
 }
 
 
@@ -1143,99 +1483,6 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
         <!-- SEARCH AND CATEGORY SECTION -->
 
-        <div class="sv-search-category-section">
-
-            <div class="sv-search-box">
-
-                <form
-                    action="<?= APP_URL; ?>/services"
-                    method="GET"
-                    class="sv-search-form"
-                >
-
-                    <label class="sv-search-field">
-                        <i class="bi bi-search"></i>
-
-                        <input
-                            type="text"
-                            name="q"
-                            value="<?= $escape($searchQuery); ?>"
-                            placeholder="What service are you looking for?"
-                        >
-                    </label>
-
-                    <label class="sv-search-field">
-                        <i class="bi bi-geo-alt"></i>
-
-                        <input
-                            type="text"
-                            name="location"
-                            value="<?= $escape($searchLocation); ?>"
-                            placeholder="City or area"
-                        >
-                    </label>
-
-                    <button type="submit" class="sv-search-submit">
-                        Search
-                    </button>
-
-                </form>
-
-            </div>
-
-            <!-- HORIZONTAL CATEGORY NAVIGATION -->
-
-            <div class="sv-category-navigation">
-
-                <button
-                    type="button"
-                    class="sv-category-arrow"
-                    id="svCategoryLeft"
-                    aria-label="Scroll categories left"
-                >
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-
-                <div class="sv-category-strip" id="svCategoryStrip">
-
-                    <button
-                        type="button"
-                        class="sv-category-pill active"
-                        data-filter-main="all"
-                        data-filter-sub="all"
-                    >
-                        <i class="bi bi-grid"></i>
-                        All Services
-                    </button>
-
-                    <?php foreach ($horizontalSubcategories as $subcategory): ?>
-
-                        <button
-                            type="button"
-                            class="sv-category-pill"
-                            data-filter-main="<?= (int) $subcategory['parent_id']; ?>"
-                            data-filter-sub="<?= (int) $subcategory['id']; ?>"
-                        >
-                            <i class="bi bi-grid-1x2"></i>
-                            <?= $escape($subcategory['name']); ?>
-                        </button>
-
-                    <?php endforeach; ?>
-
-                </div>
-
-                <button
-                    type="button"
-                    class="sv-category-arrow"
-                    id="svCategoryRight"
-                    aria-label="Scroll categories right"
-                >
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-
-            </div>
-
-        </div>
 
         <!-- MAIN LISTING LAYOUT -->
 
@@ -1450,35 +1697,104 @@ $categoryName = $category['name'] ?? 'Explore Services';
 
             <div class="sv-results">
 
-                <div class="sv-results-toolbar">
+                
+<div class="sv-services-header">
 
-                    <div>
-                        <h2 class="sv-results-title">
-                            Services
-                            <span id="svVisibleCount">
-                                (<?= count($services); ?>)
-                            </span>
-                        </h2>
+    <!-- SERVICES HEADING -->
+    <h2 class="sv-results-title">
+        Services
+        <span id="svVisibleCount">
+            (<?= count($services); ?>)
+        </span>
+    </h2>
 
-                        <div
-                            id="svSelectedCategoryText"
-                            style="font-size:11px;color:#8992a1;margin-top:4px;"
-                        >
-                            Showing services in all categories
-                        </div>
-                    </div>
+    <!-- COMPACT SEARCH BAR -->
+    
+<form action="<?= APP_URL; ?>/services" method="GET" class="sv-compact-search" id="svCompactSearchForm">
 
-                    <label class="sv-sort">
-                        Sort
+    <label class="sv-compact-search-field">
+        <i class="bi bi-search"></i>
 
-                        <select id="svSortSelect">
-                            <option value="recommended">Recommended</option>
-                            <option value="price-low">Price: Low to high</option>
-                            <option value="rating-high">Top rated</option>
-                        </select>
-                    </label>
+        <input
+            type="text"
+            name="q"
+            id="svServiceSearch"
+            value="<?= $escape($searchQuery); ?>"
+            placeholder="What service do you need?"
+            maxlength="100"
+            autocomplete="off"
+        >
 
-                </div>
+        <button
+            type="button"
+            class="sv-search-clear"
+            data-clear-target="svServiceSearch"
+            aria-label="Clear service search"
+            title="Clear service"
+            hidden
+        >
+            <i class="bi bi-x-circle-fill"></i>
+        </button>
+    </label>
+
+    <label class="sv-compact-search-field">
+        <i class="bi bi-geo-alt"></i>
+
+        <input
+            type="text"
+            name="location"
+            id="svLocationSearch"
+            value="<?= $escape($searchLocation); ?>"
+            placeholder="Enter city or area"
+            maxlength="100"
+            autocomplete="off"
+        >
+
+        <button
+            type="button"
+            class="sv-search-clear"
+            data-clear-target="svLocationSearch"
+            aria-label="Clear location"
+            title="Clear location"
+            hidden
+        >
+            <i class="bi bi-x-circle-fill"></i>
+        </button>
+    </label>
+
+    <button type="submit" class="sv-compact-search-button">
+        <i class="bi bi-search"></i>
+        Search
+    </button>
+
+    <div class="sv-search-validation-message" id="svSearchValidationMessage" role="alert" hidden>
+        <i class="bi bi-exclamation-circle"></i>
+        Please enter the service you are looking for.
+    </div>
+
+</form>
+
+
+    <!-- SORTING -->
+    <label class="sv-sort">
+        Sort
+
+        <select id="svSortSelect">
+            <option value="recommended">Recommended</option>
+            <option value="price-low">Price: Low to high</option>
+            <option value="rating-high">Top rated</option>
+        </select>
+    </label>
+
+</div>
+
+<div
+    id="svSelectedCategoryText"
+    style="font-size:11px;color:#8992a1;margin-bottom:11px;"
+>
+    Showing services in all categories
+</div>
+
 
                 <!-- SERVICE CARDS -->
 
@@ -2348,6 +2664,96 @@ $categoryName = $category['name'] ?? 'Explore Services';
         initializeServicesFilters();
 
     }
+
+const searchForm = document.getElementById('svCompactSearchForm');
+const serviceInput = document.getElementById('svServiceSearch');
+const locationInput = document.getElementById('svLocationSearch');
+const validationMessage = document.getElementById('svSearchValidationMessage');
+
+if (searchForm && serviceInput && locationInput) {
+
+    // Show or hide the clear button according to field content.
+    function updateClearButton(input) {
+        const clearButton = document.querySelector(
+            '[data-clear-target="' + input.id + '"]'
+        );
+
+        if (clearButton) {
+            clearButton.hidden = input.value.length === 0;
+        }
+    }
+
+    // Initialize clear buttons and handle typing.
+    [serviceInput, locationInput].forEach(function (input) {
+
+        updateClearButton(input);
+
+        input.addEventListener('input', function () {
+            updateClearButton(input);
+
+            if (input === serviceInput && input.value.trim() !== '') {
+                serviceInput.closest('.sv-compact-search-field')
+                    .classList.remove('sv-search-invalid');
+
+                if (validationMessage) {
+                    validationMessage.hidden = true;
+                }
+            }
+        });
+    });
+
+    // Clear the complete field when the cross icon is clicked.
+    document.querySelectorAll('.sv-search-clear').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+            const targetId = button.getAttribute('data-clear-target');
+            const targetInput = document.getElementById(targetId);
+
+            if (!targetInput) return;
+
+            targetInput.value = '';
+            updateClearButton(targetInput);
+            targetInput.focus();
+
+            if (targetInput === serviceInput) {
+                serviceInput.closest('.sv-compact-search-field')
+                    .classList.remove('sv-search-invalid');
+
+                if (validationMessage) {
+                    validationMessage.hidden = true;
+                }
+            }
+        });
+    });
+
+    // Require a service whenever a location has been entered.
+    searchForm.addEventListener('submit', function (event) {
+
+        const service = serviceInput.value.trim();
+        const location = locationInput.value.trim();
+
+        if (location !== '' && service === '') {
+            event.preventDefault();
+
+            if (validationMessage) {
+                validationMessage.hidden = false;
+            }
+
+            serviceInput.closest('.sv-compact-search-field')
+                .classList.add('sv-search-invalid');
+
+            serviceInput.focus();
+            return;
+        }
+
+        serviceInput.closest('.sv-compact-search-field')
+            .classList.remove('sv-search-invalid');
+
+        if (validationMessage) {
+            validationMessage.hidden = true;
+        }
+    });
+}
 
 })();
 </script>
