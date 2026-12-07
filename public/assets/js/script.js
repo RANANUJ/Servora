@@ -168,187 +168,330 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     /*
-|--------------------------------------------------------------------------
-| CATEGORY STRIP SCROLLING
-|--------------------------------------------------------------------------
-*/
-
-const categoryStrip = document.getElementById('svCategoryStrip');
-
-const categoryLeftButton = document.getElementById('svCategoryLeft');
-
-const categoryRightButton = document.getElementById('svCategoryRight');
-
-if (categoryStrip) {
-
-    /*
     |--------------------------------------------------------------------------
-    | Update arrow button states
+    | CATEGORY STRIP SCROLLING
     |--------------------------------------------------------------------------
     */
 
-    function updateCategoryArrows() {
+    const categoryStrip = document.getElementById('svCategoryStrip');
 
-        const maxScroll =
-            categoryStrip.scrollWidth - categoryStrip.clientWidth;
+    const categoryLeftButton = document.getElementById('svCategoryLeft');
 
+    const categoryRightButton = document.getElementById('svCategoryRight');
+
+    if (categoryStrip) {
+
+        function updateCategoryArrows() {
+
+            const maxScroll =
+                categoryStrip.scrollWidth - categoryStrip.clientWidth;
+
+            if (categoryLeftButton) {
+                categoryLeftButton.disabled =
+                    categoryStrip.scrollLeft <= 2;
+            }
+
+            if (categoryRightButton) {
+                categoryRightButton.disabled =
+                    categoryStrip.scrollLeft >= maxScroll - 2;
+            }
+        }
+
+        // Scroll left
         if (categoryLeftButton) {
-            categoryLeftButton.disabled =
-                categoryStrip.scrollLeft <= 2;
+
+            categoryLeftButton.addEventListener('click', function () {
+
+                categoryStrip.scrollBy({
+                    left: -250,
+                    behavior: 'smooth'
+                });
+
+            });
         }
 
+        // Scroll right
         if (categoryRightButton) {
-            categoryRightButton.disabled =
-                categoryStrip.scrollLeft >= maxScroll - 2;
-        }
-    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Scroll left
-    |--------------------------------------------------------------------------
-    */
+            categoryRightButton.addEventListener('click', function () {
 
-    if (categoryLeftButton) {
+                categoryStrip.scrollBy({
+                    left: 250,
+                    behavior: 'smooth'
+                });
 
-        categoryLeftButton.addEventListener('click', function () {
-
-            categoryStrip.scrollBy({
-                left: -250,
-                behavior: 'smooth'
             });
-
-        });
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Scroll right
-    |--------------------------------------------------------------------------
-    */
-
-    if (categoryRightButton) {
-
-        categoryRightButton.addEventListener('click', function () {
-
-            categoryStrip.scrollBy({
-                left: 250,
-                behavior: 'smooth'
-            });
-
-        });
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Mouse drag scrolling
-    |--------------------------------------------------------------------------
-    */
-
-    let isDragging = false;
-
-    let dragStartX = 0;
-
-    let dragStartScroll = 0;
-
-    categoryStrip.addEventListener('mousedown', function (event) {
-
-        // Only use the left mouse button.
-        if (event.button !== 0) {
-            return;
         }
 
-        isDragging = true;
+        // Mouse drag scrolling
 
-        dragStartX = event.pageX;
+        let isDragging = false;
 
-        dragStartScroll = categoryStrip.scrollLeft;
+        let dragStartX = 0;
 
-        categoryStrip.classList.add('is-dragging');
-    });
+        let dragStartScroll = 0;
 
-    categoryStrip.addEventListener('mousemove', function (event) {
+        categoryStrip.addEventListener('mousedown', function (event) {
 
-        if (!isDragging) {
-            return;
-        }
+            if (event.button !== 0) {
+                return;
+            }
 
-        event.preventDefault();
+            isDragging = true;
 
-        const distance = event.pageX - dragStartX;
+            dragStartX = event.pageX;
 
-        categoryStrip.scrollLeft =
-            dragStartScroll - distance;
-    });
+            dragStartScroll = categoryStrip.scrollLeft;
 
-    /*
-    |--------------------------------------------------------------------------
-    | Stop dragging
-    |--------------------------------------------------------------------------
-    */
+            categoryStrip.classList.add('is-dragging');
+        });
 
-    function stopCategoryDragging() {
+        categoryStrip.addEventListener('mousemove', function (event) {
 
-        isDragging = false;
-
-        categoryStrip.classList.remove('is-dragging');
-    }
-
-    document.addEventListener('mouseup', stopCategoryDragging);
-
-    categoryStrip.addEventListener(
-        'mouseleave',
-        stopCategoryDragging
-    );
-
-    /*
-    |--------------------------------------------------------------------------
-    | Mouse wheel scrolling
-    |--------------------------------------------------------------------------
-    */
-
-    categoryStrip.addEventListener('wheel', function (event) {
-
-        // Convert vertical wheel movement into horizontal movement.
-        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            if (!isDragging) {
+                return;
+            }
 
             event.preventDefault();
 
-            categoryStrip.scrollLeft += event.deltaY;
+            const distance = event.pageX - dragStartX;
+
+            categoryStrip.scrollLeft =
+                dragStartScroll - distance;
+        });
+
+        // Stop dragging
+
+        function stopCategoryDragging() {
+
+            isDragging = false;
+
+            categoryStrip.classList.remove('is-dragging');
         }
 
-    }, {
-        passive: false
-    });
+        document.addEventListener('mouseup', stopCategoryDragging);
 
-    /*
-    |--------------------------------------------------------------------------
-    | Update arrows when scrolling
-    |--------------------------------------------------------------------------
-    */
+        categoryStrip.addEventListener(
+            'mouseleave',
+            stopCategoryDragging
+        );
 
-    categoryStrip.addEventListener(
-        'scroll',
-        updateCategoryArrows
-    );
+        // Mouse wheel scrolling
 
-    /*
-    |--------------------------------------------------------------------------
-    | Update arrows when window size changes
-    |--------------------------------------------------------------------------
-    */
+        categoryStrip.addEventListener('wheel', function (event) {
 
-    window.addEventListener(
-        'resize',
-        updateCategoryArrows
-    );
+            if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Initial arrow state
-    |--------------------------------------------------------------------------
-    */
+                event.preventDefault();
 
-    updateCategoryArrows();
+                categoryStrip.scrollLeft += event.deltaY;
+            }
+
+        }, {
+            passive: false
+        });
+
+        // Update arrows when scrolling
+
+        categoryStrip.addEventListener(
+            'scroll',
+            updateCategoryArrows
+        );
+
+        // Update arrows when window size changes
+
+        window.addEventListener(
+            'resize',
+            updateCategoryArrows
+        );
+
+        // Initial arrow state
+
+        updateCategoryArrows();
+    }
+
+
+    
+/*
+|--------------------------------------------------------------------------
+| POPULAR SERVICES - INFINITE SMOOTH MOUSE WHEEL SCROLLING
+|--------------------------------------------------------------------------
+| - Smooth horizontal animation
+| - Infinite looping
+| - No automatic movement
+| - No vertical page scrolling while hovering over carousel
+| - No duplicate initialization
+|--------------------------------------------------------------------------
+*/
+
+const popularTrack = document.querySelector(
+    '.homepage-guest-services .featured-services-track'
+);
+
+if (
+    popularTrack &&
+    popularTrack.dataset.infiniteScrollInitialized !== 'true'
+) {
+
+    const originalCards = Array.from(popularTrack.children);
+
+    if (originalCards.length > 1) {
+
+        popularTrack.dataset.infiniteScrollInitialized = 'true';
+
+        // Disable native snapping and smooth scrolling.
+        popularTrack.style.scrollBehavior = 'auto';
+        popularTrack.style.scrollSnapType = 'none';
+
+        // Get the gap between cards.
+        const styles = getComputedStyle(popularTrack);
+
+        const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+
+        // Calculate the complete width of one card group,
+        // including the gap between the last and first cards.
+        function getGroupWidth() {
+
+            return originalCards.reduce(function (total, card) {
+
+                return total + card.getBoundingClientRect().width;
+
+            }, 0) + (gap * originalCards.length);
+
+        }
+
+        const groupWidth = getGroupWidth();
+
+        if (groupWidth > popularTrack.clientWidth) {
+
+            // Create previous and next duplicate groups.
+            const before = document.createDocumentFragment();
+            const after = document.createDocumentFragment();
+
+            originalCards.forEach(function (card) {
+
+                before.appendChild(card.cloneNode(true));
+                after.appendChild(card.cloneNode(true));
+
+            });
+
+            popularTrack.prepend(before);
+            popularTrack.appendChild(after);
+
+            // Start from the original service group.
+            popularTrack.scrollLeft = groupWidth;
+
+            let targetScroll = groupWidth;
+            let animationFrame = null;
+
+            /*
+            |--------------------------------------------------------------------------
+            | INFINITE POSITION RESET
+            |--------------------------------------------------------------------------
+            */
+
+            function normalizePosition() {
+
+                const current = popularTrack.scrollLeft;
+
+                // Moving beyond the last original group.
+                if (current >= groupWidth * 2) {
+
+                    popularTrack.scrollLeft =
+                        current - groupWidth;
+
+                    targetScroll -= groupWidth;
+
+                }
+
+                // Moving before the first original group.
+                else if (current < groupWidth) {
+
+                    popularTrack.scrollLeft =
+                        current + groupWidth;
+
+                    targetScroll += groupWidth;
+
+                }
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | SMOOTH ANIMATION
+            |--------------------------------------------------------------------------
+            */
+
+            function animateScroll() {
+
+                normalizePosition();
+
+                const current = popularTrack.scrollLeft;
+
+                const distance = targetScroll - current;
+
+                // Finish animation when target is reached.
+                if (Math.abs(distance) < 0.5) {
+
+                    popularTrack.scrollLeft = targetScroll;
+
+                    animationFrame = null;
+
+                    return;
+
+                }
+
+                // Smooth animation speed.
+                popularTrack.scrollLeft =
+                    current + (distance * 0.12);
+
+                animationFrame = requestAnimationFrame(
+                    animateScroll
+                );
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | MOUSE WHEEL CONTROL
+            |--------------------------------------------------------------------------
+            */
+
+            popularTrack.addEventListener('wheel', function (event) {
+
+                // Convert vertical mouse wheel into horizontal scrolling.
+                if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+                    return;
+                }
+
+                // Prevent the webpage from moving vertically.
+                event.preventDefault();
+
+                // Add wheel movement to the animation target.
+                targetScroll += event.deltaY * 1.2;
+
+                // Start animation if it is not already running.
+                if (animationFrame === null) {
+
+                    animationFrame = requestAnimationFrame(
+                        animateScroll
+                    );
+
+                }
+
+            }, {
+                passive: false
+            });
+
+        } else {
+
+            popularTrack.dataset.infiniteScrollInitialized = 'false';
+
+        }
+
+    }
+
 }
+
+
 });

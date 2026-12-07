@@ -199,19 +199,6 @@ $router->post('/booking/review', function () {
 |--------------------------------------------------------------------------
 */
 
-// Become a provider page
-$router->get('/dashboard/become-provider', function () {
-    $controller = new DashboardController();
-    $controller->becomeProvider();
-});
-
-
-// Submit new provider application
-$router->post('/dashboard/become-provider', function () {
-    $controller = new DashboardController();
-    $controller->becomeProviderSubmit();
-});
-
 
 // Fetch provider subcategories using AJAX
 // Fetch provider service subcategories using AJAX

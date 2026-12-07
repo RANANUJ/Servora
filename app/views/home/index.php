@@ -746,6 +746,7 @@
 <!-- =========================================================
      8. CONTACT FORM AJAX
 ========================================================= -->
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -753,6 +754,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const messageBox = document.getElementById('contactFormMessage');
     const submitButton = document.getElementById('contactSubmitButton');
 
+    // Contact form elements may not exist on every page.
     if (!contactForm || !messageBox || !submitButton) {
         return;
     }
@@ -828,89 +830,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 });
-
-
-
-
-
-
-document.addEventListener('DOMContentLoaded', function () {
-
-    const track = document.querySelector(
-        '.homepage-guest-services .featured-services-track'
-    );
-
-    if (!track || track.dataset.loopInitialized === 'true') {
-        return;
-    }
-
-    const originalCards = Array.from(track.children);
-
-    if (originalCards.length <= 4) {
-        return;
-    }
-
-    track.dataset.loopInitialized = 'true';
-
-    // Disable snapping and smooth scrolling for seamless looping.
-    track.style.scrollBehavior = 'auto';
-    track.style.scrollSnapType = 'none';
-
-    // Calculate the exact width of one group of cards.
-    function getGroupWidth() {
-        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-
-        return originalCards.reduce(function (total, card) {
-            return total + card.getBoundingClientRect().width;
-        }, 0) + (gap * (originalCards.length - 1));
-    }
-
-    const groupWidth = getGroupWidth();
-
-    // Duplicate cards before and after the original group.
-    const before = document.createDocumentFragment();
-    const after = document.createDocumentFragment();
-
-    originalCards.forEach(function (card) {
-        before.appendChild(card.cloneNode(true));
-        after.appendChild(card.cloneNode(true));
-    });
-
-    track.prepend(before);
-    track.appendChild(after);
-
-    // Start at the original group.
-    track.scrollLeft = groupWidth;
-
-    let ticking = false;
-
-    function checkPosition() {
-
-        const position = track.scrollLeft;
-
-        // Seamlessly move to the equivalent duplicate position.
-        if (position <= 0) {
-            track.scrollLeft = position + groupWidth;
-        } else if (position >= groupWidth * 2) {
-            track.scrollLeft = position - groupWidth;
-        }
-
-        ticking = false;
-    }
-
-    // Process at most one position check per animation frame.
-    track.addEventListener('scroll', function () {
-
-        if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(checkPosition);
-        }
-
-    }, { passive: true });
-
-});
-
-
 </script>
 
 

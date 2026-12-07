@@ -90,8 +90,9 @@
     scroll-behavior: auto !important;
     scroll-snap-type: none !important;
     scroll-padding: 0;
-    overscroll-behavior-x: contain;
+  overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+
 
     /* Hide scrollbar */
     scrollbar-width: none !important;
