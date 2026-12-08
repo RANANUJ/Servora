@@ -1475,10 +1475,269 @@ $categoryName = $category['name'] ?? 'Explore Services';
     box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.07);
 }
 
+/* =========================================================
+   CUSTOMER DASHBOARD SERVICES PAGE
+   Dedicated layout to prevent compressed search controls
+========================================================= */
+
+.servora-services-dashboard {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 0 20px;
+    background: #F4F2EE;
+}
+
+/* Remove unnecessary container width restrictions */
+.servora-services-dashboard .servora-services-container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Give the listing more usable width */
+.servora-services-dashboard .sv-listing-layout {
+    width: 100%;
+    grid-template-columns: 225px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* Prevent content from forcing horizontal overflow */
+.servora-services-dashboard .sv-results {
+    min-width: 0;
+    width: 100%;
+}
+
+/* Clean services heading and search layout */
+.servora-services-dashboard .sv-services-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 15px 18px;
+    width: 100%;
+    padding: 17px 19px;
+    margin: 0 0 14px;
+    border: 1px solid #E8EAF0;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 15px rgba(14, 26, 48, .04);
+}
+
+/* Heading */
+.servora-services-dashboard .sv-results-title {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    font-size: 20px;
+}
+
+/* Sorting stays on the heading row */
+.servora-services-dashboard .sv-sort {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.servora-services-dashboard .sv-sort select {
+    min-width: 135px;
+    max-width: 170px;
+    height: 38px;
+    font-size: 11px;
+}
+
+/* Search takes the complete second row */
+.servora-services-dashboard .sv-compact-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.servora-services-dashboard .sv-compact-search-field {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 9px;
+}
+
+.servora-services-dashboard .sv-compact-search-field input {
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+}
+
+.servora-services-dashboard .sv-compact-search-button {
+    min-width: 105px;
+    height: 44px;
+    padding: 0 18px;
+    font-size: 12px;
+}
+
+/* Selected category information */
+.servora-services-dashboard #svSelectedCategoryText {
+    margin: 0 0 13px 2px !important;
+    font-size: 11px !important;
+}
+
+/* Filter panel */
+.servora-services-dashboard .sv-filter-panel {
+    top: 12px;
+    padding: 16px;
+}
+
+/* Results grid */
+.servora-services-dashboard .sv-service-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+/* =========================================================
+   CUSTOMER DASHBOARD - MEDIUM SCREENS
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .servora-services-dashboard .sv-listing-layout {
+        grid-template-columns: 205px minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .servora-services-dashboard .sv-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .servora-services-dashboard .sv-compact-search {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    }
+
+}
+
+/* =========================================================
+   CUSTOMER DASHBOARD - TABLET AND MOBILE
+========================================================= */
+
+@media (max-width: 760px) {
+
+    .servora-services-dashboard {
+        padding-top: 5px;
+    }
+
+    .servora-services-dashboard .sv-listing-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .servora-services-dashboard .sv-filter-panel {
+        position: static;
+        padding: 14px;
+    }
+
+    .servora-services-dashboard .sv-services-header {
+        padding: 14px;
+        gap: 12px 8px;
+    }
+
+    .servora-services-dashboard .sv-compact-search {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .servora-services-dashboard .sv-compact-search-button {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .servora-services-dashboard .sv-services-header {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 13px;
+    }
+
+    .servora-services-dashboard .sv-results-title {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 18px;
+    }
+
+    .servora-services-dashboard .sv-sort {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    .servora-services-dashboard .sv-compact-search {
+        grid-column: 1;
+        grid-row: 3;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .servora-services-dashboard .sv-compact-search-button {
+        grid-column: 1;
+    }
+
+    .servora-services-dashboard .sv-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .servora-services-dashboard .sv-service-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+/* Remove excess spacing on the customer dashboard Services page */
+.customer-dashboard-content:has(.servora-services-dashboard) {
+    padding: 12px 0 20px !important;
+    width: 100%;
+    max-width: none;
+}
+
+.servora-services-dashboard {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 18px 20px;
+    box-sizing: border-box;
+}
+
+.servora-services-dashboard .servora-services-container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.servora-services-dashboard .sv-listing-layout {
+    width: 100%;
+    margin: 0;
+    gap: 18px;
+}
 
 </style>
 
-<section class="servora-services">
+<section class="servora-services <?= $isCustomerWorkspace ? 'servora-services-dashboard' : '' ?>">
     <div class="servora-services-container">
 
         <!-- SEARCH AND CATEGORY SECTION -->

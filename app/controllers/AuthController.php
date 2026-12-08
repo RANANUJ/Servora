@@ -326,6 +326,26 @@ public function register()
                 }
             }
 
+
+
+// Notify admins about new platform registrations.
+$notificationModel = new Notification();
+
+if ($role === 'customer') {
+
+    $notificationModel->notifyAdmins(
+        'New Customer Registered',
+        $name . ' registered as a new customer.'
+    );
+
+} elseif ($role === 'provider') {
+
+    $notificationModel->notifyAdmins(
+        'New Provider Application',
+        $businessName . ' submitted a provider application for admin approval.'
+    );
+}
+
             // Save changes.
             $pdo->commit();
 

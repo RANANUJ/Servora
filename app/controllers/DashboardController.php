@@ -112,6 +112,40 @@ class DashboardController extends Controller
         ]);
     }
 
+
+
+    /**
+     * Return recent notifications for the dashboard header popup.
+     */
+    public function notificationFeed()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
+        }
+
+        $user = $this->getActiveCustomer();
+
+        $notificationModel = new Notification();
+
+        $notifications = $notificationModel->getRecentByUserId(
+            $user['id'],
+            10
+        );
+
+        $unreadNotifications = $notificationModel->countUnreadByUserId(
+            $user['id']
+        );
+
+        $this->json([
+            'success' => true,
+            'notifications' => $notifications,
+            'unread_count' => $unreadNotifications
+        ]);
+    }
+
     /**
      * Display customer notifications.
      */

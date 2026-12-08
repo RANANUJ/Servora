@@ -117,35 +117,23 @@ class Booking extends Model
     {
         $sql = "SELECT
                     bookings.*,
-
                     services.title AS service_title,
                     services.service_image,
-
                     provider_profiles.business_name,
                     provider_profiles.city AS provider_city,
-
                     provider_user.name AS provider_name
-
                 FROM bookings
-
                 INNER JOIN services
                     ON bookings.service_id = services.id
-
                 INNER JOIN provider_profiles
                     ON bookings.provider_id = provider_profiles.id
-
                 INNER JOIN users AS provider_user
                     ON provider_profiles.user_id = provider_user.id
-
                 WHERE bookings.customer_id = :customer_id
-
                 ORDER BY bookings.created_at DESC";
 
         $stmt = $this->db->prepare($sql);
-
-        $stmt->execute([
-            ':customer_id' => $customerId
-        ]);
+        $stmt->execute([':customer_id' => $customerId]);
 
         return $stmt->fetchAll();
     }
@@ -161,21 +149,15 @@ class Booking extends Model
                     provider_profiles.business_name,
                     provider_profiles.city AS provider_city,
                     provider_user.name AS provider_name
-
                 FROM bookings
-
                 INNER JOIN services
                     ON bookings.service_id = services.id
-
                 INNER JOIN provider_profiles
                     ON bookings.provider_id = provider_profiles.id
-
                 INNER JOIN users AS provider_user
                     ON provider_profiles.user_id = provider_user.id
-
                 WHERE bookings.booking_number = :booking_number
                 AND bookings.customer_id = :customer_id
-
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -190,35 +172,116 @@ class Booking extends Model
 
 
     // Get all bookings received by a particular provider
+    // Used by the complete Bookings page
     public function getBookingsByProvider($providerId)
     {
         $sql = "SELECT
                     bookings.*,
-
                     services.title AS service_title,
                     services.service_image,
-
                     customer.name AS customer_name,
                     customer.email AS customer_email,
                     customer.phone AS customer_phone
-
                 FROM bookings
-
                 INNER JOIN services
                     ON bookings.service_id = services.id
-
                 INNER JOIN users AS customer
                     ON bookings.customer_id = customer.id
-
                 WHERE bookings.provider_id = :provider_id
-
                 ORDER BY bookings.created_at DESC";
 
         $stmt = $this->db->prepare($sql);
+        $stmt->execute([':provider_id' => $providerId]);
 
-        $stmt->execute([
-            ':provider_id' => $providerId
-        ]);
+        return $stmt->fetchAll();
+    }
+
+
+    // Get booking statistics for the provider dashboard
+    public function getProviderDashboardStats($providerId)
+    {
+        $sql = "SELECT
+                    COUNT(*) AS total_bookings,
+
+                    COALESCE(SUM(
+                        CASE WHEN status = 'pending'
+                        THEN 1 ELSE 0 END
+                    ), 0) AS pending_bookings,
+
+                    COALESCE(SUM(
+                        CASE WHEN status = 'accepted'
+                        THEN 1 ELSE 0 END
+                    ), 0) AS accepted_bookings,
+
+                    COALESCE(SUM(
+                        CASE WHEN status = 'in_progress'
+                        THEN 1 ELSE 0 END
+                    ), 0) AS in_progress_bookings,
+
+                    COALESCE(SUM(
+                        CASE WHEN status = 'completed'
+                        THEN 1 ELSE 0 END
+                    ), 0) AS completed_bookings,
+
+                    COALESCE(SUM(
+                        CASE WHEN status = 'rejected'
+                        THEN 1 ELSE 0 END
+                    ), 0) AS rejected_bookings,
+
+                    COALESCE(SUM(
+                        CASE WHEN status = 'cancelled'
+                        THEN 1 ELSE 0 END
+                    ), 0) AS cancelled_bookings
+
+                FROM bookings
+                WHERE provider_id = :provider_id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':provider_id' => $providerId]);
+
+        $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $integerFields = [
+            'total_bookings',
+            'pending_bookings',
+            'accepted_bookings',
+            'in_progress_bookings',
+            'completed_bookings',
+            'rejected_bookings',
+            'cancelled_bookings'
+        ];
+
+        foreach ($integerFields as $field) {
+            $stats[$field] = (int) ($stats[$field] ?? 0);
+        }
+
+        return $stats;
+    }
+
+
+    // Get only recent bookings for the provider dashboard
+    public function getRecentBookingsByProvider($providerId, $limit = 5)
+    {
+        $limit = max(1, min((int) $limit, 10));
+
+        $sql = "SELECT
+                    bookings.*,
+                    services.title AS service_title,
+                    services.service_image,
+                    customer.name AS customer_name,
+                    customer.email AS customer_email,
+                    customer.phone AS customer_phone
+                FROM bookings
+                INNER JOIN services
+                    ON bookings.service_id = services.id
+                INNER JOIN users AS customer
+                    ON bookings.customer_id = customer.id
+                WHERE bookings.provider_id = :provider_id
+                ORDER BY bookings.created_at DESC
+                LIMIT {$limit}";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':provider_id' => $providerId]);
 
         return $stmt->fetchAll();
     }
@@ -229,25 +292,18 @@ class Booking extends Model
     {
         $sql = "SELECT
                     bookings.*,
-
                     services.title AS service_title,
                     services.service_image,
-
                     customer.name AS customer_name,
                     customer.email AS customer_email,
                     customer.phone AS customer_phone
-
                 FROM bookings
-
                 INNER JOIN services
                     ON bookings.service_id = services.id
-
                 INNER JOIN users AS customer
                     ON bookings.customer_id = customer.id
-
                 WHERE bookings.id = :booking_id
                 AND bookings.provider_id = :provider_id
-
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -269,17 +325,14 @@ class Booking extends Model
                 'current' => 'pending',
                 'message' => 'Your booking request has been accepted.'
             ],
-
             'rejected' => [
                 'current' => 'pending',
                 'message' => 'Your booking request has been rejected.'
             ],
-
             'in_progress' => [
                 'current' => 'accepted',
                 'message' => 'Your service is now in progress.'
             ],
-
             'completed' => [
                 'current' => 'in_progress',
                 'message' => 'Your service has been completed.'
@@ -298,14 +351,10 @@ class Booking extends Model
                         id,
                         customer_id,
                         status
-
                     FROM bookings
-
                     WHERE id = :booking_id
                     AND provider_id = :provider_id
-
                     LIMIT 1
-
                     FOR UPDATE";
 
             $stmt = $this->db->prepare($sql);
@@ -324,7 +373,6 @@ class Booking extends Model
 
             $transition = $allowedTransitions[$newStatus];
 
-            // Verify the requested status transition
             if ($booking['status'] !== $transition['current']) {
                 $this->db->rollBack();
                 return false;
@@ -332,10 +380,8 @@ class Booking extends Model
 
             // Update the booking
             $updateSql = "UPDATE bookings
-
                           SET status = :new_status,
                               updated_at = CURRENT_TIMESTAMP
-
                           WHERE id = :booking_id
                           AND provider_id = :provider_id
                           AND status = :current_status";
@@ -412,12 +458,8 @@ class Booking extends Model
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
-
-        $stmt->execute([
-            ':provider_id' => $providerId
-        ]);
+        $stmt->execute([':provider_id' => $providerId]);
 
         return (bool) $stmt->fetch();
     }
-
 }

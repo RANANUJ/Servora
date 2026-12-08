@@ -15,6 +15,8 @@ class ProviderController extends Controller
     // Display provider dashboard
    
     // Display the new provider dashboard overview
+    
+    // Display provider dashboard
     public function dashboard()
     {
         if (empty($_SESSION['user_id'])) {
@@ -63,90 +65,64 @@ class ProviderController extends Controller
             return;
         }
 
-        // Load provider services.
+        /*
+         * Load only the information required by the dashboard.
+         * Aggregate statistics are calculated by the database.
+         * Recent bookings and reviews are limited to five records.
+         */
+
         $serviceModel = new Service();
-        $services = $serviceModel->getServicesByProvider($provider['id']);
-
-        $services = is_array($services) ? $services : [];
-
-        // Load provider bookings.
         $bookingModel = new Booking();
-        $bookings = $bookingModel->getBookingsByProvider($provider['id']);
-
-        $bookings = is_array($bookings) ? $bookings : [];
-
-        // Load provider reviews.
         $reviewModel = new Review();
 
-        $reviews = $reviewModel->getPublishedByProviderId(
+        $serviceStats = $serviceModel->getProviderDashboardStats(
             $provider['id']
         );
 
-        $reviews = is_array($reviews) ? $reviews : [];
+        $bookingStats = $bookingModel->getProviderDashboardStats(
+            $provider['id']
+        );
+
+        $recentBookings = $bookingModel->getRecentBookingsByProvider(
+            $provider['id'],
+            5
+        );
+
+        $recentReviews = $reviewModel->getRecentPublishedByProviderId(
+            $provider['id'],
+            5
+        );
 
         $ratingSummary = $reviewModel->getProviderRatingSummary(
             $provider['id']
         );
 
-        // Calculate dashboard statistics.
+        // Keep the statistic keys expected by the existing dashboard view.
         $stats = [
-            'total_services' => count($services),
-            'active_services' => 0,
-            'inactive_services' => 0,
-            'total_bookings' => count($bookings),
-            'pending_bookings' => 0,
-            'accepted_bookings' => 0,
-            'ongoing_bookings' => 0,
-            'completed_bookings' => 0,
-            'rejected_bookings' => 0,
-            'total_reviews' => count($reviews)
+            'total_services' => (int) ($serviceStats['total_services'] ?? 0),
+            'active_services' => (int) ($serviceStats['active_services'] ?? 0),
+            'inactive_services' => (int) ($serviceStats['inactive_services'] ?? 0),
+
+            'total_bookings' => (int) ($bookingStats['total_bookings'] ?? 0),
+            'pending_bookings' => (int) ($bookingStats['pending_bookings'] ?? 0),
+            'accepted_bookings' => (int) ($bookingStats['accepted_bookings'] ?? 0),
+            'ongoing_bookings' => (int) ($bookingStats['in_progress_bookings'] ?? 0),
+            'completed_bookings' => (int) ($bookingStats['completed_bookings'] ?? 0),
+            'rejected_bookings' => (int) ($bookingStats['rejected_bookings'] ?? 0),
+
+            'total_reviews' => (int) ($ratingSummary['total_reviews'] ?? 0)
         ];
-
-        foreach ($services as $service) {
-            if (($service['status'] ?? '') === 'active') {
-                $stats['active_services']++;
-            } elseif (($service['status'] ?? '') === 'inactive') {
-                $stats['inactive_services']++;
-            }
-        }
-
-        foreach ($bookings as $booking) {
-            $status = $booking['status'] ?? '';
-
-            if ($status === 'pending') {
-                $stats['pending_bookings']++;
-            } elseif ($status === 'accepted') {
-                $stats['accepted_bookings']++;
-            } elseif ($status === 'in_progress') {
-                $stats['ongoing_bookings']++;
-            } elseif ($status === 'completed') {
-                $stats['completed_bookings']++;
-            } elseif ($status === 'rejected') {
-                $stats['rejected_bookings']++;
-            }
-        }
-
-        // Latest five bookings for the overview.
-        $recentBookings = array_slice($bookings, 0, 5);
-
-        // Latest five reviews for the overview.
-        $recentReviews = array_slice($reviews, 0, 5);
 
         $this->view('provider.dashboard.index', [
             'user' => $user,
             'provider' => $provider,
             'stats' => $stats,
-            'services' => $services,
-            'bookings' => $bookings,
             'recentBookings' => $recentBookings,
-            'reviews' => $reviews,
             'recentReviews' => $recentReviews,
             'ratingSummary' => $ratingSummary,
             'pageTitle' => 'Provider Dashboard'
         ]);
     }
-
-
 
     // Display provider's services
     public function services()
@@ -1837,6 +1813,174 @@ public function deleteNotification()
 
     $this->redirect(APP_URL . '/provider/notifications');
 }
+
+
+
+    /**
+     * Return recent notifications for the provider header popup.
+     */
+    public function notificationFeed()
+    {
+        $context = $this->getProviderForNotificationActions();
+
+        if (!$context) {
+            return;
+        }
+
+        $user = $context['user'];
+
+        $notificationModel = new Notification();
+
+        $notifications = $notificationModel->getRecentByUserId(
+            $user['id'],
+            10
+        );
+
+        $unreadCount = $notificationModel->countUnreadByUserId(
+            $user['id']
+        );
+
+        $this->json([
+            'success' => true,
+            'notifications' => $notifications,
+            'unread_count' => $unreadCount
+        ]);
+    }
+
+    /**
+     * Mark a provider notification as read using AJAX.
+     */
+    public function notificationMarkReadAjax()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
+        }
+
+        $context = $this->getProviderForNotificationActions();
+
+        if (!$context) {
+            return;
+        }
+
+        $submittedToken = $_POST['csrf_token']
+    ?? $_SERVER['HTTP_X_CSRF_TOKEN']
+    ?? '';
+
+if (!Csrf::verify($submittedToken)) {
+    $this->json([
+        'success' => false,
+        'message' => 'Invalid security token. Please refresh the page and try again.'
+    ], 403);
+    return;
+}
+
+        $notificationId = filter_var(
+            $_POST['notification_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$notificationId || $notificationId < 1) {
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid notification.'
+            ], 422);
+        }
+
+        $notificationModel = new Notification();
+
+        $notification = $notificationModel->findForUser(
+            $notificationId,
+            $context['user']['id']
+        );
+
+        if (!$notification) {
+            $this->json([
+                'success' => false,
+                'message' => 'Notification not found.'
+            ], 404);
+        }
+
+        $notificationModel->markAsRead(
+            $notificationId,
+            $context['user']['id']
+        );
+
+        $this->json([
+            'success' => true,
+            'unread_count' => $notificationModel->countUnreadByUserId(
+                $context['user']['id']
+            )
+        ]);
+    }
+
+    /**
+     * Delete a provider notification using AJAX.
+     */
+    public function notificationDeleteAjax()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
+        }
+
+        $context = $this->getProviderForNotificationActions();
+
+        if (!$context) {
+            return;
+        }
+
+       $submittedToken = $_POST['csrf_token']
+    ?? $_SERVER['HTTP_X_CSRF_TOKEN']
+    ?? '';
+
+if (!Csrf::verify($submittedToken)) {
+    $this->json([
+        'success' => false,
+        'message' => 'Invalid security token. Please refresh the page and try again.'
+    ], 403);
+    return;
+}
+
+        $notificationId = filter_var(
+            $_POST['notification_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$notificationId || $notificationId < 1) {
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid notification.'
+            ], 422);
+        }
+
+        $notificationModel = new Notification();
+
+        $deleted = $notificationModel->deleteForUser(
+            $notificationId,
+            $context['user']['id']
+        );
+
+        if (!$deleted) {
+            $this->json([
+                'success' => false,
+                'message' => 'Notification not found.'
+            ], 404);
+        }
+
+        $this->json([
+            'success' => true,
+            'message' => 'Notification deleted.',
+            'unread_count' => $notificationModel->countUnreadByUserId(
+                $context['user']['id']
+            )
+        ]);
+    }
+
 
 // Return subcategories for the selected main category using AJAX
 public function providerSubcategories()

@@ -41,20 +41,14 @@ class Review extends Model
                 services.service_image,
                 provider_profiles.business_name,
                 provider_users.name AS provider_name
-
             FROM reviews
-
             INNER JOIN services
                 ON services.id = reviews.service_id
-
             INNER JOIN provider_profiles
                 ON provider_profiles.id = reviews.provider_id
-
             INNER JOIN users AS provider_users
                 ON provider_users.id = provider_profiles.user_id
-
             WHERE reviews.customer_id = :customer_id
-
             ORDER BY reviews.created_at DESC
         ";
 
@@ -80,15 +74,11 @@ class Review extends Model
                 reviews.comment,
                 reviews.created_at,
                 users.name AS customer_name
-
             FROM reviews
-
             INNER JOIN users
                 ON users.id = reviews.customer_id
-
             WHERE reviews.service_id = :service_id
               AND reviews.status = 'published'
-
             ORDER BY reviews.created_at DESC
         ";
 
@@ -112,9 +102,7 @@ class Review extends Model
             SELECT
                 ROUND(AVG(rating), 1) AS average_rating,
                 COUNT(*) AS review_count
-
             FROM reviews
-
             WHERE service_id = :service_id
               AND status = 'published'
         ";
@@ -131,6 +119,7 @@ class Review extends Model
 
     /**
      * Get all published reviews received by a provider.
+     * Used by the complete Reviews page.
      */
     public function getPublishedByProviderId($providerId)
     {
@@ -140,24 +129,54 @@ class Review extends Model
                 reviews.rating,
                 reviews.comment,
                 reviews.created_at,
-
                 users.name AS customer_name,
-
                 services.id AS service_id,
                 services.title AS service_title
-
             FROM reviews
-
             INNER JOIN users
                 ON users.id = reviews.customer_id
-
             INNER JOIN services
                 ON services.id = reviews.service_id
-
             WHERE reviews.provider_id = :provider_id
               AND reviews.status = 'published'
-
             ORDER BY reviews.created_at DESC
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':provider_id' => $providerId
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+    /**
+     * Get only recent published reviews for the provider dashboard.
+     */
+    public function getRecentPublishedByProviderId($providerId, $limit = 5)
+    {
+        $limit = max(1, min((int) $limit, 10));
+
+        $sql = "
+            SELECT
+                reviews.id,
+                reviews.rating,
+                reviews.comment,
+                reviews.created_at,
+                users.name AS customer_name,
+                services.id AS service_id,
+                services.title AS service_title
+            FROM reviews
+            INNER JOIN users
+                ON users.id = reviews.customer_id
+            INNER JOIN services
+                ON services.id = reviews.service_id
+            WHERE reviews.provider_id = :provider_id
+              AND reviews.status = 'published'
+            ORDER BY reviews.created_at DESC
+            LIMIT {$limit}
         ";
 
         $stmt = $this->db->prepare($sql);
@@ -179,9 +198,7 @@ class Review extends Model
             SELECT
                 ROUND(AVG(rating), 1) AS average_rating,
                 COUNT(*) AS review_count
-
             FROM reviews
-
             WHERE provider_id = :provider_id
               AND status = 'published'
         ";
@@ -220,7 +237,6 @@ class Review extends Model
                 created_at,
                 updated_at
             )
-
             SELECT
                 bookings.id,
                 bookings.customer_id,
@@ -231,13 +247,10 @@ class Review extends Model
                 'published',
                 NOW(),
                 NOW()
-
             FROM bookings
-
             WHERE bookings.id = :booking_id
               AND bookings.customer_id = :customer_id
               AND bookings.status = 'completed'
-
               AND NOT EXISTS (
                   SELECT 1
                   FROM reviews

@@ -1,195 +1,77 @@
 
 <?php
-
-$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$appBasePath = rtrim(parse_url(APP_URL, PHP_URL_PATH) ?: '', '/');
-$providerRoutePrefix = $appBasePath . '/provider/';
-
-$isProviderWorkspacePage =
-    strpos($requestPath, $providerRoutePrefix) === 0 &&
-    strpos($requestPath, $providerRoutePrefix . 'application/') !== 0;
-
-if ($isProviderWorkspacePage) {
-    require APP_ROOT . '/app/views/provider/layouts/footer.php';
-    return;
-}
-
+/*
+|--------------------------------------------------------------------------
+| PROVIDER WORKSPACE FOOTER
+|--------------------------------------------------------------------------
+| This footer is used only by provider dashboard pages.
+| Do not add provider-route detection or include the public footer here.
+*/
 ?>
 
-<footer class="main-footer">
+</section>
+<!-- End provider-content -->
 
-    <div class="container">
+</main>
+<!-- End provider-main -->
 
-        <div class="row g-4 footer-main">
+</div>
+<!-- End provider-app -->
 
-            <!-- BRAND -->
-            <div class="col-lg-4 col-md-6">
 
-                <a href="<?= APP_URL ?>/" class="footer-brand">
+<!-- PROVIDER LOGOUT CONFIRMATION MODAL -->
+<div
+    class="modal fade"
+    id="providerLogoutModal"
+    tabindex="-1"
+    aria-labelledby="providerLogoutModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
 
-                    <i class="bi bi-geo-alt-fill"></i>
+            <div class="modal-header">
+                <h5
+                    class="modal-title"
+                    id="providerLogoutModalLabel"
+                >
+                    Log out of Servora?
+                </h5>
 
-                    servora<span>.</span>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+            </div>
 
+            <div class="modal-body">
+                Are you sure you want to log out of your provider account?
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-light"
+                    data-bs-dismiss="modal"
+                >
+                    Stay logged in
+                </button>
+
+                <a
+                    href="<?= APP_URL ?>/logout"
+                    class="btn-confirm-logout"
+                >
+                    Yes, log out
                 </a>
 
-                <p class="footer-description">
-                    Your trusted local service marketplace.
-                    Discover skilled professionals and make
-                    everyday tasks easier with Servora.
-                </p>
-
-                <div class="footer-socials">
-
-                    <a href="#" aria-label="Facebook">
-                        <i class="bi bi-facebook"></i>
-                    </a>
-
-                    <a href="#" aria-label="Instagram">
-                        <i class="bi bi-instagram"></i>
-                    </a>
-
-                    <a href="#" aria-label="LinkedIn">
-                        <i class="bi bi-linkedin"></i>
-                    </a>
-
-                    <a href="#" aria-label="Twitter">
-                        <i class="bi bi-twitter-x"></i>
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- QUICK LINKS -->
-            <div class="col-lg-2 col-md-6">
-
-                <h5>Explore</h5>
-
-                <ul class="footer-links">
-
-                    <li>
-                        <a href="<?= APP_URL ?>/">
-                            Home
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/services">
-                            Services
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/how-it-works">
-                            How It Works
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/about">
-                            About Us
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/contact">
-                            Contact
-                        </a>
-                    </li>
-
-                </ul>
-
-            </div>
-
-
-            <!-- CUSTOMERS -->
-            <div class="col-lg-3 col-md-6">
-
-                <h5>For Customers</h5>
-
-                <ul class="footer-links">
-
-                    <li>
-                        <a href="<?= APP_URL ?>/register">
-                            Create Account
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/login">
-                            Customer Login
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/services">
-                            Browse Services
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/contact">
-                            Get Help
-                        </a>
-                    </li>
-
-                </ul>
-
-            </div>
-
-
-            <!-- PROFESSIONALS -->
-            <div class="col-lg-3 col-md-6">
-
-                <h5>For Professionals</h5>
-
-                <ul class="footer-links">
-
-                    <li>
-                        <a href="<?= APP_URL ?>/register">
-                            Become a Service Provider
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/how-it-works">
-                            How Provider Applications Work
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="<?= APP_URL ?>/contact">
-                            Contact Support
-                        </a>
-                    </li>
-
-                </ul>
-
             </div>
 
         </div>
-
-
-        <!-- FOOTER BOTTOM -->
-        <div class="footer-bottom">
-
-            <p>
-                &copy; <?= date('Y'); ?> Servora.
-                All rights reserved.
-            </p>
-
-            <div>
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms & Conditions</a>
-            </div>
-
-        </div>
-
     </div>
-
-</footer>
+</div>
 
 
 <!-- JQUERY -->
@@ -198,8 +80,8 @@ if ($isProviderWorkspacePage) {
 <!-- BOOTSTRAP -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- SERVORA JAVASCRIPT -->
-<script src="<?= APP_URL ?>/assets/js/script.js"></script>
+<!-- PROVIDER DASHBOARD JAVASCRIPT -->
+<script src="<?= APP_URL ?>/assets/js/provider-dashboard.js"></script>
 
 </body>
 </html>

@@ -77,7 +77,12 @@
     transition: .2s ease;
 }
 
-.customer-nav-link > i { width: 18px; font-size: 16px; text-align: center; }
+.customer-nav-link > i {
+     width: 18px; 
+     font-size: 16px;
+      text-align: center;
+ }
+ 
 .customer-nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
 .customer-nav-link.active { background: var(--customer-red); color: #fff; box-shadow: 0 7px 18px rgba(210,18,22,.22); }
 .customer-nav-count { margin-left: auto; min-width: 22px; padding: 3px 6px; border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; text-align: center; font-size: 10px; }
@@ -502,4 +507,381 @@ html, body.customer-dashboard-body { min-height: 100%; margin: 0; background: #F
     background: #FFFFFF !important;
     color: #0E1A30 !important;
     border: 1px solid #E4C7C4 !important;
+}
+
+
+
+/* =========================================================
+   CUSTOMER HEADER NOTIFICATION POPUP
+========================================================= */
+
+.customer-notification-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.customer-topbar-bell {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #596477;
+    font-size: 19px;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.customer-topbar-bell:hover,
+.customer-topbar-bell[aria-expanded="true"] {
+    background: #FBEDEC;
+    color: #D21216;
+}
+
+/* Unread notification count */
+.customer-topbar-bell .customer-notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid #FFFFFF;
+    border-radius: 20px;
+    background: #D21216;
+    color: #FFFFFF;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.customer-topbar-bell .customer-notification-badge.d-none {
+    display: none !important;
+}
+
+/* Popup container */
+.customer-notification-popup {
+    position: absolute;
+    z-index: 1200;
+    top: calc(100% + 14px);
+    right: -12px;
+    width: 370px;
+    max-width: calc(100vw - 30px);
+    overflow: hidden;
+    border: 1px solid #E8E6E2;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 15px 45px rgba(14, 26, 48, .16);
+    animation: customerNotificationAppear .18s ease;
+}
+
+.customer-notification-popup[hidden] {
+    display: none !important;
+}
+
+@keyframes customerNotificationAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Popup heading */
+.customer-notification-popup-header {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 17px;
+    border-bottom: 1px solid #F0EFED;
+    background: #FFFFFF;
+}
+
+.customer-notification-popup-header strong {
+    display: block;
+    color: #0E1A30;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.customer-notification-popup-header small {
+    display: block;
+    margin-top: 3px;
+    color: #9299A5;
+    font-size: 9px;
+}
+
+.customer-notification-close {
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: #F5F2EE;
+    color: #687080;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.customer-notification-close:hover {
+    background: #FBE5E2;
+    color: #D21216;
+}
+
+/* Notification list */
+.customer-notification-list {
+    max-height: 390px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.customer-notification-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.customer-notification-list::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #DAD7D2;
+}
+
+.customer-notification-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 13px 12px 13px 15px;
+    border-bottom: 1px solid #F1EFEC;
+    background: #FFFFFF;
+    transition: background .18s ease;
+}
+
+.customer-notification-item:last-child {
+    border-bottom: 0;
+}
+
+.customer-notification-item:hover {
+    background: #FBF9F7;
+}
+
+.customer-notification-item.is-unread {
+    background: #FFF9F8;
+}
+
+.customer-notification-item.is-unread:hover {
+    background: #FFF3F1;
+}
+
+/* Clickable notification content */
+.customer-notification-content {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.customer-notification-status {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.customer-notification-item.is-unread .customer-notification-status {
+    background: #D21216;
+}
+
+.customer-notification-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.customer-notification-text strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #0E1A30;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+.customer-notification-text > span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #687080;
+    font-size: 9px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.customer-notification-text small {
+    display: block;
+    margin-top: 6px;
+    color: #9299A5;
+    font-size: 8px;
+}
+
+.customer-notification-text small i {
+    margin-right: 3px;
+}
+
+/* Delete button */
+.customer-notification-delete {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #9299A5;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.customer-notification-delete:hover {
+    background: #FCE8E8;
+    color: #D21216;
+}
+
+.customer-notification-delete:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+/* Loading state */
+.customer-notification-loading {
+    min-height: 115px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #687080;
+    font-size: 10px;
+}
+
+.customer-notification-loading .spinner-border {
+    width: 15px;
+    height: 15px;
+    color: #D21216;
+}
+
+/* Empty state */
+.customer-notification-empty {
+    min-height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 24px 18px;
+    text-align: center;
+}
+
+.customer-notification-empty-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 11px;
+    border-radius: 13px;
+    background: #FBEDEC;
+    color: #D21216;
+    font-size: 19px;
+}
+
+.customer-notification-empty strong {
+    color: #0E1A30;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.customer-notification-empty p {
+    margin: 5px 0 0;
+    color: #9299A5;
+    font-size: 9px;
+}
+
+/* Error state */
+.customer-notification-error {
+    min-height: 145px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+}
+
+.customer-notification-error > i {
+    margin-bottom: 8px;
+    color: #D21216;
+    font-size: 22px;
+}
+
+.customer-notification-error p {
+    margin: 0 0 10px;
+    color: #687080;
+    font-size: 10px;
+}
+
+.customer-notification-error button {
+    padding: 7px 13px;
+    border: 1px solid #E4C7C4;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: #D21216;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.customer-notification-error button:hover {
+    background: #FBEDEC;
+}
+
+/* Mobile popup */
+@media (max-width: 600px) {
+    .customer-notification-popup {
+        position: fixed;
+        top: 69px;
+        right: 10px;
+        width: 360px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .customer-notification-list {
+        max-height: min(65vh, 420px);
+    }
+
+    .customer-topbar-actions {
+        gap: 12px;
+    }
 }

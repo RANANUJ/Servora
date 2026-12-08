@@ -142,119 +142,103 @@ $headerInitial = $headerUserName !== ''
 
 
 /* =========================================================
-   DASHBOARD URL CONFIGURATION
+   ROLE-BASED DASHBOARD URL CONFIGURATION
 ========================================================= */
 
-// Default customer dashboard.
+// Default destination for a logged-in customer.
 $dashboardUrl = APP_URL . '/dashboard';
 
-// Provider account settings.
-$hasProviderProfile = false;
-
-$providerApplicationStatus = '';
-
-$providerStatus = '';
-
-$providerAccountUrl = APP_URL . '/dashboard/become-provider';
-
-$providerAccountLabel = 'Become a Provider';
-
-
-/* =========================================================
-   ADMIN DASHBOARD
-========================================================= */
-
-if ($headerUserRole === 'admin') {
-
-    $dashboardUrl = APP_URL . '/admin/dashboard';
-
-}
-
-
-/* =========================================================
-   PROVIDER PROFILE AND APPLICATION STATUS
-========================================================= */
-
-elseif ($isLoggedIn) {
+if ($isLoggedIn) {
 
     try {
 
         global $pdo;
 
-        $stmt = $pdo->prepare("
+        // Retrieve the authenticated account from the database.
+        // The session user ID identifies the account.
+        $accountStmt = $pdo->prepare("
             SELECT
                 id,
-                status,
-                application_status
-            FROM provider_profiles
-            WHERE user_id = :user_id
+                email,
+                role,
+                status
+            FROM users
+            WHERE id = :user_id
             LIMIT 1
         ");
 
-        $stmt->execute([
-            ':user_id' => $_SESSION['user_id']
+        $accountStmt->execute([
+            ':user_id' => (int) $_SESSION['user_id']
         ]);
 
-        $providerProfile = $stmt->fetch(PDO::FETCH_ASSOC);
+        $authenticatedAccount = $accountStmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($providerProfile) {
+        if ($authenticatedAccount) {
 
-            $hasProviderProfile = true;
+            // Use the current database role rather than relying
+            // only on the role stored in the session.
+            $headerUserRole = $authenticatedAccount['role'] ?? 'customer';
 
-            $providerApplicationStatus =
-                $providerProfile['application_status'] ?? '';
+            // Admin account.
+            if ($headerUserRole === 'admin') {
 
-            $providerStatus =
-                $providerProfile['status'] ?? '';
-
-
-            // Approved and active provider.
-            if (
-                $providerApplicationStatus === 'approved' &&
-                $providerStatus === 'active'
-            ) {
-
-                $dashboardUrl = APP_URL . '/provider/dashboard';
-
-                $providerAccountUrl = APP_URL . '/provider/dashboard';
-
-                $providerAccountLabel = 'Provider Account';
+                $dashboardUrl = APP_URL . '/admin/dashboard';
 
             }
 
+            // Provider account.
+            elseif ($headerUserRole === 'provider') {
 
-            // Pending provider application.
-            elseif ($providerApplicationStatus === 'pending') {
+                $providerStmt = $pdo->prepare("
+                    SELECT
+                        application_status,
+                        status
+                    FROM provider_profiles
+                    WHERE user_id = :user_id
+                    LIMIT 1
+                ");
 
-                $dashboardUrl = APP_URL . '/provider/application/status';
+                $providerStmt->execute([
+                    ':user_id' => (int) $authenticatedAccount['id']
+                ]);
 
-                $providerAccountUrl = APP_URL . '/provider/application/status';
+                $providerProfile = $providerStmt->fetch(PDO::FETCH_ASSOC);
 
-                $providerAccountLabel = 'Application Status';
+                // Approved and active provider.
+                if (
+                    $providerProfile &&
+                    ($providerProfile['application_status'] ?? '') === 'approved' &&
+                    ($providerProfile['status'] ?? '') === 'active'
+                ) {
+
+                    $dashboardUrl = APP_URL . '/provider/dashboard';
+
+                }
+
+                // Pending, rejected, inactive or suspended provider.
+                else {
+
+                    $dashboardUrl = APP_URL . '/provider/application/status';
+
+                }
 
             }
 
+            // Customer account.
+            else {
 
-            // Rejected provider application.
-            elseif ($providerApplicationStatus === 'rejected') {
-
-                $dashboardUrl = APP_URL . '/provider/application/status';
-
-                $providerAccountUrl = APP_URL . '/provider/application/status';
-
-                $providerAccountLabel = 'Update Application';
+                $dashboardUrl = APP_URL . '/dashboard';
 
             }
 
+            // Keep the displayed name and initials consistent.
+            if ($headerUserName === '') {
 
-            // Approved but inactive or suspended provider.
-            elseif ($providerApplicationStatus === 'approved') {
+                $headerUserName = $authenticatedAccount['email'] ?? 'User';
 
-                $dashboardUrl = APP_URL . '/provider/application/status';
-
-                $providerAccountUrl = APP_URL . '/provider/application/status';
-
-                $providerAccountLabel = 'Provider Account Status';
+                $headerInitial = strtoupper(
+                    substr(trim($headerUserName), 0, 1)
+                );
 
             }
 
@@ -263,8 +247,11 @@ elseif ($isLoggedIn) {
     } catch (PDOException $e) {
 
         error_log(
-            'Header provider lookup error: ' . $e->getMessage()
+            'Header dashboard account lookup error: ' . $e->getMessage()
         );
+
+        // Safe fallback if the account lookup fails.
+        $dashboardUrl = APP_URL . '/dashboard';
 
     }
 
@@ -334,8 +321,12 @@ function servoraHeaderNavClass($page, $activeNavigation)
         rel="stylesheet"
     >
 
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
-      rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+        rel="stylesheet"
+    >
+
+
     <!-- =====================================================
          SERVORA MAIN STYLESHEET
     ====================================================== -->
@@ -638,37 +629,6 @@ function servoraHeaderNavClass($page, $activeNavigation)
 
                             <ul class="dropdown-menu dropdown-menu-end servora-profile-menu">
 
-
-                                <!-- USER INFORMATION -->
-
-                                <li class="dropdown-header">
-
-                                    Signed in as
-
-                                    <strong>
-
-                                        <?= htmlspecialchars(
-                                            $headerUserName,
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ) ?>
-
-                                    </strong>
-
-                                </li>
-
-
-                                <li>
-
-                                    <hr class="dropdown-divider">
-
-                                </li>
-
-
-                                <!-- =================================================
-                                     DASHBOARD
-                                ================================================== -->
-
                                 <li>
 
                                     <a
@@ -689,48 +649,12 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 </li>
 
 
-                                <!-- =================================================
-                                     PROVIDER ACCOUNT
-                                ================================================== -->
-
-                                <?php if ($headerUserRole !== 'admin'): ?>
-
-                                    <li>
-
-                                        <a
-                                            class="dropdown-item"
-                                            href="<?= htmlspecialchars(
-                                                $providerAccountUrl,
-                                                ENT_QUOTES,
-                                                'UTF-8'
-                                            ) ?>"
-                                        >
-
-                                            <i class="bi bi-briefcase me-2"></i>
-
-                                            <?= htmlspecialchars(
-                                                $providerAccountLabel,
-                                                ENT_QUOTES,
-                                                'UTF-8'
-                                            ) ?>
-
-                                        </a>
-
-                                    </li>
-
-                                <?php endif; ?>
-
-
                                 <li>
 
                                     <hr class="dropdown-divider">
 
                                 </li>
 
-
-                                <!-- =================================================
-                                     LOGOUT
-                                ================================================== -->
 
                                 <li>
 
@@ -747,8 +671,8 @@ function servoraHeaderNavClass($page, $activeNavigation)
 
                                 </li>
 
-
                             </ul>
+
 
                         </div>
 

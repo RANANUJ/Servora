@@ -126,6 +126,25 @@ $router->get('/dashboard/notifications', function () {
 });
 
 
+// Customer notification popup feed
+$router->get('/dashboard/notifications/feed', function () {
+    $controller = new DashboardController();
+    $controller->notificationFeed();
+});
+
+// Delete one customer notification
+$router->post('/dashboard/notifications/delete', function () {
+    $controller = new DashboardController();
+    $controller->deleteNotification();
+});
+
+// Delete all customer notifications
+$router->post('/dashboard/notifications/delete-all', function () {
+    $controller = new DashboardController();
+    $controller->deleteAllNotifications();
+});
+
+
 // Mark one notification as read
 $router->post('/dashboard/notifications/read', function () {
     $controller = new DashboardController();
@@ -305,6 +324,21 @@ $router->get('/provider/reviews', function () {
     $controller->reviews();
 });
 
+
+// Provider notification popup feed
+$router->get('/provider/notifications/feed', function () {
+    (new ProviderController())->notificationFeed();
+});
+
+// Mark provider notification as read using AJAX
+$router->post('/provider/notifications/popup/read', function () {
+    (new ProviderController())->notificationMarkReadAjax();
+});
+
+// Delete provider notification using AJAX
+$router->post('/provider/notifications/popup/delete', function () {
+    (new ProviderController())->notificationDeleteAjax();
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -513,7 +547,29 @@ $router->get('/admin/reports', [$adminController, 'reports']);
 
 
 // Admin notifications
-$router->get('/admin/notifications', [$adminController, 'notifications']);
+
+// Admin notification popup
+$router->get(
+    '/admin/notifications/feed',
+    [$adminController, 'notificationFeed']
+);
+
+$router->post(
+    '/admin/notifications/popup/read',
+    [$adminController, 'notificationMarkReadAjax']
+);
+
+$router->post(
+    '/admin/notifications/popup/delete',
+    [$adminController, 'notificationDeleteAjax']
+);
+
+// Existing notifications page (will be retired after popup integration)
+$router->get(
+    '/admin/notifications',
+    [$adminController, 'notifications']
+);
+
 
 
 // Admin settings

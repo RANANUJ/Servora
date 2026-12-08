@@ -4,6 +4,7 @@
 $pageTitle = $pageTitle ?? 'Admin Dashboard';
 $activePage = $activePage ?? 'overview';
 $adminName = $_SESSION['user_name'] ?? 'Administrator';
+$adminCsrfToken = Csrf::token();
 
 ?>
 
@@ -20,9 +21,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
     </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -55,21 +54,13 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             overflow: hidden;
         }
 
-        /* =====================================================
-           MAIN DASHBOARD STRUCTURE
-        ===================================================== */
-
         .admin-shell {
             min-height: 100vh;
             height: 100vh;
             height: 100dvh;
         }
 
-        /* =====================================================
-           ADMIN SIDEBAR
-           Logo and logout remain fixed.
-           Only the navigation menu scrolls.
-        ===================================================== */
+        /* SIDEBAR */
 
         .admin-sidebar {
             position: fixed;
@@ -92,8 +83,6 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
             overflow: hidden;
         }
-
-        /* Sidebar logo */
 
         .admin-brand {
             display: flex;
@@ -120,8 +109,6 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: var(--safety-red);
         }
 
-        /* Admin menu heading */
-
         .admin-menu-label {
             flex-shrink: 0;
 
@@ -134,8 +121,6 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             font-weight: 700;
             letter-spacing: 1.2px;
         }
-
-        /* Navigation scroll area */
 
         .admin-nav {
             display: flex;
@@ -159,8 +144,6 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             display: none;
             width: 0;
         }
-
-        /* Navigation links */
 
         .admin-nav-link {
             display: flex;
@@ -202,9 +185,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: var(--clean-white);
         }
 
-        /* =====================================================
-           FIXED LOGOUT AREA
-        ===================================================== */
+        /* SIDEBAR LOGOUT */
 
         .admin-sidebar-bottom {
             flex: 0 0 auto;
@@ -239,18 +220,12 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             transition: background 0.2s ease, color 0.2s ease;
         }
 
-        .admin-logout i {
-            flex-shrink: 0;
-        }
-
         .admin-logout:hover {
             background: rgba(210, 18, 22, 0.18);
             color: #FFFFFF;
         }
 
-        /* =====================================================
-           MAIN CONTENT
-        ===================================================== */
+        /* MAIN CONTENT */
 
         .admin-main {
             min-height: 100vh;
@@ -263,7 +238,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             overflow-x: hidden;
         }
 
-        /* Topbar */
+        /* TOPBAR */
 
         .admin-topbar {
             min-height: 78px;
@@ -277,11 +252,13 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             align-items: center;
             justify-content: space-between;
             gap: 15px;
+
+            position: relative;
+            z-index: 100;
         }
 
         .admin-topbar h1 {
             margin: 0;
-
             font-size: 21px;
             font-weight: 800;
         }
@@ -290,7 +267,11 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: var(--text-muted);
         }
 
-        /* Admin user information */
+        .admin-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
 
         .admin-user {
             display: flex;
@@ -317,15 +298,278 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             font-size: 17px;
         }
 
-        /* Page content */
+        /* NOTIFICATION BELL */
+
+        .admin-notification-wrapper {
+            position: relative;
+        }
+
+        .admin-notification-bell {
+            width: 42px;
+            height: 42px;
+
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+
+            background: #FFFFFF;
+            color: var(--deep-navy);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 19px;
+
+            position: relative;
+
+            transition: 0.2s ease;
+        }
+
+        .admin-notification-bell:hover,
+        .admin-notification-bell.active {
+            background: #FCE7E6;
+            border-color: #F3C3C1;
+            color: var(--safety-red);
+        }
+
+        .admin-notification-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+
+            min-width: 19px;
+            height: 19px;
+
+            padding: 0 5px;
+
+            border: 2px solid #FFFFFF;
+            border-radius: 20px;
+
+            background: var(--safety-red);
+            color: #FFFFFF;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .admin-notification-count:empty,
+        .admin-notification-count.hidden {
+            display: none;
+        }
+
+        /* NOTIFICATION POPUP */
+
+        .admin-notification-popup {
+            position: absolute;
+            top: calc(100% + 15px);
+            right: -10px;
+
+            width: 370px;
+            max-width: calc(100vw - 30px);
+            max-height: 480px;
+
+            display: none;
+            flex-direction: column;
+
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+
+            box-shadow: 0 14px 40px rgba(14, 26, 48, 0.16);
+
+            overflow: hidden;
+            z-index: 1200;
+        }
+
+        .admin-notification-popup.show {
+            display: flex;
+        }
+
+        .admin-notification-header {
+            padding: 17px 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-notification-header h6 {
+            margin: 0;
+
+            color: var(--deep-navy);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .admin-notification-header span {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .admin-notification-list {
+            overflow-y: auto;
+            max-height: 350px;
+        }
+
+        .admin-notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+
+            width: 100%;
+            padding: 15px 17px;
+
+            border: 0;
+            border-bottom: 1px solid #F0EEE9;
+
+            background: #FFFFFF;
+            text-align: left;
+
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .admin-notification-item:hover {
+            background: #FAF8F5;
+        }
+
+        .admin-notification-item.unread {
+            background: #FFF9F8;
+        }
+
+        .admin-notification-item.unread:hover {
+            background: #FFF1EF;
+        }
+
+        .admin-notification-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+
+            border-radius: 10px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #FCE7E6;
+            color: var(--safety-red);
+
+            font-size: 16px;
+        }
+
+        .admin-notification-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .admin-notification-title {
+            display: block;
+
+            margin-bottom: 4px;
+
+            color: var(--deep-navy);
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .admin-notification-message {
+            display: block;
+
+            color: #667085;
+            font-size: 11.5px;
+            line-height: 1.5;
+
+            overflow-wrap: anywhere;
+        }
+
+        .admin-notification-time {
+            display: block;
+            margin-top: 6px;
+
+            color: #9AA3AF;
+            font-size: 10.5px;
+        }
+
+        .admin-notification-unread-dot {
+            width: 7px;
+            height: 7px;
+            flex-shrink: 0;
+
+            margin-top: 5px;
+
+            border-radius: 50%;
+            background: var(--safety-red);
+        }
+
+        .admin-notification-delete {
+            width: 27px;
+            height: 27px;
+            flex-shrink: 0;
+
+            border: 0;
+            border-radius: 7px;
+
+            background: transparent;
+            color: #A0A7B1;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-notification-delete:hover {
+            background: #FCE7E6;
+            color: var(--safety-red);
+        }
+
+        .admin-notification-empty {
+            padding: 35px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .admin-notification-empty i {
+            display: block;
+            margin-bottom: 10px;
+
+            color: #C5CBD3;
+            font-size: 28px;
+        }
+
+        .admin-notification-empty p {
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .admin-notification-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .admin-notification-footer a {
+            color: var(--safety-red);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .admin-notification-footer a:hover {
+            color: #AD1014;
+        }
+
+        /* PAGE CONTENT */
 
         .admin-content {
             padding: 30px 32px;
         }
-
-        /* =====================================================
-           SHARED DASHBOARD STYLES
-        ===================================================== */
 
         .admin-card {
             background: var(--clean-white);
@@ -345,15 +589,12 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             font-size: 13px;
         }
 
-        /* =====================================================
-           LOGOUT CONFIRMATION POPUP
-        ===================================================== */
+        /* LOGOUT MODAL */
 
         .admin-logout-modal .modal-content {
             border: none;
             border-radius: 18px;
             overflow: hidden;
-
             box-shadow: 0 15px 50px rgba(14, 26, 48, 0.18);
         }
 
@@ -375,7 +616,6 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             justify-content: center;
 
             font-size: 27px;
-
             margin: 0 auto 18px;
         }
 
@@ -400,7 +640,6 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
         .admin-logout-cancel,
         .admin-logout-confirm {
             flex: 1;
-
             padding: 11px 12px;
 
             border-radius: 9px;
@@ -437,28 +676,21 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             color: #FFFFFF;
         }
 
-        /* =====================================================
-           COMPACT SIDEBAR ON SMALLER SCREENS
-        ===================================================== */
+        /* RESPONSIVE */
 
         @media (max-width: 768px) {
 
             .admin-sidebar {
                 width: 76px;
-
                 padding: 18px 10px;
-
                 align-items: center;
             }
 
             .admin-brand {
                 justify-content: center;
-
                 width: 100%;
-
                 padding: 0;
                 margin-bottom: 25px;
-
                 font-size: 20px;
             }
 
@@ -496,11 +728,12 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             .admin-content {
                 padding: 22px 18px;
             }
-        }
 
-        /* =====================================================
-           VERY SMALL SCREENS
-        ===================================================== */
+            .admin-topbar-actions {
+                gap: 12px;
+            }
+
+        }
 
         @media (max-width: 480px) {
 
@@ -520,13 +753,14 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
                 padding: 16px 12px;
             }
 
-        }
+            .admin-notification-popup {
+                position: fixed;
+                top: 72px;
+                right: 12px;
+                width: 350px;
+            }
 
-        /* =====================================================
-           SHORT SCREEN HEIGHT
-           Keep logo and logout visible.
-           Allow menu to use remaining height.
-        ===================================================== */
+        }
 
         @media (max-height: 650px) {
 
@@ -574,16 +808,13 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
 <div class="admin-shell">
 
-    <!-- Admin Sidebar -->
+    <!-- ADMIN SIDEBAR -->
 
     <aside class="admin-sidebar">
 
         <a href="<?= APP_URL ?>/admin/dashboard" class="admin-brand">
-
             <i class="bi bi-geo-alt-fill"></i>
-
             <span class="brand-text">servora<span>.</span></span>
-
         </a>
 
         <div class="admin-menu-label">
@@ -595,114 +826,81 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             <a href="<?= APP_URL ?>/admin/dashboard"
                class="admin-nav-link <?= $activePage === 'overview' ? 'active' : '' ?>"
                title="Overview">
-
                 <i class="bi bi-grid-1x2-fill"></i>
                 <span>Overview</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/provider-applications"
                class="admin-nav-link <?= $activePage === 'applications' ? 'active' : '' ?>"
                title="Provider Applications">
-
                 <i class="bi bi-person-check-fill"></i>
                 <span>Provider Applications</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/users"
                class="admin-nav-link <?= $activePage === 'users' ? 'active' : '' ?>"
                title="User Management">
-
                 <i class="bi bi-people-fill"></i>
                 <span>User Management</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/providers"
                class="admin-nav-link <?= $activePage === 'providers' ? 'active' : '' ?>"
                title="Provider Management">
-
                 <i class="bi bi-briefcase-fill"></i>
                 <span>Provider Management</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/categories"
                class="admin-nav-link <?= $activePage === 'categories' ? 'active' : '' ?>"
                title="Category Management">
-
                 <i class="bi bi-grid-fill"></i>
                 <span>Category Management</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/services"
                class="admin-nav-link <?= $activePage === 'services' ? 'active' : '' ?>"
                title="Service Management">
-
                 <i class="bi bi-tools"></i>
                 <span>Service Management</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/bookings"
                class="admin-nav-link <?= $activePage === 'bookings' ? 'active' : '' ?>"
                title="Booking Management">
-
                 <i class="bi bi-calendar-check-fill"></i>
                 <span>Booking Management</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/reviews"
                class="admin-nav-link <?= $activePage === 'reviews' ? 'active' : '' ?>"
                title="Review Management">
-
                 <i class="bi bi-star-fill"></i>
                 <span>Review Management</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/messages"
                class="admin-nav-link <?= $activePage === 'messages' ? 'active' : '' ?>"
                title="Contact Messages">
-
                 <i class="bi bi-envelope-fill"></i>
                 <span>Contact Messages</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/reports"
                class="admin-nav-link <?= $activePage === 'reports' ? 'active' : '' ?>"
                title="Reports & Analytics">
-
                 <i class="bi bi-bar-chart-fill"></i>
                 <span>Reports &amp; Analytics</span>
-
-            </a>
-
-            <a href="<?= APP_URL ?>/admin/notifications"
-               class="admin-nav-link <?= $activePage === 'notifications' ? 'active' : '' ?>"
-               title="Notifications">
-
-                <i class="bi bi-bell-fill"></i>
-                <span>Notifications</span>
-
             </a>
 
             <a href="<?= APP_URL ?>/admin/settings"
                class="admin-nav-link <?= $activePage === 'settings' ? 'active' : '' ?>"
                title="Admin Settings">
-
                 <i class="bi bi-gear-fill"></i>
                 <span>Admin Settings</span>
-
             </a>
 
         </nav>
-
-        <!-- Sidebar Logout -->
 
         <div class="admin-sidebar-bottom">
 
@@ -710,10 +908,8 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
                class="admin-logout"
                title="Logout"
                data-admin-logout>
-
                 <i class="bi bi-box-arrow-left"></i>
                 <span>Logout</span>
-
             </a>
 
         </div>
@@ -721,47 +917,108 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
     </aside>
 
 
-    <!-- Main Admin Content -->
+    <!-- MAIN ADMIN CONTENT -->
 
     <main class="admin-main">
 
-        <!-- Topbar -->
+        <!-- TOPBAR -->
 
         <header class="admin-topbar">
 
             <div>
-
                 <h1>
                     <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>
                 </h1>
 
-                <small>
-                    Manage your Servora platform
-                </small>
-
+                <small>Manage your Servora platform</small>
             </div>
 
-            <div class="admin-user">
+            <div class="admin-topbar-actions">
 
-                <div class="admin-user-icon">
-                    <i class="bi bi-person-fill"></i>
+                <!-- NOTIFICATION BELL -->
+
+                <div class="admin-notification-wrapper" id="adminNotificationWrapper">
+
+                    <button type="button"
+                            class="admin-notification-bell"
+                            id="adminNotificationBell"
+                            aria-label="Notifications"
+                            aria-expanded="false">
+
+                        <i class="bi bi-bell-fill"></i>
+
+                        <span class="admin-notification-count hidden"
+                              id="adminNotificationCount"></span>
+
+                    </button>
+
+
+                    <!-- NOTIFICATION POPUP -->
+
+                    <div class="admin-notification-popup"
+                         id="adminNotificationPopup">
+
+                        <div class="admin-notification-header">
+
+                            <div>
+                                <h6>Notifications</h6>
+                                <span id="adminNotificationSubtitle">
+                                    Your latest platform activity
+                                </span>
+                            </div>
+
+                            <span id="adminNotificationHeaderCount"></span>
+
+                        </div>
+
+                        <div class="admin-notification-list"
+                             id="adminNotificationList">
+
+                            <div class="admin-notification-empty">
+                                <i class="bi bi-bell"></i>
+                                <p>Loading notifications...</p>
+                            </div>
+
+                        </div>
+
+                        <div class="admin-notification-footer">
+
+                            <a href="<?= APP_URL ?>/admin/notifications">
+                                View all notifications
+                            </a>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <span class="admin-user-name">
-                    <?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>
-                </span>
+
+                <!-- ADMIN PROFILE -->
+
+                <div class="admin-user">
+
+                    <div class="admin-user-icon">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <span class="admin-user-name">
+                        <?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+
+                </div>
 
             </div>
 
         </header>
 
 
-        <!-- Page Content -->
+        <!-- PAGE CONTENT -->
 
         <div class="admin-content">
 
 
-<!-- Admin Logout Confirmation Modal -->
+<!-- ADMIN LOGOUT CONFIRMATION MODAL -->
 
 <div class="modal fade admin-logout-modal"
      id="adminLogoutModal"
@@ -776,9 +1033,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             <div class="modal-body text-center">
 
                 <div class="admin-logout-icon">
-
                     <i class="bi bi-box-arrow-right"></i>
-
                 </div>
 
                 <h5 id="adminLogoutModalLabel" class="mb-2">
@@ -791,23 +1046,15 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 
                 <div class="admin-logout-actions">
 
-                    <!-- Cancel logout -->
-
                     <button type="button"
                             class="admin-logout-cancel"
                             data-bs-dismiss="modal">
-
                         Stay logged in
-
                     </button>
-
-                    <!-- Confirm logout -->
 
                     <a href="<?= APP_URL ?>/logout"
                        class="admin-logout-confirm">
-
                         Yes, log out
-
                     </a>
 
                 </div>
@@ -821,40 +1068,506 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 </div>
 
 
-<!-- Logout Confirmation JavaScript -->
-
 <script>
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const logoutLink = document.querySelector('[data-admin-logout]');
+    /* =====================================================
+       LOGOUT CONFIRMATION
+    ===================================================== */
 
+    const logoutLink = document.querySelector('[data-admin-logout]');
     const logoutModalElement = document.getElementById('adminLogoutModal');
 
-    if (!logoutLink || !logoutModalElement) {
-        return;
+    if (logoutLink && logoutModalElement) {
+
+        logoutLink.addEventListener('click', function (event) {
+
+            event.preventDefault();
+
+            if (typeof bootstrap !== 'undefined') {
+
+                const logoutModal =
+                    bootstrap.Modal.getOrCreateInstance(logoutModalElement);
+
+                logoutModal.show();
+
+            } else if (confirm('Are you sure you want to log out of Servora?')) {
+
+                window.location.href = logoutLink.href;
+
+            }
+
+        });
+
     }
 
-    logoutLink.addEventListener('click', function (event) {
 
-        event.preventDefault();
+    /* =====================================================
+       ADMIN NOTIFICATION POPUP
+    ===================================================== */
 
-        if (typeof bootstrap !== 'undefined') {
+    const notificationWrapper =
+        document.getElementById('adminNotificationWrapper');
 
-            const logoutModal =
-                bootstrap.Modal.getOrCreateInstance(logoutModalElement);
+    const notificationBell =
+        document.getElementById('adminNotificationBell');
 
-            logoutModal.show();
+    const notificationPopup =
+        document.getElementById('adminNotificationPopup');
+
+    const notificationList =
+        document.getElementById('adminNotificationList');
+
+    const notificationCount =
+        document.getElementById('adminNotificationCount');
+
+    const notificationHeaderCount =
+        document.getElementById('adminNotificationHeaderCount');
+
+    const appUrl = <?= json_encode(rtrim(APP_URL, '/')) ?>;
+
+    const csrfToken = <?= json_encode($adminCsrfToken) ?>;
+
+    const feedUrl = appUrl + '/admin/notifications/feed';
+    const readUrl = appUrl + '/admin/notifications/popup/read';
+    const deleteUrl = appUrl + '/admin/notifications/popup/delete';
+
+    let notificationItems = [];
+    let notificationUnreadCount = 0;
+
+
+    /* Notification destinations */
+
+    const notificationDestinations = {
+        'New Customer Registered': appUrl + '/admin/users',
+
+        'New Provider Application': appUrl + '/admin/provider-applications',
+
+        'Provider Application Resubmitted': appUrl + '/admin/provider-applications',
+
+        'New Service Created': appUrl + '/admin/services',
+
+        'New Help & Support Request': appUrl + '/admin/messages',
+
+        'New Contact Us Message': appUrl + '/admin/messages'
+    };
+
+
+    /* Notification icons */
+
+    const notificationIcons = {
+        'New Customer Registered': 'bi-person-plus-fill',
+
+        'New Provider Application': 'bi-person-check-fill',
+
+        'Provider Application Resubmitted': 'bi-arrow-repeat',
+
+        'New Service Created': 'bi-tools',
+
+        'New Help & Support Request': 'bi-headset',
+
+        'New Contact Us Message': 'bi-envelope-fill'
+    };
+
+
+    function escapeHtml(value) {
+
+        return String(value ?? '').replace(/[&<>"']/g, function (character) {
+
+            const entities = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+
+            return entities[character];
+
+        });
+
+    }
+
+
+    function formatNotificationTime(value) {
+
+        if (!value) {
+            return 'Recently';
+        }
+
+        const date = new Date(String(value).replace(' ', 'T'));
+
+        if (Number.isNaN(date.getTime())) {
+            return 'Recently';
+        }
+
+        return date.toLocaleString([], {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+    }
+
+
+    function updateNotificationCount(count) {
+
+        notificationUnreadCount = Number(count) || 0;
+
+        if (notificationUnreadCount > 0) {
+
+            notificationCount.textContent =
+                notificationUnreadCount > 99 ? '99+' : notificationUnreadCount;
+
+            notificationCount.classList.remove('hidden');
 
         } else {
 
-            if (confirm('Are you sure you want to log out of Servora?')) {
-                window.location.href = logoutLink.href;
+            notificationCount.textContent = '';
+            notificationCount.classList.add('hidden');
+
+        }
+
+        notificationHeaderCount.textContent =
+            notificationUnreadCount > 0
+                ? notificationUnreadCount + ' unread'
+                : 'All caught up';
+
+        document.getElementById('adminNotificationSubtitle').textContent =
+            notificationUnreadCount > 0
+                ? 'You have new platform activity'
+                : 'Your latest platform activity';
+
+    }
+
+
+    function showNotificationEmpty(message) {
+
+        notificationList.innerHTML = `
+            <div class="admin-notification-empty">
+                <i class="bi bi-bell-slash"></i>
+                <p>${escapeHtml(message)}</p>
+            </div>
+        `;
+
+    }
+
+
+    function renderNotifications(notifications) {
+
+        notificationItems = Array.isArray(notifications)
+            ? notifications
+            : [];
+
+        if (notificationItems.length === 0) {
+
+            showNotificationEmpty('No platform notifications yet.');
+            return;
+
+        }
+
+        notificationList.innerHTML = notificationItems.map(function (item) {
+
+            const title = escapeHtml(item.title);
+            const message = escapeHtml(item.message);
+            const time = escapeHtml(formatNotificationTime(item.created_at));
+
+            const icon =
+                notificationIcons[item.title] || 'bi-bell-fill';
+
+            const unread = Number(item.is_read) === 0;
+
+            return `
+                <div class="admin-notification-item ${unread ? 'unread' : ''}"
+                     data-notification-id="${Number(item.id)}"
+                     data-notification-title="${title}"
+                     role="button"
+                     tabindex="0">
+
+                    <div class="admin-notification-icon">
+                        <i class="bi ${icon}"></i>
+                    </div>
+
+                    <div class="admin-notification-details">
+
+                        <span class="admin-notification-title">
+                            ${title}
+                        </span>
+
+                        <span class="admin-notification-message">
+                            ${message}
+                        </span>
+
+                        <span class="admin-notification-time">
+                            ${time}
+                        </span>
+
+                    </div>
+
+                    ${unread ? '<span class="admin-notification-unread-dot"></span>' : ''}
+
+                    <button type="button"
+                            class="admin-notification-delete"
+                            data-delete-notification="${Number(item.id)}"
+                            aria-label="Delete notification"
+                            title="Delete notification">
+
+                        <i class="bi bi-x-lg"></i>
+
+                    </button>
+
+                </div>
+            `;
+
+        }).join('');
+
+    }
+
+
+    async function loadNotifications() {
+
+        try {
+
+            const response = await fetch(feedUrl, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to load notifications.');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || 'Unable to load notifications.');
+            }
+
+            updateNotificationCount(data.unread_count);
+            renderNotifications(data.notifications);
+
+        } catch (error) {
+
+            console.error('Admin notification error:', error);
+
+            if (notificationItems.length === 0) {
+                showNotificationEmpty('Unable to load notifications.');
             }
 
         }
 
+    }
+
+
+    async function postNotificationAction(url, notificationId) {
+
+        const formData = new URLSearchParams();
+
+        formData.append('notification_id', notificationId);
+        formData.append('csrf_token', csrfToken);
+
+        const response = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData.toString()
+        });
+
+        if (!response.ok) {
+            throw new Error('Notification action failed.');
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || 'Notification action failed.');
+        }
+
+        updateNotificationCount(data.unread_count);
+
+        return data;
+
+    }
+
+
+    async function openNotification(notificationId, title) {
+
+        const destination = notificationDestinations[title];
+
+        if (!destination) {
+            console.error('No destination configured for notification:', title);
+            return;
+        }
+
+        try {
+
+            await postNotificationAction(readUrl, notificationId);
+
+        } catch (error) {
+
+            console.error('Could not mark notification as read:', error);
+
+        }
+
+        window.location.href = destination;
+
+    }
+
+
+    async function deleteNotification(notificationId, itemElement) {
+
+        try {
+
+            await postNotificationAction(deleteUrl, notificationId);
+
+            itemElement.remove();
+
+            notificationItems = notificationItems.filter(function (item) {
+                return Number(item.id) !== Number(notificationId);
+            });
+
+            if (notificationItems.length === 0) {
+                showNotificationEmpty('No platform notifications yet.');
+            }
+
+        } catch (error) {
+
+            console.error('Could not delete notification:', error);
+            alert('Unable to delete this notification. Please try again.');
+
+        }
+
+    }
+
+
+    /* Open and close popup */
+
+    notificationBell.addEventListener('click', function (event) {
+
+        event.stopPropagation();
+
+        const isOpen = notificationPopup.classList.toggle('show');
+
+        notificationBell.classList.toggle('active', isOpen);
+        notificationBell.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+        if (isOpen) {
+            loadNotifications();
+        }
+
     });
+
+
+    document.addEventListener('click', function (event) {
+
+        if (
+            notificationWrapper &&
+            !notificationWrapper.contains(event.target)
+        ) {
+
+            notificationPopup.classList.remove('show');
+            notificationBell.classList.remove('active');
+            notificationBell.setAttribute('aria-expanded', 'false');
+
+        }
+
+    });
+
+
+    /* Click notification or delete it */
+
+    notificationList.addEventListener('click', function (event) {
+
+        const deleteButton = event.target.closest('[data-delete-notification]');
+
+        if (deleteButton) {
+
+            event.stopPropagation();
+
+            const notificationId =
+                Number(deleteButton.dataset.deleteNotification);
+
+            const itemElement =
+                deleteButton.closest('.admin-notification-item');
+
+            if (notificationId && itemElement) {
+                deleteNotification(notificationId, itemElement);
+            }
+
+            return;
+
+        }
+
+        const notificationItem =
+            event.target.closest('.admin-notification-item');
+
+        if (!notificationItem) {
+            return;
+        }
+
+        const notificationId =
+            Number(notificationItem.dataset.notificationId);
+
+        const title =
+            notificationItem.dataset.notificationTitle;
+
+        if (notificationId && title) {
+            openNotification(notificationId, title);
+        }
+
+    });
+
+
+    /* Keyboard accessibility */
+
+    notificationList.addEventListener('keydown', function (event) {
+
+        if (
+            event.key !== 'Enter' &&
+            event.key !== ' '
+        ) {
+            return;
+        }
+
+        const notificationItem =
+            event.target.closest('.admin-notification-item');
+
+        if (!notificationItem) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const notificationId =
+            Number(notificationItem.dataset.notificationId);
+
+        const title =
+            notificationItem.dataset.notificationTitle;
+
+        if (notificationId && title) {
+            openNotification(notificationId, title);
+        }
+
+    });
+
+
+    /* Initial unread count and periodic refresh */
+
+    loadNotifications();
+
+    window.setInterval(function () {
+        loadNotifications();
+    }, 30000);
 
 });
 
