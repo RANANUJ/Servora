@@ -3,6 +3,78 @@
 
 class Service extends Model
 {
+    // Get featured services for the homepage.
+    public function getFeaturedServices($limit = 20)
+    {
+        $limit = max(1, min((int) $limit, 100));
+
+        $sql = "SELECT
+                    s.id,
+                    s.title,
+                    s.slug,
+                    s.description,
+                    s.price,
+                    s.price_type,
+                    s.service_image,
+                    s.created_at,
+
+                    subcategory.name AS subcategory_name,
+                    main_category.name AS main_category_name,
+
+                    provider.id AS provider_id,
+                    provider.business_name,
+                    provider.city,
+                    provider.state,
+
+                    users.name AS provider_name,
+
+                    (
+                        SELECT ROUND(AVG(r.rating), 1)
+                        FROM reviews r
+                        WHERE r.service_id = s.id
+                        AND r.status = 'published'
+                    ) AS average_rating,
+
+                    (
+                        SELECT COUNT(*)
+                        FROM reviews r
+                        WHERE r.service_id = s.id
+                        AND r.status = 'published'
+                    ) AS review_count
+
+                FROM services s
+
+                INNER JOIN categories subcategory
+                    ON s.category_id = subcategory.id
+
+                INNER JOIN categories main_category
+                    ON subcategory.parent_id = main_category.id
+
+                INNER JOIN provider_profiles provider
+                    ON s.provider_id = provider.id
+
+                INNER JOIN users
+                    ON provider.user_id = users.id
+
+                WHERE s.status = 'active'
+                AND subcategory.status = 'active'
+                AND main_category.status = 'active'
+                AND provider.status = 'active'
+                AND users.status = 'active'
+
+                ORDER BY s.created_at DESC, s.id DESC
+                LIMIT :limit";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+
     // Get services belonging to a main category
     public function getServicesByMainCategory($categoryId)
     {
@@ -72,9 +144,7 @@ class Service extends Model
     }
 
 
-    // Search active services by service name, provider location, or both.
-    // An empty service query means location-only search (or all services when
-    // the location is also empty).
+    // Search active services by service name or provider location.
     public function searchServices($query, $location = '')
     {
         $sql = "SELECT
@@ -135,7 +205,6 @@ class Service extends Model
 
         $params = [];
 
-        // Apply service-name/category/business matching only when a query exists.
         if ($query !== '') {
             $sql .= "
                 AND (
@@ -155,7 +224,6 @@ class Service extends Model
             $params[':business_search'] = $querySearch;
         }
 
-        // Location is an independent filter, so it works without a service query.
         if ($location !== '') {
             $sql .= "
                 AND (
@@ -181,7 +249,8 @@ class Service extends Model
         return $stmt->fetchAll();
     }
 
-    // Get active service and category names for spelling suggestions
+
+    // Get active service and category names for spelling suggestions.
     public function getSearchableTerms()
     {
         $sql = "SELECT DISTINCT searchable_term
@@ -218,61 +287,59 @@ class Service extends Model
     }
 
 
-    // Find one active service with its provider details
-    // Find one active service with its provider details
+    // Find one active service with its provider details.
+    public static function findActiveById($id)
+    {
+        global $pdo;
 
-// Find one active service with its provider details
-public static function findActiveById($id)
-{
-    global $pdo;
+        $sql = "SELECT
+                    s.*,
+                    sc.name AS subcategory_name,
+                    mc.name AS main_category_name,
 
-    $sql = "SELECT
-                s.*,
-                sc.name AS subcategory_name,
-                mc.name AS main_category_name,
+                    pp.id AS provider_id,
+                    pp.user_id AS provider_user_id,
+                    pp.business_name,
+                    pp.address AS provider_address,
+                    pp.city AS provider_city,
+                    pp.state AS provider_state,
 
-                pp.id AS provider_id,
-                pp.user_id AS provider_user_id,
-                pp.business_name,
-                pp.address AS provider_address,
-                pp.city AS provider_city,
-                pp.state AS provider_state,
+                    u.name AS provider_name
 
-                u.name AS provider_name
+                FROM services s
 
-            FROM services s
+                INNER JOIN categories sc
+                    ON s.category_id = sc.id
 
-            INNER JOIN categories sc
-                ON s.category_id = sc.id
+                INNER JOIN categories mc
+                    ON sc.parent_id = mc.id
 
-            INNER JOIN categories mc
-                ON sc.parent_id = mc.id
+                INNER JOIN provider_profiles pp
+                    ON s.provider_id = pp.id
 
-            INNER JOIN provider_profiles pp
-                ON s.provider_id = pp.id
+                INNER JOIN users u
+                    ON pp.user_id = u.id
 
-            INNER JOIN users u
-                ON pp.user_id = u.id
+                WHERE s.id = :id
+                AND s.status = 'active'
+                AND pp.status = 'active'
+                AND u.status = 'active'
+                AND sc.status = 'active'
+                AND mc.status = 'active'
 
-            WHERE s.id = :id
-            AND s.status = 'active'
-            AND pp.status = 'active'
-            AND u.status = 'active'
-            AND sc.status = 'active'
-            AND mc.status = 'active'
+                LIMIT 1";
 
-            LIMIT 1";
+        $stmt = $pdo->prepare($sql);
 
-    $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':id' => $id
+        ]);
 
-    $stmt->execute([
-        ':id' => $id
-    ]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
 
-    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-}
 
-    // Get all services belonging to one provider
+    // Get all services belonging to one provider.
     public function getServicesByProvider($providerId)
     {
         $sql = "SELECT
@@ -311,7 +378,7 @@ public static function findActiveById($id)
     }
 
 
-    // Create a new service
+    // Create a new service.
     public function create(
         $providerId,
         $categoryId,
@@ -363,7 +430,7 @@ public static function findActiveById($id)
     }
 
 
-    // Find a service only if it belongs to the provider
+    // Find a service only if it belongs to the provider.
     public function findByIdForProvider($serviceId, $providerId)
     {
         $sql = "SELECT *
@@ -383,7 +450,7 @@ public static function findActiveById($id)
     }
 
 
-    // Update a service belonging to the provider
+    // Update a service belonging to the provider.
     public function updateForProvider($serviceId, $providerId, $data)
     {
         $sql = "UPDATE services
@@ -415,7 +482,7 @@ public static function findActiveById($id)
     }
 
 
-    // Pause or activate a provider's service
+    // Pause or activate a provider's service.
     public function updateStatusForProvider(
         $serviceId,
         $providerId,
@@ -440,7 +507,7 @@ public static function findActiveById($id)
     }
 
 
-    // Delete a service only when it has no booking history
+    // Delete a service only when it has no booking history.
     public function deleteForProvider($serviceId, $providerId)
     {
         $sql = "DELETE FROM services
@@ -460,7 +527,6 @@ public static function findActiveById($id)
             ':provider_id' => $providerId
         ]);
 
-        // Return true only if a service was actually deleted
         return $stmt->rowCount() > 0;
     }
 }
