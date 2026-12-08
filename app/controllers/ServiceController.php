@@ -111,13 +111,14 @@ class ServiceController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($searchQuery !== '') {
+        if ($searchQuery !== '' || $location !== '') {
 
             $searchQuery = substr($searchQuery, 0, 100);
             $location = substr($location, 0, 100);
 
             $serviceModel = new Service();
 
+            // A location can be searched on its own, without a service name.
             $services = $serviceModel->searchServices(
                 $searchQuery,
                 $location
@@ -125,8 +126,8 @@ class ServiceController extends Controller
 
             $suggestion = null;
 
-            // Find a spelling suggestion when no services are found.
-            if (empty($services)) {
+            // Spelling suggestions apply only when the user entered a service query.
+            if ($searchQuery !== '' && empty($services)) {
 
                 $searchableTerms = $serviceModel->getSearchableTerms();
 
@@ -220,7 +221,7 @@ class ServiceController extends Controller
 
             $this->renderServicesListing([
 
-                'pageTitle' => 'Search Services',
+                'pageTitle' => $searchQuery !== '' ? 'Search Services' : 'Services in ' . $location,
 
                 'category' => null,
 
