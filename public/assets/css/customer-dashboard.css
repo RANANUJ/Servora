@@ -885,3 +885,52 @@ html, body.customer-dashboard-body { min-height: 100%; margin: 0; background: #F
         gap: 12px;
     }
 }
+
+/* =========================================================
+   FIX: KEEP CUSTOMER DASHBOARD HEADER FIXED
+   Only the dashboard content area will scroll.
+========================================================= */
+
+@media (min-width: 901px) {
+    html,
+    body.customer-dashboard-body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .customer-dashboard-shell {
+        height: 100vh;
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    .customer-dashboard-main {
+        height: 100vh;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .customer-dashboard-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1100;
+        flex-shrink: 0;
+        background: #FFFFFF;
+    }
+}
+
+/* Keep normal mobile page scrolling and header appearance. */
+@media (max-width: 900px) {
+    .customer-dashboard-main {
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .customer-dashboard-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1100;
+        background: #FFFFFF;
+    }
+}

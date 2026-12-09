@@ -240,22 +240,23 @@ $adminCsrfToken = Csrf::token();
 
         /* TOPBAR */
 
-        .admin-topbar {
-            min-height: 78px;
+       /* TOPBAR */
+.admin-topbar {
+    min-height: 78px;
+    padding: 18px 32px;
 
-            padding: 18px 32px;
+    background: var(--clean-white);
+    border-bottom: 1px solid var(--border-color);
 
-            background: var(--clean-white);
-            border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
 
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-
-            position: relative;
-            z-index: 100;
-        }
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
 
         .admin-topbar h1 {
             margin: 0;
