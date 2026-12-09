@@ -13,10 +13,6 @@ class ProviderController extends Controller
 
 
     // Display provider dashboard
-   
-    // Display the new provider dashboard overview
-    
-    // Display provider dashboard
     public function dashboard()
     {
         if (empty($_SESSION['user_id'])) {
@@ -123,6 +119,7 @@ class ProviderController extends Controller
             'pageTitle' => 'Provider Dashboard'
         ]);
     }
+
 
     // Display provider's services
     public function services()
@@ -473,7 +470,6 @@ class ProviderController extends Controller
         $this->redirect(APP_URL . '/provider/services');
     }
 
-
     // Display all bookings received by the provider
     public function bookings()
     {
@@ -549,6 +545,7 @@ class ProviderController extends Controller
         }
 
         $providerModel = new Provider();
+
         $provider = $providerModel->findByUserId($user['id']);
 
         if (!$provider || $provider['status'] !== 'active') {
@@ -634,19 +631,21 @@ class ProviderController extends Controller
             return;
         }
 
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $_SESSION['booking_error'] = 'Your session expired. Please refresh and try again.';
+            $this->redirect(APP_URL . '/provider/bookings');
+            return;
+        }
+
         $bookingId = filter_var(
             $_POST['booking_id'] ?? null,
             FILTER_VALIDATE_INT
         );
 
-        $newStatus = $_POST['status'] ?? '';
+        $newStatus = trim($_POST['status'] ?? '');
 
-        if (
-            !$bookingId ||
-            $bookingId < 1 ||
-            !Csrf::verify($_POST['csrf_token'] ?? '')
-        ) {
-            $_SESSION['booking_error'] = 'Invalid request. Please try again.';
+        if (!$bookingId || $bookingId < 1) {
+            $_SESSION['booking_error'] = 'Invalid booking selected.';
             $this->redirect(APP_URL . '/provider/bookings');
             return;
         }
@@ -659,37 +658,62 @@ class ProviderController extends Controller
         ];
 
         if (!in_array($newStatus, $allowedStatuses, true)) {
-            $_SESSION['booking_error'] = 'Invalid booking status selected.';
+            $_SESSION['booking_error'] = 'Invalid booking status.';
             $this->redirect(APP_URL . '/provider/bookings');
             return;
         }
 
-        try {
-            $bookingModel = new Booking();
+        $bookingModel = new Booking();
 
-            $updated = $bookingModel->updateStatus(
-                $bookingId,
-                $provider['id'],
-                $newStatus
-            );
+        $booking = $bookingModel->findForProvider(
+            $bookingId,
+            $provider['id']
+        );
 
-            if (!$updated) {
-                $_SESSION['booking_error'] =
-                    'This booking could not be updated. It may have already changed.';
-            } else {
-                $_SESSION['booking_message'] =
-                    'Booking status updated successfully.';
-            }
-
-        } catch (Throwable $exception) {
-            error_log(
-                'Servora booking status update error: ' .
-                $exception->getMessage()
-            );
-
-            $_SESSION['booking_error'] =
-                'Something went wrong while updating the booking.';
+        if (!$booking) {
+            $_SESSION['booking_error'] = 'Booking not found.';
+            $this->redirect(APP_URL . '/provider/bookings');
+            return;
         }
+
+        $currentStatus = $booking['status'] ?? '';
+
+        $validTransitions = [
+            'pending' => ['accepted', 'rejected'],
+            'accepted' => ['in_progress'],
+            'in_progress' => ['completed']
+        ];
+
+        if (
+            !isset($validTransitions[$currentStatus]) ||
+            !in_array(
+                $newStatus,
+                $validTransitions[$currentStatus],
+                true
+            )
+        ) {
+            $_SESSION['booking_error'] = 'This booking cannot be moved to the selected status.';
+            $this->redirect(
+                APP_URL . '/provider/bookings/details?id=' . $bookingId
+            );
+            return;
+        }
+
+        $updated = $bookingModel->updateStatus(
+            $bookingId,
+            $provider['id'],
+            $newStatus
+        );
+
+        if (!$updated) {
+            $_SESSION['booking_error'] = 'Unable to update the booking. Please try again.';
+            $this->redirect(
+                APP_URL . '/provider/bookings/details?id=' . $bookingId
+            );
+            return;
+        }
+
+        $_SESSION['booking_message'] = 'Booking status updated successfully.';
 
         $this->redirect(
             APP_URL . '/provider/bookings/details?id=' . $bookingId
@@ -697,7 +721,6 @@ class ProviderController extends Controller
     }
 
 
-    // Display customer reviews received by this provider
     public function reviews()
     {
         if (empty($_SESSION['user_id'])) {
@@ -798,56 +821,54 @@ class ProviderController extends Controller
 
 
     // Display the edit service form
-    // Display the edit service form
-public function editService()
-{
-    $provider = $this->getProviderForServiceManagement();
+    public function editService()
+    {
+        $provider = $this->getProviderForServiceManagement();
 
-    if (!$provider) {
-        return;
+        if (!$provider) {
+            return;
+        }
+
+        $serviceId = filter_input(
+            INPUT_GET,
+            'id',
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$serviceId || $serviceId < 1) {
+            $_SESSION['service_error'] = 'Invalid service selected.';
+            $this->redirect(APP_URL . '/provider/services');
+            return;
+        }
+
+        $serviceModel = new Service();
+
+        $service = $serviceModel->findByIdForProvider(
+            $serviceId,
+            $provider['id']
+        );
+
+        if (!$service) {
+            $_SESSION['service_error'] = 'Service not found.';
+            $this->redirect(APP_URL . '/provider/services');
+            return;
+        }
+
+        if (empty($_SESSION['service_csrf_token'])) {
+            $_SESSION['service_csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $serviceError = $_SESSION['service_error'] ?? null;
+        unset($_SESSION['service_error']);
+
+        $this->view('provider.services.edit', [
+            'provider' => $provider,
+            'service' => $service,
+            'csrfToken' => $_SESSION['service_csrf_token'],
+            'serviceError' => $serviceError,
+            'pageTitle' => 'Edit Service'
+        ]);
     }
-
-    $serviceId = filter_input(
-        INPUT_GET,
-        'id',
-        FILTER_VALIDATE_INT
-    );
-
-    if (!$serviceId || $serviceId < 1) {
-        $_SESSION['service_error'] = 'Invalid service selected.';
-        $this->redirect(APP_URL . '/provider/services');
-        return;
-    }
-
-    $serviceModel = new Service();
-
-    // Fetch service details along with original category names.
-    $service = $serviceModel->findByIdForProvider(
-        $serviceId,
-        $provider['id']
-    );
-
-    if (!$service) {
-        $_SESSION['service_error'] = 'Service not found.';
-        $this->redirect(APP_URL . '/provider/services');
-        return;
-    }
-
-    if (empty($_SESSION['service_csrf_token'])) {
-        $_SESSION['service_csrf_token'] = bin2hex(random_bytes(32));
-    }
-
-    $serviceError = $_SESSION['service_error'] ?? null;
-    unset($_SESSION['service_error']);
-
-    $this->view('provider.services.edit', [
-        'provider' => $provider,
-        'service' => $service,
-        'csrfToken' => $_SESSION['service_csrf_token'],
-        'serviceError' => $serviceError,
-        'pageTitle' => 'Edit Service'
-    ]);
-}
 
 
     // Save edited service details
@@ -896,16 +917,14 @@ public function editService()
 
         $title = trim($_POST['title'] ?? '');
         $description = trim($_POST['description'] ?? '');
-
-
         $priceType = $_POST['price_type'] ?? '';
         $priceInput = trim($_POST['price'] ?? '');
 
         if ($title === '' || $description === '') {
-    $_SESSION['service_error'] = 'Please complete all required fields.';
-    $this->redirect($editUrl);
-    return;
-}
+            $_SESSION['service_error'] = 'Please complete all required fields.';
+            $this->redirect($editUrl);
+            return;
+        }
 
         if (strlen($title) > 180 || strlen($description) > 10000) {
             $_SESSION['service_error'] = 'The service details are too long.';
@@ -943,7 +962,7 @@ public function editService()
             $price = round((float) $priceInput, 2);
         }
 
-        // Preserve existing image unless a replacement is uploaded
+        // Preserve existing image unless a replacement is uploaded.
         $imagePath = $service['service_image'];
         $uploadedFilePath = null;
 
@@ -1023,7 +1042,6 @@ public function editService()
                 $serviceId,
                 $provider['id'],
                 [
-                    // Preserve the original subcategory selected during service creation.
                     'category_id' => $service['category_id'],
                     'title' => $title,
                     'slug' => $slug,
@@ -1038,7 +1056,7 @@ public function editService()
                 throw new RuntimeException('Service update failed.');
             }
 
-            // Remove old image only after successful database update
+            // Remove old image only after successful database update.
             if (
                 $uploadedFilePath &&
                 !empty($service['service_image']) &&
@@ -1066,8 +1084,6 @@ public function editService()
         $this->redirect(APP_URL . '/provider/services');
     }
 
-
-    // Pause or reactivate a service
     public function toggleServiceStatus()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -1184,7 +1200,6 @@ public function editService()
         );
 
         if ($deleted) {
-            // Remove service image after successful deletion
             if (
                 !empty($service['service_image']) &&
                 strpos($service['service_image'], 'uploads/services/') === 0
@@ -1207,196 +1222,47 @@ public function editService()
 
 
     // Display provider business profile edit form
-    // Display provider business profile edit form
-public function editProfile()
-{
-    $provider = $this->getProviderForServiceManagement();
+    public function editProfile()
+    {
+        $provider = $this->getProviderForServiceManagement();
 
-    if (!$provider) {
-        return;
-    }
-
-    $categoryModel = new Category();
-    $categories = $categoryModel->getMainCategories();
-
-    if (empty($_SESSION['provider_profile_csrf_token'])) {
-        $_SESSION['provider_profile_csrf_token'] =
-            bin2hex(random_bytes(32));
-    }
-
-    $profileMessage = $_SESSION['provider_profile_message'] ?? null;
-    $profileError = $_SESSION['provider_profile_error'] ?? null;
-
-    unset(
-        $_SESSION['provider_profile_message'],
-        $_SESSION['provider_profile_error']
-    );
-
-    $this->view('provider.profile.edit', [
-        'provider' => $provider,
-        'categories' => $categories,
-        'csrfToken' => $_SESSION['provider_profile_csrf_token'],
-        'profileMessage' => $profileMessage,
-        'profileError' => $profileError,
-        'activePage' => 'profile',
-        'pageTitle' => 'Business Profile'
-    ]);
-}
-    // Save updated provider business profile
-   // Save updated provider business profile
-public function updateProfile()
-{
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    $provider = $this->getProviderForServiceManagement();
-
-    if (!$provider) {
-        return;
-    }
-
-    // Verify CSRF token
-    $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
-    $submittedToken = $_POST['csrf_token'] ?? '';
-
-    if (
-        empty($sessionToken) ||
-        empty($submittedToken) ||
-        !hash_equals($sessionToken, $submittedToken)
-    ) {
-        $_SESSION['provider_profile_error'] =
-            'Your session expired. Please try again.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    // Read submitted form values
-    $businessName = trim($_POST['business_name'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $address = trim($_POST['address'] ?? '');
-    $city = trim($_POST['city'] ?? '');
-    $state = trim($_POST['state'] ?? '');
-    $pincode = trim($_POST['pincode'] ?? '');
-
-    // Provider profile stores the MAIN category ID
-    $mainCategoryId = filter_var(
-        $_POST['main_category_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-
-    // Required fields
-    if (
-        $businessName === '' ||
-        $description === '' ||
-        $address === '' ||
-        $city === '' ||
-        $state === '' ||
-        $pincode === '' ||
-        !$mainCategoryId
-    ) {
-        $_SESSION['provider_profile_error'] =
-            'Please complete all required fields.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    if (strlen($businessName) > 150) {
-        $_SESSION['provider_profile_error'] =
-            'Business name cannot exceed 150 characters.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    if (strlen($description) < 30 || strlen($description) > 2000) {
-        $_SESSION['provider_profile_error'] =
-            'Description must be between 30 and 2000 characters.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    if (
-        strlen($address) > 255 ||
-        strlen($city) > 100 ||
-        strlen($state) > 100
-    ) {
-        $_SESSION['provider_profile_error'] =
-            'Please check the length of your address details.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    if (!preg_match('/^[0-9]{6}$/', $pincode)) {
-        $_SESSION['provider_profile_error'] =
-            'Please enter a valid 6-digit pincode.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    // Verify that the selected category is an active main category
-    $categoryModel = new Category();
-
-    $mainCategory = $categoryModel->findMainCategoryById(
-        $mainCategoryId
-    );
-
-    if (!$mainCategory) {
-        $_SESSION['provider_profile_error'] =
-            'Please select a valid main category.';
-
-        $this->redirect(APP_URL . '/provider/profile/edit');
-        return;
-    }
-
-    try {
-        $providerModel = new Provider();
-
-        // Save the MAIN category ID, not a subcategory ID
-        $updated = $providerModel->updateProfile(
-            $provider['id'],
-            $mainCategoryId,
-            $businessName,
-            $description,
-            $address,
-            $city,
-            $state,
-            $pincode
-        );
-
-        if (!$updated) {
-            throw new RuntimeException(
-                'Provider profile update failed.'
-            );
+        if (!$provider) {
+            return;
         }
 
-        $_SESSION['provider_profile_message'] =
-            'Business profile updated successfully.';
+        $categoryModel = new Category();
+        $categories = $categoryModel->getMainCategories();
 
-    } catch (Throwable $exception) {
+        if (empty($_SESSION['provider_profile_csrf_token'])) {
+            $_SESSION['provider_profile_csrf_token'] =
+                bin2hex(random_bytes(32));
+        }
 
-        error_log(
-            'Servora provider profile update error: ' .
-            $exception->getMessage()
+        $profileMessage = $_SESSION['provider_profile_message'] ?? null;
+        $profileError = $_SESSION['provider_profile_error'] ?? null;
+
+        unset(
+            $_SESSION['provider_profile_message'],
+            $_SESSION['provider_profile_error']
         );
 
-        $_SESSION['provider_profile_error'] =
-            'Unable to update your business profile. Please try again.';
+        $this->view('provider.profile.edit', [
+            'provider' => $provider,
+            'categories' => $categories,
+            'csrfToken' => $_SESSION['provider_profile_csrf_token'],
+            'profileMessage' => $profileMessage,
+            'profileError' => $profileError,
+            'activePage' => 'profile',
+            'pageTitle' => 'Business Profile'
+        ]);
     }
 
-    $this->redirect(APP_URL . '/provider/profile/edit');
-}
-    // Deactivate provider profile while keeping the customer account active
-    public function deactivateAccount()
+
+    // Save updated provider business profile
+    public function updateProfile()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect(APP_URL . '/provider/dashboard');
+            $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
 
@@ -1406,7 +1272,6 @@ public function updateProfile()
             return;
         }
 
-        // Verify CSRF token
         $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
         $submittedToken = $_POST['csrf_token'] ?? '';
 
@@ -1422,686 +1287,689 @@ public function updateProfile()
             return;
         }
 
-        try {
-            // Do not deactivate while bookings are unfinished
-            $bookingModel = new Booking();
+        $businessName = trim($_POST['business_name'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $address = trim($_POST['address'] ?? '');
+        $city = trim($_POST['city'] ?? '');
+        $state = trim($_POST['state'] ?? '');
+        $pincode = trim($_POST['pincode'] ?? '');
 
-            if ($bookingModel->hasActiveBookings($provider['id'])) {
-                $_SESSION['provider_profile_error'] =
-                    'You cannot deactivate your provider profile while you have pending or ongoing bookings. Please finish or resolve them first.';
+        $mainCategoryId = filter_var(
+            $_POST['main_category_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
 
-                $this->redirect(APP_URL . '/provider/profile/edit');
-                return;
-            }
-
-            $providerModel = new Provider();
-
-            $deactivated = $providerModel->deactivate(
-                $provider['id']
-            );
-
-            if (!$deactivated) {
-                throw new RuntimeException(
-                    'Provider profile deactivation failed.'
-                );
-            }
-
-            // Keep the user account active as a customer
-            $_SESSION['provider_profile_message'] =
-                'Your provider profile has been deactivated. Your customer account is still active.';
-
-            $this->redirect(APP_URL . '/dashboard');
-            return;
-
-        } catch (Throwable $exception) {
-            error_log(
-                'Servora provider deactivation error: ' .
-                $exception->getMessage()
-            );
-
+        if (
+            $businessName === '' ||
+            $description === '' ||
+            $address === '' ||
+            $city === '' ||
+            $state === '' ||
+            $pincode === '' ||
+            !$mainCategoryId
+        ) {
             $_SESSION['provider_profile_error'] =
-                'Unable to deactivate your provider profile. Please try again.';
+                'Please complete all required fields.';
 
             $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
-    }
 
-    // Reactivate an inactive provider profile
-   
-public function reactivateAccount()
-{
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        header('Location: ' . APP_URL . '/dashboard');
-        exit;
-    }
+        if (strlen($businessName) > 150) {
+            $_SESSION['provider_profile_error'] =
+                'Business name cannot exceed 150 characters.';
 
-    if (empty($_SESSION['user_id'])) {
-        header('Location: ' . APP_URL . '/login');
-        exit;
-    }
-
-    $userModel = new User();
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    if (!$user || $user['role'] === 'admin' || $user['status'] !== 'active') {
-        $_SESSION['error'] = 'You cannot reactivate this account.';
-        header('Location: ' . APP_URL . '/dashboard');
-        exit;
-    }
-
-    // Verify provider profile CSRF token
-    $token = $_POST['csrf_token'] ?? '';
-    $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
-
-    if (
-        empty($token) ||
-        empty($sessionToken) ||
-        !hash_equals($sessionToken, $token)
-    ) {
-        $_SESSION['error'] = 'Invalid security token. Please try again.';
-        header('Location: ' . APP_URL . '/dashboard');
-        exit;
-    }
-
-    $providerModel = new Provider();
-    $provider = $providerModel->findByUserId($user['id']);
-
-    if (!$provider || $provider['status'] !== 'inactive') {
-        $_SESSION['error'] = 'Your provider account cannot be reactivated.';
-        header('Location: ' . APP_URL . '/dashboard');
-        exit;
-    }
-
-    $updated = $providerModel->reactivate($provider['id']);
-
-    if ($updated) {
-        $_SESSION['success'] = 'Your provider account has been reactivated successfully.';
-        header('Location: ' . APP_URL . '/provider/dashboard');
-        exit;
-    }
-
-    $_SESSION['error'] = 'Unable to reactivate your provider account.';
-    header('Location: ' . APP_URL . '/dashboard');
-    exit;
-}
-
-    // Display notifications belonging to the signed-in provider.
-    public function notifications()
-    {
-        if (empty($_SESSION['user_id'])) {
-            $this->redirect(APP_URL . '/login');
+            $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
 
-        $userModel = new User();
-        $user = $userModel->findById($_SESSION['user_id']);
+        if (strlen($description) < 30 || strlen($description) > 2000) {
+            $_SESSION['provider_profile_error'] =
+                'Description must be between 30 and 2000 characters.';
 
-        if (!$user || ($user['status'] ?? '') !== 'active') {
-            $this->redirect(APP_URL . '/login');
+            $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
-
-        if (($user['role'] ?? '') === 'admin') {
-            $this->redirect(APP_URL . '/admin/dashboard');
-            return;
-        }
-
-        $providerModel = new Provider();
-        $provider = $providerModel->findByUserId($user['id']);
 
         if (
-            !$provider ||
-            ($provider['application_status'] ?? '') !== 'approved' ||
-            ($provider['status'] ?? '') !== 'active'
+            strlen($address) > 255 ||
+            strlen($city) > 100 ||
+            strlen($state) > 100
         ) {
-            $this->redirect(APP_URL . '/provider/application/status');
+            $_SESSION['provider_profile_error'] =
+                'Please check the length of your address details.';
+
+            $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
 
-        $notificationModel = new Notification();
+        if (!preg_match('/^[0-9]{6}$/', $pincode)) {
+            $_SESSION['provider_profile_error'] =
+                'Please enter a valid 6-digit pincode.';
 
-        $notifications = $notificationModel->getByUserId($user['id']);
-        $unreadCount = $notificationModel->countUnreadByUserId($user['id']);
-
-        $this->view('provider.notifications.index', [
-            'csrfToken' => Csrf::token(),
-            'notificationMessage' => $_SESSION['notification_message'] ?? null,
-             'notificationError' => $_SESSION['notification_error'] ?? null,
-            'user' => $user,
-            'provider' => $provider,
-            'notifications' => $notifications,
-            'unreadCount' => $unreadCount,
-            'pageTitle' => 'Notifications'
-        ]);
-    }
-
-
-/**
- * Get the currently logged-in, approved and active provider
- * for notification actions.
- */
-private function getProviderForNotificationActions()
-{
-    if (empty($_SESSION['user_id'])) {
-        $this->redirect(APP_URL . '/login');
-        return false;
-    }
-
-    $userModel = new User();
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    if (!$user || ($user['status'] ?? '') !== 'active') {
-        $_SESSION = [];
-        session_destroy();
-
-        $this->redirect(APP_URL . '/login');
-        return false;
-    }
-
-    if (($user['role'] ?? '') === 'admin') {
-        $this->redirect(APP_URL . '/admin/dashboard');
-        return false;
-    }
-
-    $providerModel = new Provider();
-    $provider = $providerModel->findByUserId($user['id']);
-
-    if (!$provider) {
-        $this->redirect(APP_URL . '/dashboard');
-        return false;
-    }
-
-    if (
-        ($provider['application_status'] ?? '') !== 'approved' ||
-        ($provider['status'] ?? '') !== 'active'
-    ) {
-        $this->redirect(APP_URL . '/provider/application/status');
-        return false;
-    }
-
-    return [
-        'user' => $user,
-        'provider' => $provider
-    ];
-}
-
-
-/**
- * Open a notification.
- * Mark it as read and redirect to its related booking.
- */
-public function openNotification()
-{
-    $context = $this->getProviderForNotificationActions();
-
-    if (!$context) {
-        return;
-    }
-
-    $user = $context['user'];
-
-    $notificationId = filter_input(
-        INPUT_GET,
-        'id',
-        FILTER_VALIDATE_INT
-    );
-
-    if (!$notificationId || $notificationId < 1) {
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $notificationModel = new Notification();
-
-    $notification = $notificationModel->findForUser(
-        $notificationId,
-        $user['id']
-    );
-
-    if (!$notification) {
-        $_SESSION['notification_error'] =
-            'Notification not found.';
-
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    // Mark notification as read when opened.
-    $notificationModel->markAsRead(
-        $notificationId,
-        $user['id']
-    );
-
-    // Open related booking when the notification has one.
-    $bookingId = (int) ($notification['related_booking_id'] ?? 0);
-
-    if ($bookingId > 0) {
-        $this->redirect(
-            APP_URL . '/provider/bookings/details?id=' . $bookingId
-        );
-        return;
-    }
-
-    // Notifications without a related booking return to the list.
-    $this->redirect(APP_URL . '/provider/notifications');
-}
-
-
-/**
- * Mark one notification as read without opening it.
- */
-public function markNotificationRead()
-{
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $context = $this->getProviderForNotificationActions();
-
-    if (!$context) {
-        return;
-    }
-
-    $user = $context['user'];
-
-    if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-        $_SESSION['notification_error'] =
-            'Your session expired. Please try again.';
-
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $notificationId = filter_var(
-        $_POST['notification_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-
-    if (!$notificationId || $notificationId < 1) {
-        $_SESSION['notification_error'] =
-            'Invalid notification selected.';
-
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $notificationModel = new Notification();
-
-    $updated = $notificationModel->markAsRead(
-        $notificationId,
-        $user['id']
-    );
-
-    if ($updated) {
-        $_SESSION['notification_message'] =
-            'Notification marked as read.';
-    } else {
-        // It may already be read, or may not belong to this user.
-        $notification = $notificationModel->findForUser(
-            $notificationId,
-            $user['id']
-        );
-
-        if ($notification && (int) $notification['is_read'] === 1) {
-            $_SESSION['notification_message'] =
-                'This notification is already marked as read.';
-        } else {
-            $_SESSION['notification_error'] =
-                'Notification not found.';
-        }
-    }
-
-    $this->redirect(APP_URL . '/provider/notifications');
-}
-
-
-/**
- * Delete one notification belonging to the logged-in provider.
- */
-public function deleteNotification()
-{
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $context = $this->getProviderForNotificationActions();
-
-    if (!$context) {
-        return;
-    }
-
-    $user = $context['user'];
-
-    if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-        $_SESSION['notification_error'] =
-            'Your session expired. Please try again.';
-
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $notificationId = filter_var(
-        $_POST['notification_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-
-    if (!$notificationId || $notificationId < 1) {
-        $_SESSION['notification_error'] =
-            'Invalid notification selected.';
-
-        $this->redirect(APP_URL . '/provider/notifications');
-        return;
-    }
-
-    $notificationModel = new Notification();
-
-    $deleted = $notificationModel->deleteForUser(
-        $notificationId,
-        $user['id']
-    );
-
-    if ($deleted) {
-        $_SESSION['notification_message'] =
-            'Notification deleted successfully.';
-    } else {
-        $_SESSION['notification_error'] =
-            'Notification could not be found or deleted.';
-    }
-
-    $this->redirect(APP_URL . '/provider/notifications');
-}
-
-
-
-    /**
-     * Return recent notifications for the provider header popup.
-     */
-    public function notificationFeed()
-    {
-        $context = $this->getProviderForNotificationActions();
-
-        if (!$context) {
+            $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
 
-        $user = $context['user'];
-
-        $notificationModel = new Notification();
-
-        $notifications = $notificationModel->getRecentByUserId(
-            $user['id'],
-            10
-        );
-
-        $unreadCount = $notificationModel->countUnreadByUserId(
-            $user['id']
-        );
-
-        $this->json([
-            'success' => true,
-            'notifications' => $notifications,
-            'unread_count' => $unreadCount
-        ]);
-    }
-
-    /**
-     * Mark a provider notification as read using AJAX.
-     */
-    public function notificationMarkReadAjax()
-    {
-        if (empty($_SESSION['user_id'])) {
-            $this->json([
-                'success' => false,
-                'message' => 'Please log in to continue.'
-            ], 401);
-        }
-
-        $context = $this->getProviderForNotificationActions();
-
-        if (!$context) {
-            return;
-        }
-
-        $submittedToken = $_POST['csrf_token']
-    ?? $_SERVER['HTTP_X_CSRF_TOKEN']
-    ?? '';
-
-if (!Csrf::verify($submittedToken)) {
-    $this->json([
-        'success' => false,
-        'message' => 'Invalid security token. Please refresh the page and try again.'
-    ], 403);
-    return;
-}
-
-        $notificationId = filter_var(
-            $_POST['notification_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        if (!$notificationId || $notificationId < 1) {
-            $this->json([
-                'success' => false,
-                'message' => 'Invalid notification.'
-            ], 422);
-        }
-
-        $notificationModel = new Notification();
-
-        $notification = $notificationModel->findForUser(
-            $notificationId,
-            $context['user']['id']
-        );
-
-        if (!$notification) {
-            $this->json([
-                'success' => false,
-                'message' => 'Notification not found.'
-            ], 404);
-        }
-
-        $notificationModel->markAsRead(
-            $notificationId,
-            $context['user']['id']
-        );
-
-        $this->json([
-            'success' => true,
-            'unread_count' => $notificationModel->countUnreadByUserId(
-                $context['user']['id']
-            )
-        ]);
-    }
-
-    /**
-     * Delete a provider notification using AJAX.
-     */
-    public function notificationDeleteAjax()
-    {
-        if (empty($_SESSION['user_id'])) {
-            $this->json([
-                'success' => false,
-                'message' => 'Please log in to continue.'
-            ], 401);
-        }
-
-        $context = $this->getProviderForNotificationActions();
-
-        if (!$context) {
-            return;
-        }
-
-       $submittedToken = $_POST['csrf_token']
-    ?? $_SERVER['HTTP_X_CSRF_TOKEN']
-    ?? '';
-
-if (!Csrf::verify($submittedToken)) {
-    $this->json([
-        'success' => false,
-        'message' => 'Invalid security token. Please refresh the page and try again.'
-    ], 403);
-    return;
-}
-
-        $notificationId = filter_var(
-            $_POST['notification_id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        if (!$notificationId || $notificationId < 1) {
-            $this->json([
-                'success' => false,
-                'message' => 'Invalid notification.'
-            ], 422);
-        }
-
-        $notificationModel = new Notification();
-
-        $deleted = $notificationModel->deleteForUser(
-            $notificationId,
-            $context['user']['id']
-        );
-
-        if (!$deleted) {
-            $this->json([
-                'success' => false,
-                'message' => 'Notification not found.'
-            ], 404);
-        }
-
-        $this->json([
-            'success' => true,
-            'message' => 'Notification deleted.',
-            'unread_count' => $notificationModel->countUnreadByUserId(
-                $context['user']['id']
-            )
-        ]);
-    }
-
-
-// Return subcategories for the selected main category using AJAX
-public function providerSubcategories()
-{
-    header('Content-Type: application/json; charset=utf-8');
-
-    if (empty($_SESSION['user_id'])) {
-        http_response_code(401);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Please log in to continue.',
-            'subcategories' => []
-        ]);
-
-        return;
-    }
-
-    $userModel = new User();
-    $user = $userModel->findById($_SESSION['user_id']);
-
-    if (!$user || ($user['status'] ?? '') !== 'active') {
-        http_response_code(401);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Your account is not active.',
-            'subcategories' => []
-        ]);
-
-        return;
-    }
-
-    if (($user['role'] ?? '') === 'admin') {
-        http_response_code(403);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Access denied.',
-            'subcategories' => []
-        ]);
-
-        return;
-    }
-
-    $providerModel = new Provider();
-    $provider = $providerModel->findByUserId($user['id']);
-
-    if (
-        !$provider ||
-        ($provider['application_status'] ?? '') !== 'approved' ||
-        ($provider['status'] ?? '') !== 'active'
-    ) {
-        http_response_code(403);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'An approved active provider account is required.',
-            'subcategories' => []
-        ]);
-
-        return;
-    }
-
-    $parentId = filter_var(
-        $_GET['parent_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-
-    if (!$parentId || $parentId < 1) {
-        http_response_code(400);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Please select a valid main category.',
-            'subcategories' => []
-        ]);
-
-        return;
-    }
-
-    try {
         $categoryModel = new Category();
 
         $mainCategory = $categoryModel->findMainCategoryById(
-            $parentId
+            $mainCategoryId
         );
 
         if (!$mainCategory) {
-            http_response_code(404);
+            $_SESSION['provider_profile_error'] =
+                'Please select a valid main category.';
 
-            echo json_encode([
-                'success' => false,
-                'message' => 'Main category not found.',
-                'subcategories' => []
-            ]);
-
+            $this->redirect(APP_URL . '/provider/profile/edit');
             return;
         }
 
-        $subcategories = $categoryModel->getSubcategories($parentId);
+        try {
+            $providerModel = new Provider();
 
-        echo json_encode([
-            'success' => true,
-            'subcategories' => $subcategories
-        ]);
+            $updated = $providerModel->updateProfile(
+                $provider['id'],
+                $mainCategoryId,
+                $businessName,
+                $description,
+                $address,
+                $city,
+                $state,
+                $pincode
+            );
 
-    } catch (Throwable $exception) {
+            if (!$updated) {
+                throw new RuntimeException(
+                    'Provider profile update failed.'
+                );
+            }
 
-        error_log(
-            'Provider subcategory loading error: ' .
-            $exception->getMessage()
+            $_SESSION['provider_profile_message'] =
+                'Business profile updated successfully.';
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider profile update error: ' .
+                $exception->getMessage()
+            );
+
+            $_SESSION['provider_profile_error'] =
+                'Unable to update your business profile. Please try again.';
+        }
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+    }
+
+
+    // Remove only business profile images created by this application.
+    private function deleteStoredBusinessImage($imagePath)
+    {
+        if (
+            !is_string($imagePath) ||
+            !preg_match(
+                '#^uploads/business-profiles/[a-f0-9]{32}\.(jpg|png|webp)$#i',
+                $imagePath
+            )
+        ) {
+            return;
+        }
+
+        $uploadDirectory = realpath(
+            APP_ROOT . '/public/uploads/business-profiles'
         );
 
-        http_response_code(500);
+        $filePath = APP_ROOT . '/public/' . $imagePath;
+        $realFilePath = realpath($filePath);
 
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to load subcategories.',
-            'subcategories' => []
-        ]);
+        if (
+            $uploadDirectory &&
+            $realFilePath &&
+            is_file($realFilePath) &&
+            dirname($realFilePath) === $uploadDirectory
+        ) {
+            unlink($realFilePath);
+        }
     }
-}
+
+
+    // Upload or replace the provider's business profile photo.
+    public function uploadBusinessImage()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $provider = $this->getProviderForServiceManagement();
+
+        if (!$provider) {
+            return;
+        }
+
+        $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+        $submittedToken = $_POST['csrf_token'] ?? '';
+
+        if (
+            $sessionToken === '' ||
+            $submittedToken === '' ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Your session expired. Please refresh the page and try again.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        if (
+            !isset($_FILES['business_image']) ||
+            $_FILES['business_image']['error'] !== UPLOAD_ERR_OK
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Please choose a valid business profile photo.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $image = $_FILES['business_image'];
+
+        if ($image['size'] > 2 * 1024 * 1024) {
+            $_SESSION['provider_profile_error'] =
+                'Business profile photo must not exceed 2 MB.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($image['tmp_name']);
+
+        $allowedTypes = [
+            'image/jpeg' => [
+                'extension' => 'jpg',
+                'type' => IMAGETYPE_JPEG
+            ],
+            'image/png' => [
+                'extension' => 'png',
+                'type' => IMAGETYPE_PNG
+            ],
+            'image/webp' => [
+                'extension' => 'webp',
+                'type' => IMAGETYPE_WEBP
+            ]
+        ];
+
+        $imageInfo = @getimagesize($image['tmp_name']);
+
+        if (
+            !isset($allowedTypes[$mimeType]) ||
+            $imageInfo === false ||
+            $imageInfo[2] !== $allowedTypes[$mimeType]['type']
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Only valid JPG, PNG and WebP images are allowed.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $uploadDirectory = APP_ROOT . '/public/uploads/business-profiles';
+
+        if (
+            !is_dir($uploadDirectory) &&
+            !mkdir($uploadDirectory, 0755, true) &&
+            !is_dir($uploadDirectory)
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'The business photo upload folder is unavailable.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $fileName = bin2hex(random_bytes(16)) . '.' .
+            $allowedTypes[$mimeType]['extension'];
+
+        $destination = $uploadDirectory . '/' . $fileName;
+
+        $imagePath = 'uploads/business-profiles/' . $fileName;
+
+        if (!move_uploaded_file($image['tmp_name'], $destination)) {
+            $_SESSION['provider_profile_error'] =
+                'Unable to upload the business photo. Please try again.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        try {
+            $providerModel = new Provider();
+
+            $saved = $providerModel->updateBusinessImage(
+                $provider['id'],
+                $imagePath
+            );
+
+            if (!$saved) {
+                throw new RuntimeException(
+                    'Business photo could not be saved.'
+                );
+            }
+
+            // Delete the previous photo only after the new path is saved.
+            if (!empty($provider['business_image'])) {
+                $this->deleteStoredBusinessImage(
+                    $provider['business_image']
+                );
+            }
+
+            $_SESSION['provider_profile_message'] =
+                'Business profile photo updated successfully.';
+
+        } catch (Throwable $exception) {
+
+            if (is_file($destination)) {
+                unlink($destination);
+            }
+
+            error_log(
+                'Servora business photo upload error: ' .
+                $exception->getMessage()
+            );
+
+            $_SESSION['provider_profile_error'] =
+                'Unable to save the business photo. Please try again.';
+        }
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+    }
+
+
+    // Delete the provider's business profile photo.
+    public function deleteBusinessImage()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        $provider = $this->getProviderForServiceManagement();
+
+        if (!$provider) {
+            return;
+        }
+
+        $sessionToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+        $submittedToken = $_POST['csrf_token'] ?? '';
+
+        if (
+            $sessionToken === '' ||
+            $submittedToken === '' ||
+            !hash_equals($sessionToken, $submittedToken)
+        ) {
+            $_SESSION['provider_profile_error'] =
+                'Your session expired. Please refresh the page and try again.';
+            $this->redirect(APP_URL . '/provider/profile/edit');
+            return;
+        }
+
+        try {
+            $providerModel = new Provider();
+
+            $saved = $providerModel->updateBusinessImage(
+                $provider['id'],
+                null
+            );
+
+            if (!$saved) {  
+                throw new RuntimeException(
+                    'Business photo could not be removed.'
+                );
+            }
+
+            if (!empty($provider['business_image'])) {
+                $this->deleteStoredBusinessImage(
+                    $provider['business_image']
+                );
+            }
+
+            $_SESSION['provider_profile_message'] =
+                'Business profile photo deleted successfully.';
+
+        } catch (Throwable $exception) {
+
+            error_log(
+                'Servora business photo deletion error: ' .
+                $exception->getMessage()
+            );
+
+            $_SESSION['provider_profile_error'] =
+                'Unable to delete the business photo. Please try again.';
+        }
+
+        $this->redirect(APP_URL . '/provider/profile/edit');
+    }
+
+    /**
+     * Return provider notifications for the dashboard popup.
+     */
+    public function notificationFeed()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+            $provider = $this->getProviderForServiceManagement();
+
+            if (!$provider) {
+                http_response_code(401);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Please log in as a provider.'
+                ]);
+                return;
+            }
+
+            $notificationModel = new Notification();
+
+            $notifications = $notificationModel->getRecentByUserId(
+                $_SESSION['user_id'],
+                10
+            );
+
+            $unreadCount = $notificationModel->countUnreadByUserId(
+                $_SESSION['user_id']
+            );
+
+            echo json_encode([
+                'success' => true,
+                'notifications' => $notifications,
+                'unread_count' => $unreadCount
+            ]);
+            return;
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider notification feed error: ' .
+                $exception->getMessage()
+            );
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Unable to load notifications.'
+            ]);
+            return;
+        }
+    }
+
+
+    /**
+     * Mark one provider notification as read using AJAX.
+     */
+    public function notificationMarkReadAjax()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                http_response_code(405);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Invalid request method.'
+                ]);
+                return;
+            }
+
+            $provider = $this->getProviderForServiceManagement();
+
+            if (!$provider) {
+                http_response_code(401);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Please log in as a provider.'
+                ]);
+                return;
+            }
+
+            if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+                http_response_code(419);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Your session expired. Refresh the page and try again.'
+                ]);
+                return;
+            }
+
+            $notificationId = filter_var(
+                $_POST['notification_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$notificationId || $notificationId < 1) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Invalid notification.'
+                ]);
+                return;
+            }
+
+            $notificationModel = new Notification();
+
+            $notification = $notificationModel->findForUser(
+                $notificationId,
+                $_SESSION['user_id']
+            );
+
+            if (!$notification) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Notification not found.'
+                ]);
+                return;
+            }
+
+            $notificationModel->markAsRead(
+                $notificationId,
+                $_SESSION['user_id']
+            );
+
+            echo json_encode([
+                'success' => true,
+                'unread_count' => $notificationModel->countUnreadByUserId(
+                    $_SESSION['user_id']
+                )
+            ]);
+            return;
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider notification read error: ' .
+                $exception->getMessage()
+            );
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Unable to update notification.'
+            ]);
+            return;
+        }
+    }
+
+
+    /**
+     * Delete one provider notification using AJAX.
+     */
+    public function notificationDeleteAjax()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                http_response_code(405);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Invalid request method.'
+                ]);
+                return;
+            }
+
+            $provider = $this->getProviderForServiceManagement();
+
+            if (!$provider) {
+                http_response_code(401);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Please log in as a provider.'
+                ]);
+                return;
+            }
+
+            if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+                http_response_code(419);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Your session expired. Refresh the page and try again.'
+                ]);
+                return;
+            }
+
+            $notificationId = filter_var(
+                $_POST['notification_id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$notificationId || $notificationId < 1) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Invalid notification.'
+                ]);
+                return;
+            }
+
+            $notificationModel = new Notification();
+
+            $notification = $notificationModel->findForUser(
+                $notificationId,
+                $_SESSION['user_id']
+            );
+
+            if (!$notification) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Notification not found.'
+                ]);
+                return;
+            }
+
+            $notificationModel->deleteForUser(
+                $notificationId,
+                $_SESSION['user_id']
+            );
+
+            echo json_encode([
+                'success' => true,
+                'unread_count' => $notificationModel->countUnreadByUserId(
+                    $_SESSION['user_id']
+                )
+            ]);
+            return;
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider notification delete error: ' .
+                $exception->getMessage()
+            );
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Unable to delete notification.'
+            ]);
+            return;
+        }
+    }
+
+
+
+    /**
+     * Open a provider notification.
+     * Mark it as read and redirect to the provider bookings page.
+     */
+    public function openNotification()
+    {
+        $provider = $this->getProviderForServiceManagement();
+
+        if (!$provider) {
+            return;
+        }
+
+        $notificationId = filter_var(
+            $_GET['id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$notificationId || $notificationId < 1) {
+            $_SESSION['booking_error'] =
+                'Invalid notification selected.';
+
+            $this->redirect(APP_URL . '/provider/bookings');
+            return;
+        }
+
+        try {
+            $notificationModel = new Notification();
+
+            // Confirm that this notification belongs to the logged-in provider.
+            $notification = $notificationModel->findForUser(
+                $notificationId,
+                $_SESSION['user_id']
+            );
+
+            if (!$notification) {
+                $_SESSION['booking_error'] =
+                    'Notification not found.';
+
+                $this->redirect(APP_URL . '/provider/bookings');
+                return;
+            }
+
+            // Mark the notification as read.
+            $notificationModel->markAsRead(
+                $notificationId,
+                $_SESSION['user_id']
+            );
+
+            // Provider notifications currently lead to the bookings section.
+            $this->redirect(APP_URL . '/provider/bookings');
+            return;
+
+        } catch (Throwable $exception) {
+            error_log(
+                'Servora provider notification open error: ' .
+                $exception->getMessage()
+            );
+
+            $_SESSION['booking_error'] =
+                'Unable to open this notification. Please try again.';
+
+            $this->redirect(APP_URL . '/provider/bookings');
+            return;
+        }
+    }
+
 }

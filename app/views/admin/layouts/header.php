@@ -1,12 +1,48 @@
 
+
 <?php
 
 $pageTitle = $pageTitle ?? 'Admin Dashboard';
 $activePage = $activePage ?? 'overview';
+
 $adminName = $_SESSION['user_name'] ?? 'Administrator';
+
 $adminCsrfToken = Csrf::token();
 
+$adminProfileImage = null;
+
+try {
+    $adminUser = (new User())->findById(
+        (int) ($_SESSION['user_id'] ?? 0)
+    );
+
+    if (
+        $adminUser &&
+        ($adminUser['role'] ?? '') === 'admin' &&
+        !empty($adminUser['profile_image'])
+    ) {
+        $adminProfileImage = APP_URL . '/'
+            . ltrim($adminUser['profile_image'], '/');
+    }
+
+    if ($adminUser && !empty($adminUser['name'])) {
+        $adminName = $adminUser['name'];
+    }
+
+} catch (Throwable $e) {
+    error_log('Admin header profile lookup error: ' . $e->getMessage());
+}
+
+$adminInitial = strtoupper(
+    substr(trim($adminName), 0, 1)
+);
+
+if ($adminInitial === '') {
+    $adminInitial = 'A';
+}
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -298,6 +334,169 @@ $adminCsrfToken = Csrf::token();
 
             font-size: 17px;
         }
+
+
+/* ADMIN PROFILE PHOTO */
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-user-photo-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    border: 2px solid #FCE7E6;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FCE7E6;
+    color: var(--safety-red);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-user-photo-button img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.admin-user-photo-button:hover {
+    border-color: var(--safety-red);
+}
+
+.admin-user-name {
+    color: var(--deep-navy);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-user-name:hover {
+    color: var(--safety-red);
+}
+
+/* ADMIN PHOTO MODAL */
+
+.admin-photo-modal .modal-content {
+    border: 0;
+    border-radius: 17px;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.admin-photo-modal .modal-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid #F0EEEA;
+}
+
+.admin-photo-modal .modal-title {
+    color: #0E1A30;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.admin-photo-modal .modal-body {
+    padding: 25px 22px;
+    text-align: center;
+}
+
+.admin-photo-preview {
+    width: 125px;
+    height: 125px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FCE7E6;
+    color: #D21216;
+    font-size: 40px;
+    font-weight: 800;
+}
+
+.admin-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-photo-modal-name {
+    margin-bottom: 5px;
+    color: #0E1A30;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.admin-photo-modal-description {
+    margin-bottom: 20px;
+    color: #718096;
+    font-size: 12px;
+}
+
+.admin-photo-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.admin-photo-modal-actions .btn {
+    min-width: 125px;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-photo-edit-button {
+    background: #D21216;
+    color: #FFFFFF;
+    border-color: #D21216;
+}
+
+.admin-photo-edit-button:hover {
+    background: #B90F13;
+    color: #FFFFFF;
+    border-color: #B90F13;
+}
+
+.admin-photo-delete-button {
+    background: #FFFFFF;
+    color: #D21216;
+    border: 1px solid #E8E5DF;
+}
+
+.admin-photo-delete-button:hover {
+    background: #FFF2F2;
+    color: #B90F13;
+    border-color: #D21216;
+}
+
+#adminPhotoModalFeedback {
+    margin-top: 14px;
+    font-size: 12px;
+}
+
+@media (max-width: 575px) {
+    .admin-photo-modal-actions {
+        flex-direction: column;
+    }
+
+    .admin-photo-modal-actions .btn {
+        width: 100%;
+    }
+}
 
         /* NOTIFICATION BELL */
 
@@ -997,22 +1196,162 @@ $adminCsrfToken = Csrf::token();
 
                 <!-- ADMIN PROFILE -->
 
-                <div class="admin-user">
+               
+<div class="admin-user">
 
-                    <div class="admin-user-icon">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
+    <!-- Clicking the photo opens photo actions. -->
+    <button
+        type="button"
+        class="admin-user-photo-button"
+        data-bs-toggle="modal"
+        data-bs-target="#adminPhotoActionsModal"
+        aria-label="Manage administrator profile photo"
+    >
 
-                    <span class="admin-user-name">
-                        <?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>
-                    </span>
+        <?php if ($adminProfileImage): ?>
 
-                </div>
+            <img
+                src="<?= htmlspecialchars($adminProfileImage, ENT_QUOTES, 'UTF-8') ?>"
+                alt="Administrator profile photo"
+                id="adminHeaderProfileImage"
+            >
+
+        <?php else: ?>
+
+            <span id="adminHeaderProfileInitial">
+                <?= htmlspecialchars($adminInitial, ENT_QUOTES, 'UTF-8') ?>
+            </span>
+
+        <?php endif; ?>
+
+    </button>
+
+
+    <!-- Clicking the name opens Admin Settings. -->
+    <a
+        href="<?= APP_URL ?>/admin/settings"
+        class="admin-user-name"
+    >
+        <?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>
+    </a>
+
+</div>
+
 
             </div>
 
         </header>
 
+
+<!-- ADMIN PROFILE PHOTO ACTIONS MODAL -->
+
+<div
+    class="modal fade admin-photo-modal"
+    id="adminPhotoActionsModal"
+    tabindex="-1"
+    aria-labelledby="adminPhotoActionsTitle"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="adminPhotoActionsTitle"
+                >
+                    Profile Photo
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div class="admin-photo-preview" id="adminPhotoModalPreview">
+
+                    <?php if ($adminProfileImage): ?>
+
+                        <img
+                            src="<?= htmlspecialchars($adminProfileImage, ENT_QUOTES, 'UTF-8') ?>"
+                            alt="Administrator profile photo"
+                        >
+
+                    <?php else: ?>
+
+                        <?= htmlspecialchars($adminInitial, ENT_QUOTES, 'UTF-8') ?>
+
+                    <?php endif; ?>
+
+                </div>
+
+
+                <div class="admin-photo-modal-name">
+                    <?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+
+
+                <p class="admin-photo-modal-description">
+                    Manage your administrator profile photo.
+                </p>
+
+
+                <input
+                    type="file"
+                    id="adminPhotoFileInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+
+                <div class="admin-photo-modal-actions">
+
+                    <button
+                        type="button"
+                        class="btn admin-photo-edit-button"
+                        id="adminPhotoEditButton"
+                    >
+                        <i class="bi bi-camera me-1"></i>
+                        Edit Photo
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="btn admin-photo-delete-button"
+                        id="adminPhotoDeleteButton"
+                        <?= !$adminProfileImage ? 'hidden' : '' ?>
+                    >
+                        <i class="bi bi-trash3 me-1"></i>
+                        Delete Photo
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="adminPhotoModalFeedback"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
         <!-- PAGE CONTENT -->
 
@@ -1072,6 +1411,220 @@ $adminCsrfToken = Csrf::token();
 <script>
 
 document.addEventListener('DOMContentLoaded', function () {
+
+
+    /* =====================================================
+       ADMIN PROFILE PHOTO ACTIONS
+    ===================================================== */
+
+    const adminPhotoInput =
+        document.getElementById('adminPhotoFileInput');
+
+    const adminPhotoEditButton =
+        document.getElementById('adminPhotoEditButton');
+
+    const adminPhotoDeleteButton =
+        document.getElementById('adminPhotoDeleteButton');
+
+    const adminPhotoPreview =
+        document.getElementById('adminPhotoModalPreview');
+
+    const adminPhotoFeedback =
+        document.getElementById('adminPhotoModalFeedback');
+
+    const adminHeaderPhotoButton =
+        document.querySelector('.admin-user-photo-button');
+
+    const adminPhotoCsrfToken =
+        <?= json_encode($adminCsrfToken) ?>;
+
+    const adminPhotoUploadUrl =
+        <?= json_encode(APP_URL . '/admin/settings/profile/upload-image') ?>;
+
+    const adminPhotoDeleteUrl =
+        <?= json_encode(APP_URL . '/admin/settings/profile/delete-image') ?>;
+
+
+    function updateAdminPhotoDisplays(imageUrl) {
+
+        if (imageUrl) {
+
+            adminPhotoPreview.innerHTML =
+                '<img src="' + imageUrl + '" alt="Administrator profile photo">';
+
+            if (adminHeaderPhotoButton) {
+                adminHeaderPhotoButton.innerHTML =
+                    '<img src="' + imageUrl + '" alt="Administrator profile photo" id="adminHeaderProfileImage">';
+            }
+
+            if (adminPhotoDeleteButton) {
+                adminPhotoDeleteButton.hidden = false;
+            }
+
+        } else {
+
+            const initial =
+                <?= json_encode($adminInitial) ?>;
+
+            adminPhotoPreview.textContent = initial;
+
+            if (adminHeaderPhotoButton) {
+                adminHeaderPhotoButton.textContent = initial;
+            }
+
+            if (adminPhotoDeleteButton) {
+                adminPhotoDeleteButton.hidden = true;
+            }
+
+        }
+
+    }
+
+
+    if (adminPhotoEditButton && adminPhotoInput) {
+
+        adminPhotoEditButton.addEventListener('click', function () {
+            adminPhotoInput.click();
+        });
+
+    }
+
+
+    if (adminPhotoInput) {
+
+        adminPhotoInput.addEventListener('change', async function () {
+
+            const file = adminPhotoInput.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+
+                adminPhotoFeedback.textContent =
+                    'Image size must not exceed 2 MB.';
+
+                adminPhotoFeedback.style.color = '#D21216';
+
+                adminPhotoInput.value = '';
+
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append('profile_image', file);
+            formData.append('csrf_token', adminPhotoCsrfToken);
+
+            adminPhotoEditButton.disabled = true;
+
+            adminPhotoFeedback.textContent = 'Uploading photo...';
+            adminPhotoFeedback.style.color = '#718096';
+
+            try {
+
+                const response = await fetch(adminPhotoUploadUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Unable to upload profile photo.'
+                    );
+                }
+
+                updateAdminPhotoDisplays(result.image);
+
+                adminPhotoFeedback.textContent =
+                    result.message || 'Profile photo updated successfully.';
+
+                adminPhotoFeedback.style.color = '#198754';
+
+                adminPhotoInput.value = '';
+
+            } catch (error) {
+
+                adminPhotoFeedback.textContent = error.message;
+                adminPhotoFeedback.style.color = '#D21216';
+
+            } finally {
+
+                adminPhotoEditButton.disabled = false;
+
+            }
+
+        });
+
+    }
+
+
+    if (adminPhotoDeleteButton) {
+
+        adminPhotoDeleteButton.addEventListener('click', async function () {
+
+            if (!confirm('Are you sure you want to delete your profile photo?')) {
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append('csrf_token', adminPhotoCsrfToken);
+
+            adminPhotoDeleteButton.disabled = true;
+
+            adminPhotoFeedback.textContent = 'Deleting photo...';
+            adminPhotoFeedback.style.color = '#718096';
+
+            try {
+
+                const response = await fetch(adminPhotoDeleteUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Unable to delete profile photo.'
+                    );
+                }
+
+                updateAdminPhotoDisplays(null);
+
+                adminPhotoFeedback.textContent =
+                    result.message || 'Profile photo deleted successfully.';
+
+                adminPhotoFeedback.style.color = '#198754';
+
+            } catch (error) {
+
+                adminPhotoFeedback.textContent = error.message;
+                adminPhotoFeedback.style.color = '#D21216';
+
+            } finally {
+
+                adminPhotoDeleteButton.disabled = false;
+
+            }
+
+        });
+
+    }
 
     /* =====================================================
        LOGOUT CONFIRMATION

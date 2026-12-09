@@ -386,10 +386,25 @@ $bookingPrice = '₹' . number_format(
                 </div>
 
 
+                <?php if (!empty($booking['state'])): ?>
+                    <div class="booking-detail-row">
+
+                        <span class="booking-detail-label">
+                            State
+                        </span>
+
+                        <span class="booking-detail-value">
+                            <?= htmlspecialchars($booking['state'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+
+                    </div>
+                <?php endif; ?>
+
+
                 <div class="booking-detail-row">
 
                     <span class="booking-detail-label">
-                        City
+                        City / Area
                     </span>
 
                     <span class="booking-detail-value">

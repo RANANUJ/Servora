@@ -90,6 +90,7 @@ $providerName = $booking['provider_name'] ?? 'Not available';
 
 $bookingNumber = $booking['booking_number'] ?? '';
 $serviceAddress = $booking['service_address'] ?? '';
+$state = $booking['state'] ?? '';
 $city = $booking['city'] ?? '';
 $pincode = $booking['pincode'] ?? '';
 
@@ -237,6 +238,7 @@ $currentStep = $progressMap[$status] ?? 0;
 
 .booking-status::before {
     width: 7px;
+
     height: 7px;
     border-radius: 50%;
     background: currentColor;
@@ -757,24 +759,26 @@ $currentStep = $progressMap[$status] ?? 0;
     text-decoration: none;
     font-size: 10px;
     font-weight: 800;
+    transition: gap .2s ease;
 }
 
 .booking-help-link:hover {
+    gap: 12px;
     color: #fff;
 }
 
 /* REVIEW SECTION */
 
 .booking-review-card h3 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     color: var(--booking-navy);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
 }
 
-.booking-review-card h3 > i {
-    color: #E99A43;
-    margin-right: 5px;
+.booking-review-card h3 i {
+    margin-right: 7px;
+    color: #E6A52E;
 }
 
 .booking-review-description {
@@ -784,82 +788,92 @@ $currentStep = $progressMap[$status] ?? 0;
     line-height: 1.7;
 }
 
+.booking-review-card .form-label {
+    display: block;
+    margin: 16px 0 9px;
+    color: var(--booking-navy);
+    font-size: 11px;
+    font-weight: 700;
+}
+
 .booking-review-stars {
     display: flex;
     flex-direction: row-reverse;
     justify-content: flex-end;
-    gap: 6px;
-    margin: 10px 0 20px;
+    gap: 7px;
+    margin-bottom: 17px;
 }
 
 .booking-review-stars input {
     position: absolute;
     width: 1px;
     height: 1px;
-    overflow: hidden;
     opacity: 0;
 }
 
 .booking-review-stars label {
-    color: #D5DCE7;
-    font-size: 30px;
     cursor: pointer;
-    transition: color .2s ease;
+    color: #D9D6D0;
+    font-size: 28px;
+    line-height: 1;
+    transition: color .15s ease, transform .15s ease;
 }
 
 .booking-review-stars label:hover,
 .booking-review-stars label:hover ~ label,
 .booking-review-stars input:checked ~ label {
-    color: #E99A43;
+    color: #E6A52E;
+}
+
+.booking-review-stars label:hover {
+    transform: scale(1.1);
 }
 
 .booking-review-stars input:focus-visible + label {
     outline: 2px solid var(--booking-red);
     outline-offset: 3px;
-    border-radius: 4px;
-}
-
-.booking-review-card .form-label {
-    color: var(--booking-navy);
-    font-size: 10px;
-    font-weight: 800;
+    border-radius: 3px;
 }
 
 .booking-review-card textarea {
     display: block;
     width: 100%;
-    min-height: 115px;
-    padding: 12px 13px;
+    min-height: 110px;
+    resize: vertical;
+    padding: 13px 14px;
     border: 1px solid var(--booking-border);
     border-radius: 9px;
     outline: none;
-    resize: vertical;
-    background: #fff;
+    background: #FAF9F7;
     color: var(--booking-navy);
     font-family: inherit;
     font-size: 11px;
     line-height: 1.7;
+    transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .booking-review-card textarea:focus {
     border-color: var(--booking-red);
-    box-shadow: 0 0 0 3px rgba(210, 18, 22, .07);
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
+}
+
+.booking-review-card textarea::placeholder {
+    color: #A0A5AE;
 }
 
 .booking-review-submit {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 40px;
-    margin-top: 14px;
-    padding: 0 17px;
+    gap: 9px;
+    margin-top: 15px;
+    padding: 12px 20px;
     border: 0;
     border-radius: 8px;
     background: var(--booking-red);
     color: #fff;
     font-family: inherit;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     transition: background .2s ease, transform .2s ease;
 }
@@ -869,36 +883,22 @@ $currentStep = $progressMap[$status] ?? 0;
     background: var(--booking-red-dark);
 }
 
-.booking-review-alert {
-    margin-bottom: 16px;
-    padding: 12px 14px;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.booking-review-alert.success {
-    border-color: #B8E4C5;
-    background: #EAF7EE;
-    color: #16803C;
-}
-
-.booking-review-alert.error {
-    border-color: #F3C1C1;
-    background: #FFF0F0;
-    color: var(--booking-red);
-}
-
 .booking-review-existing-stars {
-    margin: 10px 0;
-    color: #E99A43;
+    margin: 12px 0 8px;
+    color: #E6A52E;
     font-size: 23px;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+}
+
+.booking-review-customer {
+    margin: 0 0 10px;
+    color: var(--booking-navy);
+    font-size: 11px;
+    font-weight: 800;
 }
 
 .booking-review-existing-comment {
-    padding: 14px;
+    padding: 13px 14px;
     border: 1px solid #EDEBE8;
     border-radius: 9px;
     background: #FAF9F7;
@@ -908,14 +908,30 @@ $currentStep = $progressMap[$status] ?? 0;
     overflow-wrap: anywhere;
 }
 
-.booking-review-customer {
-    margin: 0 0 9px;
-    color: var(--booking-navy);
+.booking-review-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 15px;
+    padding: 12px 14px;
+    border-radius: 9px;
     font-size: 11px;
-    font-weight: 800;
+    line-height: 1.6;
 }
 
-/* RESPONSIVE DESIGN */
+.booking-review-alert.success {
+    border: 1px solid #D1E8DA;
+    background: #EAF5EF;
+    color: #28734A;
+}
+
+.booking-review-alert.error {
+    border: 1px solid #F3D0D0;
+    background: #FFF0F0;
+    color: var(--booking-red);
+}
+
+/* RESPONSIVE LAYOUT */
 
 @media (max-width: 991px) {
     .booking-sidebar-sticky {
@@ -926,13 +942,13 @@ $currentStep = $progressMap[$status] ?? 0;
 
 @media (max-width: 767px) {
     .booking-details-page {
-        padding: 23px 0 35px;
+        padding: 22px 0 30px;
     }
 
     .booking-heading {
         align-items: flex-start;
         flex-direction: column;
-        gap: 13px;
+        gap: 12px;
     }
 
     .booking-heading h1 {
@@ -943,14 +959,17 @@ $currentStep = $progressMap[$status] ?? 0;
         padding: 15px;
     }
 
-    .booking-number-card h3 {
-        font-size: 14px;
-    }
-
     .booking-info-card,
     .booking-summary-card,
     .booking-review-card {
         padding: 17px;
+    }
+
+    .booking-service-image,
+    .booking-service-placeholder {
+        width: 85px;
+        height: 85px;
+        flex-basis: 85px;
     }
 
     .booking-service-info {
@@ -958,19 +977,16 @@ $currentStep = $progressMap[$status] ?? 0;
         gap: 12px;
     }
 
-    .booking-service-image,
-    .booking-service-placeholder {
-        width: 83px;
-        height: 83px;
-        flex-basis: 83px;
-    }
-
     .booking-service-info h2 {
-        font-size: 14px;
+        font-size: 15px;
     }
 
     .booking-progress {
         gap: 3px;
+    }
+
+    .booking-progress-step span {
+        font-size: 8px;
     }
 
     .booking-progress-icon {
@@ -981,10 +997,6 @@ $currentStep = $progressMap[$status] ?? 0;
 
     .booking-progress::before {
         top: 15px;
-    }
-
-    .booking-progress-step span {
-        font-size: 8px;
     }
 }
 
@@ -1000,12 +1012,16 @@ $currentStep = $progressMap[$status] ?? 0;
         flex-basis: auto;
     }
 
-    .booking-progress-step span {
-        font-size: 7px;
+    .booking-number-card h3 {
+        font-size: 14px;
     }
 
-    .booking-review-stars label {
-        font-size: 27px;
+    .booking-detail-item {
+        padding: 12px;
+    }
+
+    .booking-progress-step span {
+        font-size: 7px;
     }
 }
 </style>
@@ -1190,6 +1206,7 @@ $currentStep = $progressMap[$status] ?? 0;
 
                             <p>
                                 <?= $e($city) ?>
+                                <?= $state !== '' ? ', ' . $e($state) : '' ?>
                                 <?= $pincode !== '' ? ' - ' . $e($pincode) : '' ?>
                             </p>
                         </div>

@@ -1,4 +1,3 @@
-
 <?php
 
 /* =========================================================
@@ -20,35 +19,23 @@ if ($isProviderWorkspacePage) {
     $providerRoute = substr($requestPath, strlen($providerRoutePrefix));
 
     if (strpos($providerRoute, 'bookings') === 0) {
-
         $activePage = 'bookings';
         $pageTitle = 'Bookings';
-
     } elseif (strpos($providerRoute, 'services') === 0) {
-
         $activePage = 'services';
         $pageTitle = 'My Services';
-
     } elseif (strpos($providerRoute, 'reviews') === 0) {
-
         $activePage = 'reviews';
         $pageTitle = 'Customer Reviews';
-
     } elseif (strpos($providerRoute, 'profile') === 0) {
-
         $activePage = 'profile';
         $pageTitle = 'Business Profile';
-
     } elseif (strpos($providerRoute, 'notifications') === 0) {
-
         $activePage = 'notifications';
         $pageTitle = 'Notifications';
-
     } else {
-
         $activePage = 'dashboard';
         $pageTitle = 'Provider Dashboard';
-
     }
 
     require APP_ROOT . '/app/views/provider/layouts/header.php';
@@ -60,7 +47,6 @@ if ($isProviderWorkspacePage) {
    CURRENT PAGE DETECTION
 ========================================================= */
 
-// Remove the application base path from the current URL.
 $currentPath = $requestPath;
 
 if (
@@ -70,56 +56,30 @@ if (
     $currentPath = substr($currentPath, strlen($appBasePath));
 }
 
-// Normalize the current path.
 $currentPath = '/' . trim($currentPath, '/');
 
-// Homepage.
 if ($currentPath === '//') {
     $currentPath = '/';
 }
 
-// Determine active navigation item.
 $activeNavigation = '';
 
-// Home.
 if ($currentPath === '/' || $currentPath === '/home') {
-
     $activeNavigation = 'home';
-
-}
-
-// Services.
-elseif (
+} elseif (
     $currentPath === '/services' ||
     strpos($currentPath, '/service/') === 0
 ) {
-
     $activeNavigation = 'services';
-
-}
-
-// How It Works.
-elseif ($currentPath === '/how-it-works') {
-
+} elseif ($currentPath === '/how-it-works') {
     $activeNavigation = 'how-it-works';
-
-}
-
-// About.
-elseif ($currentPath === '/about') {
-
+} elseif ($currentPath === '/about') {
     $activeNavigation = 'about';
-
-}
-
-// Contact.
-elseif (
+} elseif (
     $currentPath === '/contact' ||
     $currentPath === '/contact/store'
 ) {
-
     $activeNavigation = 'contact';
-
 }
 
 
@@ -127,15 +87,14 @@ elseif (
    USER AUTHENTICATION
 ========================================================= */
 
-// Check whether a user is logged in.
 $isLoggedIn = !empty($_SESSION['user_id']);
 
-// Logged-in user details.
 $headerUserName = $_SESSION['user_name'] ?? '';
 
 $headerUserRole = $_SESSION['user_role'] ?? 'customer';
 
-// Create user initials.
+$headerProfileImage = null;
+
 $headerInitial = $headerUserName !== ''
     ? strtoupper(substr($headerUserName, 0, 1))
     : 'U';
@@ -145,7 +104,6 @@ $headerInitial = $headerUserName !== ''
    ROLE-BASED DASHBOARD URL CONFIGURATION
 ========================================================= */
 
-// Default destination for a logged-in customer.
 $dashboardUrl = APP_URL . '/dashboard';
 
 if ($isLoggedIn) {
@@ -154,14 +112,13 @@ if ($isLoggedIn) {
 
         global $pdo;
 
-        // Retrieve the authenticated account from the database.
-        // The session user ID identifies the account.
         $accountStmt = $pdo->prepare("
             SELECT
                 id,
                 email,
                 role,
-                status
+                status,
+                profile_image
             FROM users
             WHERE id = :user_id
             LIMIT 1
@@ -175,19 +132,17 @@ if ($isLoggedIn) {
 
         if ($authenticatedAccount) {
 
-            // Use the current database role rather than relying
-            // only on the role stored in the session.
+            $headerProfileImage = !empty($authenticatedAccount['profile_image'])
+                ? APP_URL . '/' . ltrim($authenticatedAccount['profile_image'], '/')
+                : null;
+
             $headerUserRole = $authenticatedAccount['role'] ?? 'customer';
 
-            // Admin account.
             if ($headerUserRole === 'admin') {
 
                 $dashboardUrl = APP_URL . '/admin/dashboard';
 
-            }
-
-            // Provider account.
-            elseif ($headerUserRole === 'provider') {
+            } elseif ($headerUserRole === 'provider') {
 
                 $providerStmt = $pdo->prepare("
                     SELECT
@@ -204,34 +159,22 @@ if ($isLoggedIn) {
 
                 $providerProfile = $providerStmt->fetch(PDO::FETCH_ASSOC);
 
-                // Approved and active provider.
                 if (
                     $providerProfile &&
                     ($providerProfile['application_status'] ?? '') === 'approved' &&
                     ($providerProfile['status'] ?? '') === 'active'
                 ) {
-
                     $dashboardUrl = APP_URL . '/provider/dashboard';
-
-                }
-
-                // Pending, rejected, inactive or suspended provider.
-                else {
-
+                } else {
                     $dashboardUrl = APP_URL . '/provider/application/status';
-
                 }
 
-            }
-
-            // Customer account.
-            else {
+            } else {
 
                 $dashboardUrl = APP_URL . '/dashboard';
 
             }
 
-            // Keep the displayed name and initials consistent.
             if ($headerUserName === '') {
 
                 $headerUserName = $authenticatedAccount['email'] ?? 'User';
@@ -250,7 +193,6 @@ if ($isLoggedIn) {
             'Header dashboard account lookup error: ' . $e->getMessage()
         );
 
-        // Safe fallback if the account lookup fails.
         $dashboardUrl = APP_URL . '/dashboard';
 
     }
@@ -288,9 +230,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
     <title>Servora - Find Trusted Local Professionals</title>
 
 
-    <!-- =====================================================
-         GOOGLE FONTS
-    ====================================================== -->
+    <!-- GOOGLE FONTS -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -302,9 +242,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
     >
 
 
-    <!-- =====================================================
-         BOOTSTRAP CSS
-    ====================================================== -->
+    <!-- BOOTSTRAP CSS -->
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -312,9 +250,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
     >
 
 
-    <!-- =====================================================
-         BOOTSTRAP ICONS
-    ====================================================== -->
+    <!-- BOOTSTRAP ICONS -->
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
@@ -327,9 +263,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
     >
 
 
-    <!-- =====================================================
-         SERVORA MAIN STYLESHEET
-    ====================================================== -->
+    <!-- SERVORA MAIN STYLESHEET -->
 
     <link
         rel="stylesheet"
@@ -337,13 +271,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
     >
 
 
-    <!-- =====================================================
-         SERVORA PUBLIC INFORMATION PAGES STYLESHEET
-         Used by:
-         - How It Works
-         - About
-         - Contact
-    ====================================================== -->
+    <!-- PUBLIC INFORMATION PAGES STYLESHEET -->
 
     <link
         rel="stylesheet"
@@ -356,9 +284,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
 <body>
 
 
-<!-- =========================================================
-     MAIN WEBSITE HEADER
-========================================================= -->
+<!-- MAIN WEBSITE HEADER -->
 
 <header class="servora-main-header">
 
@@ -367,9 +293,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
         <div class="container">
 
 
-            <!-- =================================================
-                 SERVORA BRAND
-            ================================================== -->
+            <!-- SERVORA BRAND -->
 
             <a
                 class="navbar-brand servora-brand"
@@ -378,23 +302,17 @@ function servoraHeaderNavClass($page, $activeNavigation)
             >
 
                 <span class="brand-icon">
-
                     <i class="bi bi-geo-alt-fill"></i>
-
                 </span>
 
                 <span class="brand-name">
-
                     Servora<span>.</span>
-
                 </span>
 
             </a>
 
 
-            <!-- =================================================
-                 MOBILE NAVIGATION TOGGLE
-            ================================================== -->
+            <!-- MOBILE NAVIGATION TOGGLE -->
 
             <button
                 class="navbar-toggler servora-navbar-toggler"
@@ -411,16 +329,12 @@ function servoraHeaderNavClass($page, $activeNavigation)
             </button>
 
 
-            <!-- =================================================
-                 NAVIGATION CONTENT
-            ================================================== -->
+            <!-- NAVIGATION CONTENT -->
 
             <div class="collapse navbar-collapse" id="mainNavbar">
 
 
-                <!-- =================================================
-                     MAIN NAVIGATION LINKS
-                ================================================== -->
+                <!-- MAIN NAVIGATION LINKS -->
 
                 <ul class="navbar-nav servora-nav mx-auto">
 
@@ -437,9 +351,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 ? 'aria-current="page"'
                                 : '' ?>
                         >
-
                             Home
-
                         </a>
 
                     </li>
@@ -457,9 +369,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 ? 'aria-current="page"'
                                 : '' ?>
                         >
-
                             Services
-
                         </a>
 
                     </li>
@@ -477,9 +387,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 ? 'aria-current="page"'
                                 : '' ?>
                         >
-
                             How It Works
-
                         </a>
 
                     </li>
@@ -497,9 +405,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 ? 'aria-current="page"'
                                 : '' ?>
                         >
-
                             About
-
                         </a>
 
                     </li>
@@ -517,9 +423,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 ? 'aria-current="page"'
                                 : '' ?>
                         >
-
                             Contact
-
                         </a>
 
                     </li>
@@ -528,16 +432,12 @@ function servoraHeaderNavClass($page, $activeNavigation)
                 </ul>
 
 
-                <!-- =================================================
-                     HEADER RIGHT SIDE
-                ================================================== -->
+                <!-- HEADER RIGHT SIDE -->
 
                 <div class="servora-header-actions">
 
 
-                    <!-- =================================================
-                         HEADER SEARCH
-                    ================================================== -->
+                    <!-- HEADER SEARCH -->
 
                     <form
                         action="<?= APP_URL ?>/services"
@@ -561,9 +461,7 @@ function servoraHeaderNavClass($page, $activeNavigation)
                     <?php if ($isLoggedIn): ?>
 
 
-                        <!-- =================================================
-                             NOTIFICATIONS / DASHBOARD SHORTCUT
-                        ================================================== -->
+                        <!-- NOTIFICATIONS / DASHBOARD SHORTCUT -->
 
                         <a
                             href="<?= htmlspecialchars(
@@ -580,12 +478,9 @@ function servoraHeaderNavClass($page, $activeNavigation)
                         </a>
 
 
-                        <!-- =================================================
-                             LOGGED-IN USER PROFILE DROPDOWN
-                        ================================================== -->
+                        <!-- LOGGED-IN USER PROFILE DROPDOWN -->
 
                         <div class="dropdown">
-
 
                             <button
                                 class="servora-user-button dropdown-toggle"
@@ -594,15 +489,30 @@ function servoraHeaderNavClass($page, $activeNavigation)
                                 aria-expanded="false"
                             >
 
-                                <!-- USER INITIAL -->
+                                <!-- USER AVATAR -->
 
                                 <span class="servora-user-avatar">
 
-                                    <?= htmlspecialchars(
-                                        $headerInitial,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
+                                    <?php if (!empty($headerProfileImage)): ?>
+
+                                        <img
+                                            src="<?= htmlspecialchars(
+                                                $headerProfileImage,
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>"
+                                            alt="Profile photo"
+                                        >
+
+                                    <?php else: ?>
+
+                                        <?= htmlspecialchars(
+                                            $headerInitial,
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+
+                                    <?php endif; ?>
 
                                 </span>
 
@@ -673,24 +583,19 @@ function servoraHeaderNavClass($page, $activeNavigation)
 
                             </ul>
 
-
                         </div>
 
 
                     <?php else: ?>
 
 
-                        <!-- =================================================
-                             LOGIN BUTTON
-                        ================================================== -->
+                        <!-- LOGIN BUTTON -->
 
                         <a
                             href="<?= APP_URL ?>/login"
                             class="servora-login-link"
                         >
-
                             Log In
-
                         </a>
 
 
@@ -709,6 +614,4 @@ function servoraHeaderNavClass($page, $activeNavigation)
 </header>
 
 
-<!-- =========================================================
-     PAGE CONTENT STARTS BELOW
-========================================================= -->
+<!-- PAGE CONTENT STARTS BELOW -->

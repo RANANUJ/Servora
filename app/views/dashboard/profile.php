@@ -50,7 +50,8 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
 
 <div class="customer-profile-layout">
 
-    <section class="customer-page-panel customer-profile-card">
+    <!-- PROFILE PHOTO -->
+    <section class="customer-page-panel customer-profile-card" id="profile-photo">
 
         <div class="customer-panel-heading">
             <div>
@@ -111,13 +112,29 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
                     hidden
                 >
 
-                <button
-                    type="button"
-                    class="customer-outline-button"
-                    id="chooseProfileImage"
-                >
-                    <i class="bi bi-camera"></i> Change photo
-                </button>
+                <div class="customer-profile-photo-actions">
+
+                    <button
+                        type="button"
+                        class="customer-outline-button"
+                        id="chooseProfileImage"
+                    >
+                        <i class="bi bi-camera"></i> Change photo
+                    </button>
+
+                    <?php if ($profileImage): ?>
+
+                        <button
+                            type="button"
+                            class="customer-outline-button customer-delete-photo-button"
+                            id="deleteProfileImage"
+                        >
+                            <i class="bi bi-trash3"></i> Delete photo
+                        </button>
+
+                    <?php endif; ?>
+
+                </div>
 
             </form>
 
@@ -127,10 +144,13 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
             class="customer-form-feedback"
             id="profileImageFeedback"
             role="status"
+            aria-live="polite"
         ></div>
 
     </section>
 
+
+    <!-- PERSONAL INFORMATION -->
     <section class="customer-page-panel customer-profile-card">
 
         <div class="customer-panel-heading">
@@ -284,6 +304,7 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
                     class="customer-form-feedback"
                     id="profileSaveFeedback"
                     role="status"
+                    aria-live="polite"
                 ></span>
 
                 <button
@@ -300,6 +321,8 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
 
     </section>
 
+
+    <!-- PROFILE TIP -->
     <section class="customer-profile-tip">
 
         <div class="customer-tip-icon">
@@ -325,71 +348,174 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
 
 </div>
 
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    /* ------------------------------------------
+       PROFILE PHOTO UPLOAD
+    ------------------------------------------ */
 
     const imageInput = document.getElementById('profileImageInput');
     const imageForm = document.getElementById('profileImageForm');
     const imageFeedback = document.getElementById('profileImageFeedback');
+    const chooseImageButton = document.getElementById('chooseProfileImage');
 
-    document.getElementById('chooseProfileImage').addEventListener('click', () => {
-        imageInput.click();
-    });
+    if (chooseImageButton && imageInput && imageForm) {
 
-    imageInput.addEventListener('change', async function () {
+        chooseImageButton.addEventListener('click', function () {
+            imageInput.click();
+        });
 
-        if (!imageInput.files.length) return;
+        imageInput.addEventListener('change', async function () {
 
-        if (imageInput.files[0].size > 2 * 1024 * 1024) {
+            if (!imageInput.files.length) return;
 
-            imageFeedback.className = 'customer-form-feedback is-error';
-            imageFeedback.textContent = 'Image size must not exceed 2 MB.';
+            const selectedFile = imageInput.files[0];
 
-            return;
-        }
+            if (selectedFile.size > 2 * 1024 * 1024) {
 
-        const data = new FormData(imageForm);
+                imageFeedback.className = 'customer-form-feedback is-error';
+                imageFeedback.textContent = 'Image size must not exceed 2 MB.';
 
-        data.append('profile_image', imageInput.files[0]);
+                imageInput.value = '';
 
-        imageFeedback.className = 'customer-form-feedback';
-        imageFeedback.textContent = 'Uploading photo…';
-
-        try {
-
-            const response = await fetch(
-                '<?= APP_URL ?>/dashboard/profile/upload-image',
-                {
-                    method: 'POST',
-                    body: data,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Unable to upload photo.');
+                return;
             }
 
-            document.getElementById('profileAvatarPreview').innerHTML =
-                '<img alt="Your profile photo">';
+            const data = new FormData(imageForm);
 
-            document.querySelector('#profileAvatarPreview img').src = result.image;
+            data.append('profile_image', selectedFile);
 
-            imageFeedback.textContent = result.message;
-            imageFeedback.classList.add('is-success');
+            imageFeedback.className = 'customer-form-feedback';
+            imageFeedback.textContent = 'Uploading photo…';
 
-            setTimeout(() => window.location.reload(), 700);
+            chooseImageButton.disabled = true;
 
-        } catch (error) {
+            try {
 
-            imageFeedback.textContent = error.message;
-            imageFeedback.classList.add('is-error');
-        }
-    });
+                const response = await fetch(
+                    '<?= APP_URL ?>/dashboard/profile/upload-image',
+                    {
+                        method: 'POST',
+                        body: data,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to upload photo.');
+                }
+
+                document.getElementById('profileAvatarPreview').innerHTML =
+                    '<img alt="Your profile photo">';
+
+                document.querySelector('#profileAvatarPreview img').src = result.image;
+
+                imageFeedback.className = 'customer-form-feedback is-success';
+                imageFeedback.textContent = result.message;
+
+                setTimeout(function () {
+                    window.location.reload();
+                }, 700);
+
+            } catch (error) {
+
+                imageFeedback.className = 'customer-form-feedback is-error';
+                imageFeedback.textContent = error.message;
+
+                chooseImageButton.disabled = false;
+            }
+        });
+    }
+
+
+    /* ------------------------------------------
+       PROFILE PHOTO DELETE
+    ------------------------------------------ */
+
+    const deleteImageButton = document.getElementById('deleteProfileImage');
+
+    if (deleteImageButton) {
+
+        deleteImageButton.addEventListener('click', async function () {
+
+            const confirmed = window.confirm(
+                'Are you sure you want to delete your profile photo?'
+            );
+
+            if (!confirmed) return;
+
+            const originalButtonContent = deleteImageButton.innerHTML;
+
+            deleteImageButton.disabled = true;
+
+            deleteImageButton.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Deleting…';
+
+            imageFeedback.className = 'customer-form-feedback';
+            imageFeedback.textContent = 'Deleting your profile photo…';
+
+            try {
+
+                const csrfInput = imageForm.querySelector(
+                    'input[name="csrf_token"]'
+                );
+
+                const data = new FormData();
+
+                data.append(
+                    'csrf_token',
+                    csrfInput ? csrfInput.value : ''
+                );
+
+                const response = await fetch(
+                    '<?= APP_URL ?>/dashboard/profile/delete-image',
+                    {
+                        method: 'POST',
+                        body: data,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Unable to delete your profile photo.'
+                    );
+                }
+
+                imageFeedback.className = 'customer-form-feedback is-success';
+                imageFeedback.textContent = result.message || 'Profile photo deleted successfully.';
+
+                setTimeout(function () {
+                    window.location.reload();
+                }, 700);
+
+            } catch (error) {
+
+                imageFeedback.className = 'customer-form-feedback is-error';
+                imageFeedback.textContent = error.message;
+
+                deleteImageButton.disabled = false;
+                deleteImageButton.innerHTML = originalButtonContent;
+            }
+        });
+    }
+
+
+    /* ------------------------------------------
+       SAVE PERSONAL INFORMATION
+    ------------------------------------------ */
 
     const profileForm = document.getElementById('customerProfileForm');
 
@@ -414,7 +540,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     body: new FormData(profileForm),
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
-                    }
+                    },
+                    credentials: 'same-origin'
                 }
             );
 
@@ -424,15 +551,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error(result.message || 'Unable to save your profile.');
             }
 
+            feedback.className = 'customer-form-feedback is-success';
             feedback.textContent = result.message;
-            feedback.classList.add('is-success');
 
-            setTimeout(() => window.location.reload(), 700);
+            setTimeout(function () {
+                window.location.reload();
+            }, 700);
 
         } catch (error) {
 
+            feedback.className = 'customer-form-feedback is-error';
             feedback.textContent = error.message;
-            feedback.classList.add('is-error');
 
         } finally {
 

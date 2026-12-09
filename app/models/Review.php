@@ -63,6 +63,87 @@ class Review extends Model
 
 
     /**
+     * Get one page of reviews submitted by a customer.
+     *
+     * The limit and offset are converted to integers
+     * and restricted to safe values before being used.
+     */
+    public function getByCustomerIdPaginated(
+        $customerId,
+        $limit = 10,
+        $offset = 0
+    ) {
+        $limit = max(1, min((int) $limit, 50));
+        $offset = max(0, (int) $offset);
+
+        $sql = "
+            SELECT
+                reviews.*,
+                services.title AS service_title,
+                services.service_image,
+                provider_profiles.business_name,
+                provider_users.name AS provider_name
+            FROM reviews
+            INNER JOIN services
+                ON services.id = reviews.service_id
+            INNER JOIN provider_profiles
+                ON provider_profiles.id = reviews.provider_id
+            INNER JOIN users AS provider_users
+                ON provider_users.id = provider_profiles.user_id
+            WHERE reviews.customer_id = :customer_id
+            ORDER BY reviews.created_at DESC
+            LIMIT {$limit} OFFSET {$offset}
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':customer_id' => $customerId
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+    /**
+     * Keep the previous method name working
+     * for any existing code that uses it.
+     */
+    public function getPaginatedByCustomerId(
+        $customerId,
+        $limit = 10,
+        $offset = 0
+    ) {
+        return $this->getByCustomerIdPaginated(
+            $customerId,
+            $limit,
+            $offset
+        );
+    }
+
+
+    /**
+     * Count all reviews submitted by a customer.
+     */
+    public function countByCustomerId($customerId)
+    {
+        $sql = "
+            SELECT COUNT(*)
+            FROM reviews
+            WHERE customer_id = :customer_id
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':customer_id' => $customerId
+        ]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+
+    /**
      * Get all published reviews for one service.
      */
     public function getPublishedByServiceId($serviceId)

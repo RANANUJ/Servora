@@ -934,3 +934,354 @@ html, body.customer-dashboard-body { min-height: 100%; margin: 0; background: #F
         background: #FFFFFF;
     }
 }
+
+/* =========================================================
+   CUSTOMER PROFILE PHOTO ACTIONS
+========================================================= */
+
+.customer-profile-photo-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.customer-profile-photo-actions form {
+    margin: 0;
+}
+
+.customer-delete-photo-button {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid #F0D0CE;
+    border-radius: 7px;
+    background: #FFF8F7;
+    color: #D21216;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.customer-delete-photo-button:hover {
+    border-color: #D21216;
+    background: #FCE8E8;
+}
+
+.customer-delete-photo-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.customer-profile-photo-actions .customer-outline-button {
+    min-height: 34px;
+}
+
+@media (max-width: 600px) {
+    .customer-profile-photo-actions {
+        width: 100%;
+    }
+
+    .customer-profile-photo-actions form,
+    .customer-profile-photo-actions form button,
+    .customer-profile-photo-actions .customer-delete-photo-button {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   CUSTOMER PROFILE PHOTO ACTIONS MODAL
+========================================================= */
+
+.customer-photo-actions-modal .modal-content {
+    align-items: center;
+    padding: 27px 24px 24px;
+    border: 1px solid #EEE8E5;
+    border-radius: 16px;
+    background: #FFFFFF;
+    text-align: center;
+}
+
+.customer-photo-actions-preview {
+    width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    margin-bottom: 17px;
+    border: 4px solid #FBE5E2;
+    border-radius: 50%;
+    background: #FBE5E2;
+}
+
+.customer-photo-actions-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.customer-photo-actions-fallback {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: #FBE5E2;
+    color: #D21216;
+    font-size: 42px;
+}
+
+.customer-photo-actions-modal h2 {
+    margin: 0 0 6px;
+    color: #0E1A30;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.customer-photo-actions-modal p {
+    margin: 0 0 19px;
+    color: #687080;
+    font-size: 10px;
+}
+
+.customer-photo-actions-buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.customer-photo-actions-buttons > a,
+.customer-photo-actions-buttons > button {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+    font-size: 11px;
+}
+
+.customer-photo-actions-buttons .customer-delete-photo-button {
+    border-color: #F0D0CE;
+    background: #FFF8F7;
+    color: #D21216;
+}
+
+.customer-photo-actions-buttons .customer-delete-photo-button:hover {
+    border-color: #D21216;
+    background: #FCE8E8;
+}
+
+.customer-photo-actions-buttons button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* =========================================================
+   CUSTOMER DASHBOARD HEADER - SMALL CIRCULAR PROFILE PHOTO
+========================================================= */
+
+.customer-topbar-photo-button {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    position: relative;
+}
+
+.customer-topbar-photo-button img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+}
+
+.customer-topbar-photo-button .customer-topbar-avatar-fallback {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+/* =========================================================
+   PROFILE PHOTO - FULL IMAGE WITH SMALL CAMERA BADGE
+========================================================= */
+
+.customer-topbar-photo-button {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    max-width: 46px !important;
+    max-height: 46px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    overflow: visible !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
+}
+
+.customer-topbar-photo-button img {
+    width: 46px !important;
+    height: 46px !important;
+    max-width: 46px !important;
+    max-height: 46px !important;
+    display: block !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+}
+
+.customer-topbar-photo-button .customer-topbar-avatar-fallback {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Small camera badge */
+.customer-topbar-photo-button .customer-photo-camera-icon {
+    position: absolute !important;
+    right: -2px !important;
+    bottom: -2px !important;
+    width: 17px !important;
+    height: 17px !important;
+    border-radius: 50% !important;
+    background: #D21216 !important;
+    color: #FFFFFF !important;
+    border: 2px solid #FFFFFF !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    z-index: 2 !important;
+}
+
+/* =========================================================
+   CUSTOMER HEADER - CIRCULAR PHOTO AND NAME IN ONE ROW
+========================================================= */
+
+/* Remove the camera icon completely */
+.customer-topbar-photo-button i,
+.customer-topbar-photo-button .customer-photo-camera-icon,
+.customer-topbar-photo-button .customer-photo-camera,
+.customer-topbar-photo-button .camera-icon {
+    display: none !important;
+}
+
+/* Small circular profile photo */
+.customer-topbar-photo-button {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
+}
+
+.customer-topbar-photo-button img {
+    width: 42px !important;
+    height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+    display: block !important;
+}
+
+.customer-topbar-photo-button .customer-topbar-avatar-fallback {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Keep the customer's name in the same row */
+.customer-topbar-user {
+    display: inline-flex !important;
+    align-items: center !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+
+/* Keep photo and name aligned */
+.customer-topbar-photo-button,
+.customer-topbar-user {
+    vertical-align: middle;
+}
+
+/* Make both photo actions visible */
+.customer-photo-actions-buttons {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+
+.customer-photo-actions-buttons a,
+.customer-photo-actions-buttons button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 1 0 !important;
+    min-height: 42px !important;
+    padding: 10px 18px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+}
+
+.customer-photo-actions-buttons a {
+    background: #0E1A30 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #0E1A30 !important;
+}
+
+.customer-photo-actions-buttons button {
+    background: #D21216 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #D21216 !important;
+}

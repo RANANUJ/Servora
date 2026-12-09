@@ -387,6 +387,82 @@ $createdAt = !empty($adminAccount['created_at'])
         width: 100%;
     }
 }
+
+/* Admin profile photo in settings summary */
+
+.admin-settings-avatar {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #EF988F;
+    color: #0E1A30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.admin-settings-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+}
+
+/* Profile photo management card */
+
+.admin-settings-photo-management {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.admin-settings-photo-preview {
+    width: 86px;
+    height: 86px;
+    min-width: 86px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #FCEBEC;
+    color: #D21216;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.admin-settings-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-settings-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.admin-settings-photo-actions .btn {
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 13px;
+}
+
+.admin-settings-photo-feedback {
+    width: 100%;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
 </style>
 
 
@@ -410,9 +486,24 @@ $createdAt = !empty($adminAccount['created_at'])
     <!-- Account summary -->
     <div class="admin-settings-summary">
 
-        <div class="admin-settings-avatar">
-            <?= $e($adminInitial) ?>
-        </div>
+        
+<div class="admin-settings-avatar">
+
+    <?php if (!empty($adminAccount['profile_image'])): ?>
+
+        <img
+            src="<?= $e(APP_URL . '/' . ltrim($adminAccount['profile_image'], '/')) ?>"
+            alt="Administrator profile photo"
+        >
+
+    <?php else: ?>
+
+        <?= $e($adminInitial) ?>
+
+    <?php endif; ?>
+
+</div>
+
 
         <div class="admin-settings-summary-info">
             <h5><?= $e($adminName) ?></h5>
@@ -425,6 +516,98 @@ $createdAt = !empty($adminAccount['created_at'])
         </div>
 
     </div>
+
+<!-- ADMIN PROFILE PHOTO MANAGEMENT -->
+
+<section class="admin-settings-card mb-4">
+
+    <div class="admin-settings-card-header">
+
+        <div class="admin-settings-card-icon profile">
+            <i class="bi bi-camera"></i>
+        </div>
+
+        <div>
+            <h5>Profile Photo</h5>
+            <p>Add, update or remove your administrator photo.</p>
+        </div>
+
+    </div>
+
+
+    <div class="admin-settings-photo-management">
+
+        <div
+            class="admin-settings-photo-preview"
+            id="adminSettingsPhotoPreview"
+        >
+
+            <?php if (!empty($adminAccount['profile_image'])): ?>
+
+                <img
+                    src="<?= $e(APP_URL . '/' . ltrim($adminAccount['profile_image'], '/')) ?>"
+                    alt="Administrator profile photo"
+                >
+
+            <?php else: ?>
+
+                <?= $e($adminInitial) ?>
+
+            <?php endif; ?>
+
+        </div>
+
+
+        <div>
+
+            <div class="admin-settings-photo-actions">
+
+                <input
+                    type="file"
+                    id="adminSettingsPhotoInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+                <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="adminSettingsPhotoUpload"
+                >
+                    <i class="bi bi-camera me-1"></i>
+                    <?= !empty($adminAccount['profile_image']) ? 'Change Photo' : 'Add Photo' ?>
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    id="adminSettingsPhotoDelete"
+                    <?= empty($adminAccount['profile_image']) ? 'hidden' : '' ?>
+                >
+                    <i class="bi bi-trash3 me-1"></i>
+                    Delete Photo
+                </button>
+
+            </div>
+
+            <div class="admin-settings-help">
+                JPG, PNG or WebP. Maximum file size: 2 MB.
+            </div>
+
+        </div>
+
+
+        <div
+            class="admin-settings-photo-feedback"
+            id="adminSettingsPhotoFeedback"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+    </div>
+
+</section>
 
 
     <!-- Result message -->
@@ -705,6 +888,215 @@ $createdAt = !empty($adminAccount['created_at'])
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+
+    /* ADMIN SETTINGS PROFILE PHOTO */
+
+    const settingsPhotoInput =
+        document.getElementById('adminSettingsPhotoInput');
+
+    const settingsPhotoUpload =
+        document.getElementById('adminSettingsPhotoUpload');
+
+    const settingsPhotoDelete =
+        document.getElementById('adminSettingsPhotoDelete');
+
+    const settingsPhotoPreview =
+        document.getElementById('adminSettingsPhotoPreview');
+
+    const settingsPhotoFeedback =
+        document.getElementById('adminSettingsPhotoFeedback');
+
+    const settingsPhotoCsrf =
+        <?= json_encode($csrfToken ?? '') ?>;
+
+    const settingsPhotoUploadUrl =
+        <?= json_encode(APP_URL . '/admin/settings/profile/upload-image') ?>;
+
+    const settingsPhotoDeleteUrl =
+        <?= json_encode(APP_URL . '/admin/settings/profile/delete-image') ?>;
+
+
+    function updateSettingsPhoto(imageUrl) {
+
+        if (imageUrl) {
+
+            settingsPhotoPreview.innerHTML =
+                '<img src="' + imageUrl + '" alt="Administrator profile photo">';
+
+            settingsPhotoUpload.innerHTML =
+                '<i class="bi bi-camera me-1"></i> Change Photo';
+
+            settingsPhotoDelete.hidden = false;
+
+        } else {
+
+            settingsPhotoPreview.textContent =
+                <?= json_encode($adminInitial) ?>;
+
+            settingsPhotoUpload.innerHTML =
+                '<i class="bi bi-camera me-1"></i> Add Photo';
+
+            settingsPhotoDelete.hidden = true;
+
+        }
+
+    }
+
+
+    if (settingsPhotoUpload && settingsPhotoInput) {
+
+        settingsPhotoUpload.addEventListener('click', function () {
+            settingsPhotoInput.click();
+        });
+
+    }
+
+
+    if (settingsPhotoInput) {
+
+        settingsPhotoInput.addEventListener('change', async function () {
+
+            const file = settingsPhotoInput.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+
+                settingsPhotoFeedback.textContent =
+                    'Image size must not exceed 2 MB.';
+
+                settingsPhotoFeedback.style.color = '#D21216';
+
+                settingsPhotoInput.value = '';
+
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append('profile_image', file);
+            formData.append('csrf_token', settingsPhotoCsrf);
+
+            settingsPhotoUpload.disabled = true;
+
+            settingsPhotoFeedback.textContent = 'Uploading photo...';
+            settingsPhotoFeedback.style.color = '#718096';
+
+            try {
+
+                const response = await fetch(settingsPhotoUploadUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Unable to upload profile photo.'
+                    );
+                }
+
+                updateSettingsPhoto(result.image);
+
+                settingsPhotoFeedback.textContent =
+                    result.message || 'Profile photo updated successfully.';
+
+                settingsPhotoFeedback.style.color = '#198754';
+
+                // Refresh the summary avatar and topbar photo.
+                window.setTimeout(function () {
+                    window.location.reload();
+                }, 700);
+
+            } catch (error) {
+
+                settingsPhotoFeedback.textContent = error.message;
+                settingsPhotoFeedback.style.color = '#D21216';
+
+            } finally {
+
+                settingsPhotoUpload.disabled = false;
+                settingsPhotoInput.value = '';
+
+            }
+
+        });
+
+    }
+
+
+    if (settingsPhotoDelete) {
+
+        settingsPhotoDelete.addEventListener('click', async function () {
+
+            if (!confirm('Are you sure you want to delete your profile photo?')) {
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append('csrf_token', settingsPhotoCsrf);
+
+            settingsPhotoDelete.disabled = true;
+
+            settingsPhotoFeedback.textContent = 'Deleting photo...';
+            settingsPhotoFeedback.style.color = '#718096';
+
+            try {
+
+                const response = await fetch(settingsPhotoDeleteUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Unable to delete profile photo.'
+                    );
+                }
+
+                updateSettingsPhoto(null);
+
+                settingsPhotoFeedback.textContent =
+                    result.message || 'Profile photo deleted successfully.';
+
+                settingsPhotoFeedback.style.color = '#198754';
+
+                window.setTimeout(function () {
+                    window.location.reload();
+                }, 700);
+
+            } catch (error) {
+
+                settingsPhotoFeedback.textContent = error.message;
+                settingsPhotoFeedback.style.color = '#D21216';
+
+            } finally {
+
+                settingsPhotoDelete.disabled = false;
+
+            }
+
+        });
+
+    }
+
 
     document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
 

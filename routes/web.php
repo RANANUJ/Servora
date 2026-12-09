@@ -179,6 +179,11 @@ $router->post('/dashboard/profile/upload-image', function () {
     $controller->uploadProfileImage();
 });
 
+// Delete customer profile photo
+$router->post('/dashboard/profile/delete-image', function () {
+    $controller = new DashboardController();
+    $controller->deleteProfileImage();
+});
 
 // Customer account settings
 $router->get('/dashboard/settings', function () {
@@ -434,6 +439,24 @@ $router->get('/provider/notifications', function () {
     $controller->notifications();
 });
 
+// Update provider business profile
+$router->post('/provider/profile/update', function () {
+    $controller = new ProviderController();
+    $controller->updateProfile();
+});
+
+// Upload or replace business profile photo
+$router->post('/provider/profile/photo/upload', function () {
+    $controller = new ProviderController();
+    $controller->uploadBusinessImage();
+});
+
+// Delete business profile photo
+$router->post('/provider/profile/photo/delete', function () {
+    $controller = new ProviderController();
+    $controller->deleteBusinessImage();
+});
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN DASHBOARD ROUTES
@@ -573,6 +596,8 @@ $router->get(
 
 
 // Admin settings
+
+// Admin settings
 $router->get('/admin/settings', [$adminController, 'settings']);
 
 $router->post(
@@ -584,6 +609,19 @@ $router->post(
     '/admin/settings/password',
     [$adminController, 'updateAdminPassword']
 );
+
+// Upload or replace admin profile photo
+$router->post(
+    '/admin/settings/profile/upload-image',
+    [$adminController, 'uploadAdminProfileImage']
+);
+
+// Delete admin profile photo
+$router->post(
+    '/admin/settings/profile/delete-image',
+    [$adminController, 'deleteAdminProfileImage']
+);
+
 
 
 /*

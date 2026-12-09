@@ -6,6 +6,29 @@ $activePage = $activePage ?? 'dashboard';
 $providerName = $_SESSION['user_name'] ?? 'Provider';
 $providerInitial = strtoupper(substr(trim($providerName), 0, 1));
 
+// Load the business photo for the currently signed-in provider.
+$providerHeaderRecord = null;
+$providerBusinessImageUrl = null;
+
+if (!empty($_SESSION['user_id'])) {
+    $providerHeaderModel = new Provider();
+    $providerHeaderRecord = $providerHeaderModel->findByUserId($_SESSION['user_id']);
+
+    if (!empty($providerHeaderRecord['business_image'])) {
+        $providerBusinessImageUrl = APP_URL . '/' . ltrim(
+            $providerHeaderRecord['business_image'],
+            '/'
+        );
+    }
+}
+
+$providerHeaderCsrfToken = $_SESSION['provider_profile_csrf_token'] ?? '';
+
+if ($providerHeaderCsrfToken === '') {
+    $_SESSION['provider_profile_csrf_token'] = bin2hex(random_bytes(32));
+    $providerHeaderCsrfToken = $_SESSION['provider_profile_csrf_token'];
+}
+
 $navigation = [
     [
         'title' => 'MAIN MENU',
@@ -92,9 +115,7 @@ $navigation = [
 
 <div class="provider-app">
 
-    <!-- =========================================
-         PROVIDER SIDEBAR
-    ========================================== -->
+    <!-- PROVIDER SIDEBAR -->
 
     <aside class="provider-sidebar">
 
@@ -162,7 +183,7 @@ $navigation = [
 
         </nav>
 
-        <!-- Sidebar Logout -->
+        <!-- SIDEBAR LOGOUT -->
 
         <div class="sidebar-bottom">
 
@@ -184,13 +205,11 @@ $navigation = [
     </aside>
 
 
-    <!-- =========================================
-         PROVIDER MAIN CONTENT
-    ========================================== -->
+    <!-- PROVIDER MAIN CONTENT -->
 
     <main class="provider-main">
 
-        <!-- Top Navigation -->
+        <!-- TOP NAVIGATION -->
 
         <header class="provider-topbar">
 
@@ -226,16 +245,11 @@ $navigation = [
             </div>
 
 
-            <!-- =====================================
-                 TOPBAR RIGHT
-            ====================================== -->
+            <!-- TOPBAR RIGHT -->
 
             <div class="topbar-right">
 
-
-                <!-- =================================
-                     PROVIDER NOTIFICATION BELL
-                ================================== -->
+                <!-- PROVIDER NOTIFICATION BELL -->
 
                 <div
                     class="provider-notification-wrapper"
@@ -249,24 +263,15 @@ $navigation = [
                         aria-label="Open notifications"
                         aria-expanded="false"
                         aria-controls="providerNotificationPopup"
-
                         data-feed-url="<?= APP_URL ?>/provider/notifications/feed"
-
                         data-read-url="<?= APP_URL ?>/provider/notifications/popup/read"
-
                         data-delete-url="<?= APP_URL ?>/provider/notifications/popup/delete"
-
                         data-open-url="<?= APP_URL ?>/provider/notifications/open"
-
-                        <?php
-$providerNotificationCsrfToken = Csrf::token();
-?>
-
-data-csrf-token="<?= htmlspecialchars(
-    $providerNotificationCsrfToken,
-    ENT_QUOTES,
-    'UTF-8'
-) ?>""
+                        data-csrf-token="<?= htmlspecialchars(
+                            Csrf::token(),
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>"
                     >
 
                         <i class="bi bi-bell"></i>
@@ -282,15 +287,13 @@ data-csrf-token="<?= htmlspecialchars(
                     </button>
 
 
-                    <!-- Notification Popup -->
+                    <!-- NOTIFICATION POPUP -->
 
                     <div
                         class="provider-notification-popup"
                         id="providerNotificationPopup"
                         hidden
                     >
-
-                        <!-- Popup Header -->
 
                         <div class="provider-notification-popup-header">
 
@@ -318,8 +321,6 @@ data-csrf-token="<?= htmlspecialchars(
                         </div>
 
 
-                        <!-- Notification List -->
-
                         <div
                             class="provider-notification-popup-body"
                             id="providerNotificationList"
@@ -346,27 +347,56 @@ data-csrf-token="<?= htmlspecialchars(
                 </div>
 
 
-                <!-- Provider Account -->
+                <!-- PROVIDER ACCOUNT -->
 
                 <div class="topbar-user">
 
-                    <div class="topbar-avatar">
+                    <button
+                        type="button"
+                        class="topbar-avatar-button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#providerBusinessPhotoModal"
+                        aria-label="View business profile photo"
+                    >
 
-                        <?= htmlspecialchars(
-                            $providerInitial,
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
+                        <span class="topbar-avatar">
 
-                    </div>
+                            <?php if ($providerBusinessImageUrl): ?>
 
-                    <span>
+                                <img
+                                    src="<?= htmlspecialchars(
+                                        $providerBusinessImageUrl,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>"
+                                    alt="Business profile photo"
+                                >
+
+                            <?php else: ?>
+
+                                <?= htmlspecialchars(
+                                    $providerInitial,
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
+                            <?php endif; ?>
+
+                        </span>
+
+                    </button>
+
+
+                    <a
+                        class="topbar-user-name"
+                        href="<?= APP_URL ?>/provider/profile/edit"
+                    >
                         <?= htmlspecialchars(
                             $providerName,
                             ENT_QUOTES,
                             'UTF-8'
                         ) ?>
-                    </span>
+                    </a>
 
                 </div>
 
@@ -375,8 +405,175 @@ data-csrf-token="<?= htmlspecialchars(
         </header>
 
 
-        <!-- =========================================
-             PAGE CONTENT STARTS HERE
-        ========================================== -->
+        <!-- BUSINESS PROFILE PHOTO MODAL -->
+
+        <div
+            class="modal fade"
+            id="providerBusinessPhotoModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content provider-photo-modal">
+
+                    <div class="modal-header">
+
+                        <div>
+
+                            <h5 class="modal-title">
+                                Business Profile Photo
+                            </h5>
+
+                            <p class="text-muted small mb-0">
+                                Manage the photo customers see for your business.
+                            </p>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+
+                    </div>
+
+
+                    <div class="modal-body text-center">
+
+                        <div class="provider-photo-preview">
+
+                            <?php if ($providerBusinessImageUrl): ?>
+
+                                <img
+                                    src="<?= htmlspecialchars(
+                                        $providerBusinessImageUrl,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>"
+                                    alt="Business profile photo"
+                                    id="providerBusinessPhotoPreview"
+                                >
+
+                            <?php else: ?>
+
+                                <span id="providerBusinessPhotoInitial">
+                                    <?= htmlspecialchars(
+                                        $providerInitial,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>
+                                </span>
+
+                            <?php endif; ?>
+
+                        </div>
+
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+
+                            <!-- ADD OR EDIT PHOTO -->
+
+                            <form
+                                method="POST"
+                                action="<?= APP_URL ?>/provider/profile/photo/upload"
+                                enctype="multipart/form-data"
+                                class="provider-photo-upload-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars(
+                                        $providerHeaderCsrfToken,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>"
+                                >
+
+                                <label class="btn btn-primary mb-0">
+
+                                    <i class="bi bi-camera me-2"></i>
+
+                                    <?= $providerBusinessImageUrl
+                                        ? 'Edit Photo'
+                                        : 'Add Photo' ?>
+
+                                    <input
+                                        type="file"
+                                        name="business_image"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        hidden
+                                        required
+                                        onchange="this.form.querySelector('button[type=submit]').hidden = false"
+                                    >
+
+                                </label>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary mt-2"
+                                    hidden
+                                >
+                                    Save Photo
+                                </button>
+
+                            </form>
+
+
+                            <!-- DELETE PHOTO -->
+
+                            <?php if ($providerBusinessImageUrl): ?>
+
+                                <form
+                                    method="POST"
+                                    action="<?= APP_URL ?>/provider/profile/photo/delete"
+                                    onsubmit="return confirm('Are you sure you want to delete your business profile photo?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= htmlspecialchars(
+                                            $providerHeaderCsrfToken,
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-danger"
+                                    >
+
+                                        <i class="bi bi-trash me-2"></i>
+                                        Delete Photo
+
+                                    </button>
+
+                                </form>
+
+                            <?php endif; ?>
+
+                        </div>
+
+
+                        <p class="text-muted small mt-3 mb-0">
+                            JPG, PNG or WebP. Maximum file size: 2 MB.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAGE CONTENT STARTS HERE -->
 
         <section class="provider-content">

@@ -43,6 +43,34 @@ class DashboardController extends Controller
     }
 
     /**
+     * Safely delete a profile image stored in the profile upload folder.
+     */
+    private function deleteStoredProfileImageFile($imagePath)
+    {
+        if (
+            !is_string($imagePath) ||
+            !preg_match(
+                '/^uploads\/profiles\/[a-f0-9]{32}\.(jpg|png|webp)$/i',
+                $imagePath
+            )
+        ) {
+            return;
+        }
+
+        $uploadDirectory = realpath(PUBLIC_PATH . '/uploads/profiles');
+        $imageFile = realpath(PUBLIC_PATH . '/' . $imagePath);
+
+        if (
+            $uploadDirectory !== false &&
+            $imageFile !== false &&
+            dirname($imageFile) === $uploadDirectory &&
+            is_file($imageFile)
+        ) {
+            @unlink($imageFile);
+        }
+    }
+
+    /**
      * Display the customer dashboard.
      */
     public function index()
@@ -54,6 +82,8 @@ class DashboardController extends Controller
         $notificationModel = new Notification();
 
         $bookings = $bookingModel->getBookingsByCustomer($user['id']);
+
+        // Retrieve customer reviews for the dashboard overview.
         $reviews = $reviewModel->getByCustomerId($user['id']);
 
         $notifications = $notificationModel->getRecentByUserId(
@@ -93,26 +123,55 @@ class DashboardController extends Controller
     }
 
     /**
-     * Display all customer bookings.
+     * Display customer bookings with database pagination.
      */
     public function myBookings()
     {
         $user = $this->getActiveCustomer();
 
         $bookingModel = new Booking();
-
-        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
         $notificationModel = new Notification();
+
+        $perPage = 10;
+
+        $totalBookings = $bookingModel->countBookingsByCustomer(
+            $user['id']
+        );
+
+        $totalPages = max(
+            1,
+            (int) ceil($totalBookings / $perPage)
+        );
+
+        $requestedPage = filter_var(
+            $_GET['page'] ?? 1,
+            FILTER_VALIDATE_INT
+        );
+
+        $currentPage = max(
+            1,
+            min($totalPages, (int) ($requestedPage ?: 1))
+        );
+
+        $offset = ($currentPage - 1) * $perPage;
+
+        $bookings = $bookingModel->getBookingsByCustomerPaginated(
+            $user['id'],
+            $perPage,
+            $offset
+        );
 
         $this->view('dashboard.my-bookings', [
             'user' => $user,
             'bookings' => $bookings,
-            'totalBookings' => count($bookings),
-            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+            'totalBookings' => $totalBookings,
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'unreadNotifications' => $notificationModel->countUnreadByUserId(
+                $user['id']
+            )
         ]);
     }
-
-
 
     /**
      * Return recent notifications for the dashboard header popup.
@@ -154,10 +213,13 @@ class DashboardController extends Controller
         $user = $this->getActiveCustomer();
 
         $notificationModel = new Notification();
+        $bookingModel = new Booking();
 
         $notifications = $notificationModel->getByUserId($user['id']);
-        $bookingModel = new Booking();
-        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
+
+        $totalBookings = $bookingModel->countBookingsByCustomer(
+            $user['id']
+        );
 
         $unreadNotifications = $notificationModel->countUnreadByUserId(
             $user['id']
@@ -166,7 +228,7 @@ class DashboardController extends Controller
         $this->view('dashboard.notifications', [
             'user' => $user,
             'notifications' => $notifications,
-            'totalBookings' => count($bookings),
+            'totalBookings' => $totalBookings,
             'unreadNotifications' => $unreadNotifications
         ]);
     }
@@ -246,151 +308,289 @@ class DashboardController extends Controller
         ]);
     }
 
-    /** Delete one notification owned by the signed-in customer. */
+    /**
+     * Delete one notification owned by the signed-in customer.
+     */
     public function deleteNotification()
     {
         if (empty($_SESSION['user_id'])) {
-            $this->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
         }
+
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-            $this->json(['success' => false, 'message' => 'Invalid security token.'], 403);
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ], 403);
         }
-        $notificationId = filter_var($_POST['notification_id'] ?? null, FILTER_VALIDATE_INT);
+
+        $notificationId = filter_var(
+            $_POST['notification_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
         if (!$notificationId || $notificationId < 1) {
-            $this->json(['success' => false, 'message' => 'Invalid notification.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid notification.'
+            ], 422);
         }
-        $deleted = (new Notification())->deleteForUser($notificationId, $_SESSION['user_id']);
+
+        $deleted = (new Notification())->deleteForUser(
+            $notificationId,
+            $_SESSION['user_id']
+        );
+
         $this->json([
             'success' => $deleted,
-            'message' => $deleted ? 'Notification deleted.' : 'Notification was not found.'
+            'message' => $deleted
+                ? 'Notification deleted.'
+                : 'Notification was not found.'
         ], $deleted ? 200 : 404);
     }
 
-    /** Delete all notifications owned by the signed-in customer. */
+    /**
+     * Delete all notifications owned by the signed-in customer.
+     */
     public function deleteAllNotifications()
     {
         if (empty($_SESSION['user_id'])) {
-            $this->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
         }
+
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-            $this->json(['success' => false, 'message' => 'Invalid security token.'], 403);
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ], 403);
         }
+
         (new Notification())->deleteAllForUser($_SESSION['user_id']);
-        $this->json(['success' => true, 'message' => 'All notifications have been deleted.']);
+
+        $this->json([
+            'success' => true,
+            'message' => 'All notifications have been deleted.'
+        ]);
     }
 
     /**
-     * Display reviews submitted by the customer.
+     * Display customer reviews with database pagination.
      */
     public function myReviews()
     {
         $user = $this->getActiveCustomer();
 
         $reviewModel = new Review();
-
-        $reviews = $reviewModel->getByCustomerId($user['id']);
         $bookingModel = new Booking();
         $notificationModel = new Notification();
-        $bookings = $bookingModel->getBookingsByCustomer($user['id']);
+
+        $perPage = 10;
+
+        $totalReviews = $reviewModel->countByCustomerId(
+            $user['id']
+        );
+
+        $totalPages = max(
+            1,
+            (int) ceil($totalReviews / $perPage)
+        );
+
+        $requestedPage = filter_var(
+            $_GET['page'] ?? 1,
+            FILTER_VALIDATE_INT
+        );
+
+        $currentPage = max(
+            1,
+            min($totalPages, (int) ($requestedPage ?: 1))
+        );
+
+        $offset = ($currentPage - 1) * $perPage;
+
+        // Use the method name that exists in the loaded Review model.
+        $reviews = $reviewModel->getPaginatedByCustomerId(
+            $user['id'],
+            $perPage,
+            $offset
+        );
 
         $this->view('dashboard.my-reviews', [
             'user' => $user,
             'reviews' => $reviews,
-            'totalBookings' => count($bookings),
-            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+            'totalReviews' => $totalReviews,
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'totalBookings' => $bookingModel->countBookingsByCustomer(
+                $user['id']
+            ),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId(
+                $user['id']
+            )
         ]);
     }
 
-    /** Display the customer's personal profile. */
+    /**
+     * Display the customer's personal profile.
+     */
     public function profile()
     {
         $user = $this->getActiveCustomer();
+
         $notificationModel = new Notification();
         $bookingModel = new Booking();
 
         $this->view('dashboard.profile', [
             'user' => $user,
-            'totalBookings' => count($bookingModel->getBookingsByCustomer($user['id'])),
-            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+            'totalBookings' => $bookingModel->countBookingsByCustomer(
+                $user['id']
+            ),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId(
+                $user['id']
+            )
         ]);
     }
 
-    /** Display account security and settings. */
+    /**
+     * Display account security and settings.
+     */
     public function accountSettings()
     {
         $user = $this->getActiveCustomer();
+
         $notificationModel = new Notification();
         $bookingModel = new Booking();
 
         $this->view('dashboard.account-settings', [
             'user' => $user,
-            'totalBookings' => count($bookingModel->getBookingsByCustomer($user['id'])),
-            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+            'totalBookings' => $bookingModel->countBookingsByCustomer(
+                $user['id']
+            ),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId(
+                $user['id']
+            )
         ]);
     }
 
-    /** Change the customer's password after verifying the current password. */
+    /**
+     * Change the customer's password after verifying the current password.
+     */
     public function updatePassword()
     {
         if (empty($_SESSION['user_id'])) {
-            $this->json(['success' => false, 'message' => 'Please log in to continue.'], 401);
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
         }
 
         if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
-            $this->json(['success' => false, 'message' => 'Invalid security token.'], 403);
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ], 403);
         }
 
         $currentPassword = (string) ($_POST['current_password'] ?? '');
         $newPassword = (string) ($_POST['new_password'] ?? '');
         $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
 
-        if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
-            $this->json(['success' => false, 'message' => 'Please complete all password fields.'], 422);
+        if (
+            $currentPassword === '' ||
+            $newPassword === '' ||
+            $confirmPassword === ''
+        ) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please complete all password fields.'
+            ], 422);
         }
 
         if (strlen($newPassword) < 8 || strlen($newPassword) > 64) {
-            $this->json(['success' => false, 'message' => 'Your new password must be between 8 and 64 characters.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'Your new password must be between 8 and 64 characters.'
+            ], 422);
         }
 
-        if (!preg_match('/[a-z]/', $newPassword) || !preg_match('/[A-Z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
-            $this->json(['success' => false, 'message' => 'Use at least one uppercase letter, one lowercase letter and one number.'], 422);
+        if (
+            !preg_match('/[a-z]/', $newPassword) ||
+            !preg_match('/[A-Z]/', $newPassword) ||
+            !preg_match('/[0-9]/', $newPassword)
+        ) {
+            $this->json([
+                'success' => false,
+                'message' => 'Use at least one uppercase letter, one lowercase letter and one number.'
+            ], 422);
         }
 
         if ($newPassword !== $confirmPassword) {
-            $this->json(['success' => false, 'message' => 'The new password and confirmation do not match.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'The new password and confirmation do not match.'
+            ], 422);
         }
 
         $userModel = new User();
         $user = $userModel->findById($_SESSION['user_id']);
 
         if (!$user || !password_verify($currentPassword, $user['password'])) {
-            $this->json(['success' => false, 'message' => 'Your current password is incorrect.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'Your current password is incorrect.'
+            ], 422);
         }
 
         if (password_verify($newPassword, $user['password'])) {
-            $this->json(['success' => false, 'message' => 'Choose a password different from your current password.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'Choose a password different from your current password.'
+            ], 422);
         }
 
         try {
-            $userModel->updatePassword($_SESSION['user_id'], $newPassword);
-            $this->json(['success' => true, 'message' => 'Your password has been changed successfully.']);
+            $userModel->updatePassword(
+                $_SESSION['user_id'],
+                $newPassword
+            );
+
+            $this->json([
+                'success' => true,
+                'message' => 'Your password has been changed successfully.'
+            ]);
         } catch (Throwable $exception) {
             error_log('Password update error: ' . $exception->getMessage());
-            $this->json(['success' => false, 'message' => 'Unable to update your password right now. Please try again.'], 500);
+
+            $this->json([
+                'success' => false,
+                'message' => 'Unable to update your password right now. Please try again.'
+            ], 500);
         }
     }
 
-    /** Display the customer help and support page. */
+    /**
+     * Display the customer help and support page.
+     */
     public function helpSupport()
     {
         $user = $this->getActiveCustomer();
+
         $notificationModel = new Notification();
         $bookingModel = new Booking();
 
         $this->view('dashboard.help-support', [
             'user' => $user,
-            'totalBookings' => count($bookingModel->getBookingsByCustomer($user['id'])),
-            'unreadNotifications' => $notificationModel->countUnreadByUserId($user['id'])
+            'totalBookings' => $bookingModel->countBookingsByCustomer(
+                $user['id']
+            ),
+            'unreadNotifications' => $notificationModel->countUnreadByUserId(
+                $user['id']
+            )
         ]);
     }
 
@@ -446,16 +646,37 @@ class DashboardController extends Controller
         }
 
         if (strlen($serviceAddress) > 5000) {
-            $this->json(['success' => false, 'message' => 'Service address is too long.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'Service address is too long.'
+            ], 422);
         }
+
         if ($serviceCity !== '' && strlen($serviceCity) > 100) {
-            $this->json(['success' => false, 'message' => 'City cannot exceed 100 characters.'], 422);
+            $this->json([
+                'success' => false,
+                'message' => 'City cannot exceed 100 characters.'
+            ], 422);
         }
-        if ($servicePincode !== '' && !preg_match('/^[0-9]{4,10}$/', $servicePincode)) {
-            $this->json(['success' => false, 'message' => 'Enter a valid service pincode.'], 422);
+
+        if (
+            $servicePincode !== '' &&
+            !preg_match('/^[0-9]{4,10}$/', $servicePincode)
+        ) {
+            $this->json([
+                'success' => false,
+                'message' => 'Enter a valid service pincode.'
+            ], 422);
         }
-        if (($serviceAddress === '') !== ($serviceCity === '') || ($serviceAddress === '') !== ($servicePincode === '')) {
-            $this->json(['success' => false, 'message' => 'Enter the address, city and pincode together, or leave all three blank.'], 422);
+
+        if (
+            ($serviceAddress === '') !== ($serviceCity === '') ||
+            ($serviceAddress === '') !== ($servicePincode === '')
+        ) {
+            $this->json([
+                'success' => false,
+                'message' => 'Enter the address, city and pincode together, or leave all three blank.'
+            ], 422);
         }
 
         $userModel = new User();
@@ -484,6 +705,7 @@ class DashboardController extends Controller
                 $email,
                 $phone
             );
+
             $userModel->updateServiceAddress(
                 $userId,
                 $serviceAddress !== '' ? $serviceAddress : null,
@@ -578,9 +800,7 @@ class DashboardController extends Controller
         }
 
         $extension = $allowedTypes[$imageType];
-
         $fileName = bin2hex(random_bytes(16)) . '.' . $extension;
-
         $uploadDirectory = PUBLIC_PATH . '/uploads/profiles/';
 
         if (!is_dir($uploadDirectory)) {
@@ -603,27 +823,96 @@ class DashboardController extends Controller
 
         try {
             $userModel = new User();
+            $currentUser = $userModel->findById($_SESSION['user_id']);
+            $oldImagePath = $currentUser['profile_image'] ?? null;
 
-            $userModel->updateProfileImage(
+            $saved = $userModel->updateProfileImage(
                 $_SESSION['user_id'],
                 $imagePath
             );
+
+            if (!$saved) {
+                if (is_file($destination)) {
+                    @unlink($destination);
+                }
+
+                $this->json([
+                    'success' => false,
+                    'message' => 'Unable to save your profile photo.'
+                ], 500);
+            }
+
+            // Remove the previous photo only after the new path is saved.
+            $this->deleteStoredProfileImageFile($oldImagePath);
 
             $this->json([
                 'success' => true,
                 'message' => 'Profile photo updated successfully.',
                 'image' => APP_URL . '/' . $imagePath
             ]);
-        } catch (PDOException $e) {
+        } catch (Throwable $e) {
             if (is_file($destination)) {
-                unlink($destination);
+                @unlink($destination);
             }
 
-            error_log($e->getMessage());
+            error_log('Profile image upload error: ' . $e->getMessage());
 
             $this->json([
                 'success' => false,
                 'message' => 'Unable to save your profile photo.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Delete the signed-in customer's profile photo.
+     */
+    public function deleteProfileImage()
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->json([
+                'success' => false,
+                'message' => 'Please log in to continue.'
+            ], 401);
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            $this->json([
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ], 403);
+        }
+
+        $user = $this->getActiveCustomer();
+        $userModel = new User();
+
+        $oldImagePath = $user['profile_image'] ?? null;
+
+        try {
+            // Clear the database path first.
+            $removed = $userModel->removeProfileImage($user['id']);
+
+            if (!$removed) {
+                $this->json([
+                    'success' => false,
+                    'message' => 'Unable to remove your profile photo. Please try again.'
+                ], 500);
+            }
+
+            // Remove only the user's generated profile image file.
+            $this->deleteStoredProfileImageFile($oldImagePath);
+
+            $this->json([
+                'success' => true,
+                'message' => 'Your profile photo has been removed.',
+                'image' => null
+            ]);
+        } catch (Throwable $e) {
+            error_log('Profile photo deletion error: ' . $e->getMessage());
+
+            $this->json([
+                'success' => false,
+                'message' => 'Unable to remove your profile photo. Please try again.'
             ], 500);
         }
     }

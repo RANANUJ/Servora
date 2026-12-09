@@ -21,6 +21,23 @@ class Provider extends Model
     }
 
 
+    // Save or remove the business profile photo for this provider.
+    public function updateBusinessImage($providerId, $imagePath)
+    {
+        $sql = "UPDATE provider_profiles
+                SET business_image = :business_image,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = :provider_id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':business_image' => $imagePath,
+            ':provider_id' => $providerId
+        ]);
+    }
+
+
     // Create a new provider profile
     public function create(
         $userId,
@@ -124,24 +141,25 @@ class Provider extends Model
             ':provider_id' => $providerId
         ]);
     }
+
+
     // Reactivate an existing provider account
+    public function reactivate($providerId)
+    {
+        $sql = "UPDATE provider_profiles
+                SET status = 'active'
+                WHERE id = :provider_id
+                AND status = 'inactive'";
 
-public function reactivate($providerId)
-{
-    $sql = "UPDATE provider_profiles
-            SET status = 'active'
-            WHERE id = :provider_id
-            AND status = 'inactive'";
+        $stmt = $this->db->prepare($sql);
 
-    $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':provider_id' => $providerId
+        ]);
 
-    $stmt->execute([
-        ':provider_id' => $providerId
-    ]);
+        return $stmt->rowCount() > 0;
+    }
 
-    return $stmt->rowCount() > 0;
-}
- 
 
     // Create a new provider application.
     // New applications must wait for admin approval.
@@ -155,7 +173,6 @@ public function reactivate($providerId)
         $state,
         $pincode
     ) {
-
         $sql = "
             INSERT INTO provider_profiles (
                 user_id,
@@ -209,8 +226,6 @@ public function reactivate($providerId)
 
 
     // Update a rejected provider application and submit it again.
-   
-    // Update a rejected provider application and submit it again.
     public function resubmitApplication(
         $userId,
         $categoryId,
@@ -260,6 +275,7 @@ public function reactivate($providerId)
         return $stmt->rowCount() > 0;
     }
 
+
     // Approve a provider application.
     public function approveApplication($userId)
     {
@@ -281,7 +297,6 @@ public function reactivate($providerId)
             ':user_id' => $userId
         ]);
 
-        // True means a pending application was approved.
         return $stmt->rowCount() > 0;
     }
 
@@ -291,7 +306,6 @@ public function reactivate($providerId)
     {
         $reason = trim($reason);
 
-        // Admin must provide a rejection reason.
         if ($reason === '') {
             return false;
         }
@@ -315,9 +329,9 @@ public function reactivate($providerId)
             ':user_id' => $userId
         ]);
 
-        // True means a pending application was rejected.
         return $stmt->rowCount() > 0;
     }
+
 
     // Get all provider applications waiting for admin review.
     public function getPendingApplications()
@@ -365,11 +379,11 @@ public function reactivate($providerId)
         ";
 
         $stmt = $this->db->prepare($sql);
+
         $stmt->execute([
             ':user_id' => $userId
         ]);
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
-
 }

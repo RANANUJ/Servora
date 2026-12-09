@@ -267,6 +267,9 @@ $bookingTime = !empty($booking['booking_time'])
 
                         <p>
                             <?= $escape($booking['city'] ?? '') ?>
+                            <?php if (!empty($booking['state'])): ?>
+                                , <?= $escape($booking['state']) ?>
+                            <?php endif; ?>
                             <?php if (!empty($booking['pincode'])): ?>
                                 - <?= $escape($booking['pincode']) ?>
                             <?php endif; ?>

@@ -3,7 +3,7 @@
 
 class Booking extends Model
 {
-    // Create a booking and notify the selected provider
+    // Create a booking and notify the selected provider.
     public function createBooking($data)
     {
         try {
@@ -22,6 +22,7 @@ class Booking extends Model
                         booking_date,
                         booking_time,
                         service_address,
+                        state,
                         city,
                         pincode,
                         customer_message,
@@ -37,6 +38,7 @@ class Booking extends Model
                         :booking_date,
                         :booking_time,
                         :service_address,
+                        :state,
                         :city,
                         :pincode,
                         :customer_message,
@@ -54,6 +56,7 @@ class Booking extends Model
                 ':booking_date' => $data['booking_date'],
                 ':booking_time' => $data['booking_time'],
                 ':service_address' => $data['service_address'],
+                ':state' => $data['state'],
                 ':city' => $data['city'],
                 ':pincode' => $data['pincode'],
                 ':customer_message' => $data['customer_message'],
@@ -62,7 +65,7 @@ class Booking extends Model
 
             $bookingId = (int) $this->db->lastInsertId();
 
-            // Notify provider
+            // Notify provider.
             $notificationSql = "INSERT INTO notifications
                                 (
                                     user_id,
@@ -111,8 +114,7 @@ class Booking extends Model
         }
     }
 
-
-    // Get all bookings belonging to a particular customer
+    // Get all bookings belonging to a particular customer.
     public function getBookingsByCustomer($customerId)
     {
         $sql = "SELECT
@@ -138,8 +140,59 @@ class Booking extends Model
         return $stmt->fetchAll();
     }
 
+    // Get one page of bookings for the customer bookings screen.
+    public function getBookingsByCustomerPaginated(
+        $customerId,
+        $limit = 10,
+        $offset = 0
+    ) {
+        $limit = max(1, min((int) $limit, 50));
+        $offset = max(0, (int) $offset);
 
-    // Find a booking belonging to a particular customer
+        $sql = "SELECT
+                    bookings.*,
+                    services.title AS service_title,
+                    services.service_image,
+                    provider_profiles.business_name,
+                    provider_profiles.city AS provider_city,
+                    provider_user.name AS provider_name
+                FROM bookings
+                INNER JOIN services
+                    ON bookings.service_id = services.id
+                INNER JOIN provider_profiles
+                    ON bookings.provider_id = provider_profiles.id
+                INNER JOIN users AS provider_user
+                    ON provider_profiles.user_id = provider_user.id
+                WHERE bookings.customer_id = :customer_id
+                ORDER BY bookings.created_at DESC
+                LIMIT {$limit} OFFSET {$offset}";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':customer_id' => $customerId
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Count all bookings belonging to a customer.
+    public function countBookingsByCustomer($customerId)
+    {
+        $sql = "SELECT COUNT(*)
+                FROM bookings
+                WHERE customer_id = :customer_id";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':customer_id' => $customerId
+        ]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    // Find a booking belonging to a particular customer.
     public function findForCustomer($bookingNumber, $customerId)
     {
         $sql = "SELECT
@@ -170,9 +223,7 @@ class Booking extends Model
         return $stmt->fetch();
     }
 
-
-    // Get all bookings received by a particular provider
-    // Used by the complete Bookings page
+    // Get all bookings received by a particular provider.
     public function getBookingsByProvider($providerId)
     {
         $sql = "SELECT
@@ -196,8 +247,7 @@ class Booking extends Model
         return $stmt->fetchAll();
     }
 
-
-    // Get booking statistics for the provider dashboard
+    // Get booking statistics for the provider dashboard.
     public function getProviderDashboardStats($providerId)
     {
         $sql = "SELECT
@@ -258,8 +308,7 @@ class Booking extends Model
         return $stats;
     }
 
-
-    // Get only recent bookings for the provider dashboard
+    // Get only recent bookings for the provider dashboard.
     public function getRecentBookingsByProvider($providerId, $limit = 5)
     {
         $limit = max(1, min((int) $limit, 10));
@@ -286,8 +335,7 @@ class Booking extends Model
         return $stmt->fetchAll();
     }
 
-
-    // Find one booking belonging to a particular provider
+    // Find one booking belonging to a particular provider.
     public function findForProvider($bookingId, $providerId)
     {
         $sql = "SELECT
@@ -316,8 +364,7 @@ class Booking extends Model
         return $stmt->fetch();
     }
 
-
-    // Update booking status and notify the customer
+    // Update booking status and notify the customer.
     public function updateStatus($bookingId, $providerId, $newStatus)
     {
         $allowedTransitions = [
@@ -346,7 +393,6 @@ class Booking extends Model
         try {
             $this->db->beginTransaction();
 
-            // Lock the booking while checking its current status
             $sql = "SELECT
                         id,
                         customer_id,
@@ -378,7 +424,6 @@ class Booking extends Model
                 return false;
             }
 
-            // Update the booking
             $updateSql = "UPDATE bookings
                           SET status = :new_status,
                               updated_at = CURRENT_TIMESTAMP
@@ -400,7 +445,6 @@ class Booking extends Model
                 return false;
             }
 
-            // Notify the customer
             $notificationSql = "INSERT INTO notifications
                                 (
                                     user_id,
@@ -443,8 +487,7 @@ class Booking extends Model
         }
     }
 
-
-    // Check whether a provider has bookings that are not finished
+    // Check whether a provider has bookings that are not finished.
     public function hasActiveBookings($providerId)
     {
         $sql = "SELECT id

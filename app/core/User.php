@@ -3,7 +3,7 @@
 
 class User extends Model
 {
-    // Find a user using their email address
+    // Find a user using their email address.
     public function findByEmail($email)
     {
         $sql = "SELECT * FROM users
@@ -11,6 +11,7 @@ class User extends Model
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
+
         $stmt->execute([
             ':email' => $email
         ]);
@@ -18,7 +19,8 @@ class User extends Model
         return $stmt->fetch();
     }
 
-    // Find a user using their ID
+
+    // Find a user using their ID.
     public function findById($id)
     {
         $sql = "SELECT * FROM users
@@ -26,6 +28,7 @@ class User extends Model
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
+
         $stmt->execute([
             ':id' => $id
         ]);
@@ -33,9 +36,8 @@ class User extends Model
         return $stmt->fetch();
     }
 
-    // Create a new customer account
-   
-    // Create a new user account
+
+    // Create a new user account.
     public function create(
         $name,
         $email,
@@ -43,22 +45,18 @@ class User extends Model
         $password,
         $role = 'customer'
     ) {
-
         // Public registration may create only customer or provider accounts.
-        // Admin accounts must never be created through public registration.
         if (!in_array($role, ['customer', 'provider'], true)) {
             throw new InvalidArgumentException(
                 'Invalid account type selected.'
             );
         }
 
-        // Hash the password before storing it in the database.
         $hashedPassword = password_hash(
             $password,
             PASSWORD_DEFAULT
         );
 
-        // Insert the new user account.
         $sql = "
             INSERT INTO users (
                 name,
@@ -92,11 +90,11 @@ class User extends Model
             ':role' => $role
         ]);
 
-        // Return the ID of the newly created user.
         return (int) $this->db->lastInsertId();
     }
 
-    // Check whether another user already uses this email
+
+    // Check whether another user already uses this email.
     public function emailExistsForOtherUser($email, $userId)
     {
         $sql = "SELECT id FROM users
@@ -114,7 +112,8 @@ class User extends Model
         return (bool) $stmt->fetch();
     }
 
-    // Check whether another user already uses this phone number
+
+    // Check whether another user already uses this phone number.
     public function phoneExistsForOtherUser($phone, $userId)
     {
         $sql = "SELECT id FROM users
@@ -132,7 +131,8 @@ class User extends Model
         return (bool) $stmt->fetch();
     }
 
-    // Update customer profile information
+
+    // Update customer profile information.
     public function updateProfile($userId, $name, $email, $phone)
     {
         $sql = "UPDATE users
@@ -151,6 +151,7 @@ class User extends Model
         ]);
     }
 
+
     // Save the customer's default service address for future bookings.
     public function updateServiceAddress($userId, $address, $city, $pincode)
     {
@@ -161,6 +162,7 @@ class User extends Model
                 WHERE id = :user_id";
 
         $stmt = $this->db->prepare($sql);
+
         return $stmt->execute([
             ':service_address' => $address,
             ':service_city' => $city,
@@ -169,7 +171,8 @@ class User extends Model
         ]);
     }
 
-    // Save the uploaded profile photo path
+
+    // Save the uploaded profile photo path.
     public function updateProfileImage($userId, $imagePath)
     {
         $sql = "UPDATE users
@@ -185,6 +188,30 @@ class User extends Model
     }
 
 
+    // Clear the saved profile photo path.
+    // Returns true when the database query executes successfully,
+    // even if the profile image was already empty.
+    public function clearProfileImage($userId)
+    {
+        $sql = "UPDATE users
+                SET profile_image = NULL
+                WHERE id = :user_id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':user_id' => $userId
+        ]);
+    }
+
+
+    // Keep the previous method name working for existing code.
+    public function removeProfileImage($userId)
+    {
+        return $this->clearProfileImage($userId);
+    }
+
+
     // Save a newly hashed password for an existing user.
     public function updatePassword($userId, $newPassword)
     {
@@ -196,9 +223,11 @@ class User extends Model
         $stmt = $this->db->prepare($sql);
 
         return $stmt->execute([
-            ':password' => password_hash($newPassword, PASSWORD_DEFAULT),
+            ':password' => password_hash(
+                $newPassword,
+                PASSWORD_DEFAULT
+            ),
             ':user_id' => $userId
         ]);
     }
-
 }

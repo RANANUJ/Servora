@@ -52,25 +52,30 @@ if (!empty($service['provider_image'])) {
     );
 }
 
-// Retrieve booking error message, if available
 $bookingError = $_SESSION['booking_error'] ?? null;
-
-// Remove the message so it appears only once
 unset($_SESSION['booking_error']);
 
-// Reviews and rating summary
 $reviews = $reviews ?? [];
 $ratingSummary = $ratingSummary ?? [];
 
 $averageRating = $ratingSummary['average_rating'] ?? null;
 $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
 
+$bookingTimezone = new DateTimeZone('Asia/Kolkata');
+$bookingNow = new DateTimeImmutable('now', $bookingTimezone);
+$minimumBookingDate = $bookingNow->format('Y-m-d');
+$minimumBookingTime = $bookingNow->format('H:i');
+
 ?>
+
+<?php if (!empty($isCustomerWorkspace)): ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+<?php endif; ?>
 
 <style>
 .service-details-section {
-    background: #F6F8FC;
-    padding: 55px 0;
+    background: #F4F2EE;
+    padding: 42px 0;
     min-height: 75vh;
 }
 
@@ -83,9 +88,9 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
 .booking-form-card,
 .service-reviews-card {
     background: #FFFFFF;
-    border: 1px solid #E8EDF5;
+    border: 1px solid #E8E3DC;
     border-radius: 16px;
-    box-shadow: 0 10px 35px rgba(23, 36, 58, 0.05);
+    box-shadow: 0 12px 32px rgba(14, 26, 48, 0.055);
 }
 
 .service-details-image {
@@ -112,8 +117,8 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
 
 .service-category-tag {
     display: inline-block;
-    background: #EEF3FF;
-    color: #2457D6;
+    background: #FFF0EF;
+    color: #B90F13;
     padding: 7px 12px;
     border-radius: 6px;
     font-size: 12px;
@@ -128,7 +133,7 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
 }
 
 .service-details-price {
-    color: #2457D6;
+    color: #D21216;
     font-size: 25px;
     font-weight: 800;
 }
@@ -163,8 +168,8 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
     width: 65px;
     height: 65px;
     border-radius: 50%;
-    background: #EEF3FF;
-    color: #2457D6;
+    background: #FFF0EF;
+    color: #B90F13;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -200,16 +205,117 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
     margin-bottom: 7px;
 }
 
-.booking-form-card .form-control {
-    min-height: 45px;
-    border: 1px solid #E2E8F0;
-    border-radius: 8px;
-    font-size: 14px;
+.booking-form-card .form-control,
+.booking-form-card .form-select {
+    min-height: 46px;
+    border: 1px solid #DED9D1;
+    border-radius: 9px;
+    background-color: #FFFFFF;
+    color: #0E1A30;
+    font-size: 13px;
+    box-shadow: none;
 }
 
-.booking-form-card .form-control:focus {
-    border-color: #2457D6;
-    box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.10);
+.booking-form-card textarea.form-control {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.booking-form-card .form-control:focus,
+.booking-form-card .form-select:focus {
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .09);
+}
+
+.booking-form-card label {
+    display: block;
+    color: #26344B;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.booking-step-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #EEE9E2;
+    color: #0E1A30;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.booking-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 8px;
+    background: #FFF0EF;
+    color: #D21216;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.booking-field-help {
+    display: block;
+    margin-top: 6px;
+    color: #7B8493;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.booking-location-feedback {
+    min-height: 15px;
+    margin-top: 5px;
+    color: #B90F13;
+    font-size: 11px;
+}
+
+.booking-form-card .form-control[readonly] {
+    background: #F7F5F1;
+    color: #526078;
+    font-weight: 700;
+}
+
+.booking-form-card .select2-container {
+    width: 100% !important;
+}
+
+.booking-form-card .select2-container--default .select2-selection--single {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border: 1px solid #DED9D1;
+    border-radius: 9px;
+    background: #FFFFFF;
+}
+
+.booking-form-card .select2-selection__rendered {
+    padding-left: 13px !important;
+    padding-right: 34px !important;
+    color: #0E1A30;
+    font-size: 13px;
+    line-height: normal !important;
+}
+
+.booking-form-card .select2-selection__arrow {
+    height: 44px !important;
+    right: 8px !important;
+}
+
+.booking-form-card .select2-container--focus .select2-selection--single,
+.booking-form-card .select2-container--open .select2-selection--single {
+    border-color: #D21216;
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
+}
+
+.booking-form-card .select2-container--disabled .select2-selection--single {
+    background: #F4F2EE;
+    cursor: not-allowed;
 }
 
 .booking-submit-button {
@@ -217,26 +323,25 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
     padding: 13px;
     border: none;
     border-radius: 8px;
-    background: #2457D6;
+    background: #D21216;
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 700;
 }
 
 .booking-submit-button:hover {
-    background: #1744B5;
+    background: #B90F13;
 }
 
 .booking-info {
-    background: #F0F5FF;
-    color: #45618E;
+    background: #F7F4EE;
+    color: #526078;
     padding: 13px;
     border-radius: 8px;
     font-size: 12px;
     line-height: 1.6;
 }
 
-/* Booking error message */
 .booking-error-message {
     background: #FFF1F0;
     border: 1px solid #FECACA;
@@ -252,7 +357,6 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
     margin-right: 7px;
 }
 
-/* CUSTOMER REVIEWS */
 .service-reviews-card {
     padding: 25px;
 }
@@ -364,6 +468,10 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
     margin-bottom: 0;
 }
 
+@media (max-width: 991px) {
+    .booking-form-card { position: static; }
+}
+
 @media (max-width: 767px) {
     .service-details-section {
         padding: 30px 0;
@@ -389,49 +497,44 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
         padding: 20px;
     }
 }
+
+.service-details-section .text-primary {
+    color: #D21216 !important;
+}
+
+.review-summary {
+    background: #F7F4EE;
+    border-color: #E8E3DC;
+}
 </style>
 
-
 <section class="service-details-section">
-
     <div class="container service-details-container">
 
         <div class="mb-4">
-
-            <a
-                href="javascript:history.back()"
-                class="text-decoration-none text-primary fw-semibold"
-            >
+            <a href="javascript:history.back()"
+               class="text-decoration-none text-primary fw-semibold">
                 <i class="bi bi-arrow-left me-2"></i>
                 Back to Services
             </a>
-
         </div>
-
 
         <div class="row g-4">
 
-            <!-- LEFT: SERVICE INFORMATION -->
             <div class="col-lg-7">
-
                 <div class="service-main-card overflow-hidden">
 
                     <?php if ($serviceImage !== ''): ?>
-
                         <img
                             src="<?= htmlspecialchars($serviceImage, ENT_QUOTES, 'UTF-8') ?>"
                             class="service-details-image"
                             alt="<?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>"
                         >
-
                     <?php else: ?>
-
                         <div class="service-image-placeholder">
                             <i class="bi bi-tools"></i>
                         </div>
-
                     <?php endif; ?>
-
 
                     <div class="service-details-content">
 
@@ -441,19 +544,13 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                             <?= htmlspecialchars($service['subcategory_name'], ENT_QUOTES, 'UTF-8') ?>
                         </span>
 
-
                         <h1 class="service-details-title">
                             <?= htmlspecialchars($service['title'], ENT_QUOTES, 'UTF-8') ?>
                         </h1>
 
-
-                        <!-- SERVICE RATING SUMMARY -->
                         <div class="mb-3">
-
                             <?php if ($reviewCount > 0 && $averageRating !== null): ?>
-
                                 <div class="d-flex align-items-center flex-wrap gap-2">
-
                                     <span class="review-stars">
                                         <?php
                                         $roundedRating = (int) round((float) $averageRating);
@@ -471,72 +568,50 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                                         (<?= $reviewCount ?>
                                         <?= $reviewCount === 1 ? 'review' : 'reviews' ?>)
                                     </span>
-
                                 </div>
-
                             <?php else: ?>
-
                                 <span class="text-muted small">
                                     <i class="bi bi-star me-1"></i>
                                     No reviews yet
                                 </span>
-
                             <?php endif; ?>
-
                         </div>
-
 
                         <div class="service-details-price mb-4">
                             <?= htmlspecialchars($priceLabel, ENT_QUOTES, 'UTF-8') ?>
                         </div>
 
-
                         <hr class="my-4">
 
-
-                        <h5 class="fw-bold mb-3">
-                            About This Service
-                        </h5>
+                        <h5 class="fw-bold mb-3">About This Service</h5>
 
                         <p class="service-description mb-0">
                             <?= htmlspecialchars($service['description'], ENT_QUOTES, 'UTF-8') ?>
                         </p>
 
                     </div>
-
                 </div>
 
-
-                <!-- PROVIDER INFORMATION -->
                 <div class="service-provider-card mt-4">
-
                     <h3>
                         <i class="bi bi-person-badge me-2 text-primary"></i>
                         About the Service Provider
                     </h3>
 
-
                     <div class="provider-profile">
-
                         <?php if ($providerImage !== ''): ?>
-
                             <img
                                 src="<?= htmlspecialchars($providerImage, ENT_QUOTES, 'UTF-8') ?>"
                                 class="provider-profile-image"
                                 alt="Provider profile"
                             >
-
                         <?php else: ?>
-
                             <div class="provider-profile-placeholder">
                                 <i class="bi bi-person-fill"></i>
                             </div>
-
                         <?php endif; ?>
 
-
                         <div>
-
                             <div class="provider-name">
                                 <?= htmlspecialchars($service['business_name'], ENT_QUOTES, 'UTF-8') ?>
                             </div>
@@ -544,25 +619,17 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                             <div class="provider-detail mb-0">
                                 <?= htmlspecialchars($service['provider_name'], ENT_QUOTES, 'UTF-8') ?>
                             </div>
-
                         </div>
-
                     </div>
 
-
                     <?php if (!empty($service['provider_description'])): ?>
-
                         <p class="provider-detail">
                             <?= nl2br(htmlspecialchars($service['provider_description'], ENT_QUOTES, 'UTF-8')) ?>
                         </p>
-
                     <?php endif; ?>
 
-
                     <div class="provider-detail">
-
                         <i class="bi bi-geo-alt-fill text-primary me-2"></i>
-
                         <?= htmlspecialchars($service['provider_address'] ?? '', ENT_QUOTES, 'UTF-8') ?>
 
                         <?php if (!empty($service['provider_city'])): ?>
@@ -576,72 +643,44 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                         <?php if (!empty($service['provider_pincode'])): ?>
                             - <?= htmlspecialchars($service['provider_pincode'], ENT_QUOTES, 'UTF-8') ?>
                         <?php endif; ?>
-
                     </div>
-
                 </div>
 
-
-                <!-- CUSTOMER REVIEWS -->
                 <div class="service-reviews-card mt-4">
-
                     <h3 class="service-reviews-heading">
                         <i class="bi bi-chat-square-text me-2 text-primary"></i>
                         Customer Reviews
                     </h3>
 
-
-                    <!-- RATING SUMMARY -->
                     <?php if ($reviewCount > 0 && $averageRating !== null): ?>
-
                         <div class="review-summary">
-
                             <div class="review-average">
                                 <?= number_format((float) $averageRating, 1) ?>
                                 <span class="fs-6 text-muted">/ 5</span>
                             </div>
 
                             <div class="review-stars mt-2">
-
-                                <?php
-                                for ($i = 1; $i <= 5; $i++):
-                                ?>
+                                <?php for ($i = 1; $i <= 5; $i++): ?>
                                     <i class="bi <?= $i <= (int) round((float) $averageRating) ? 'bi-star-fill' : 'bi-star' ?>"></i>
                                 <?php endfor; ?>
-
                             </div>
 
                             <div class="review-total">
                                 Based on <?= $reviewCount ?>
                                 <?= $reviewCount === 1 ? 'customer review' : 'customer reviews' ?>
                             </div>
-
                         </div>
 
-
-                        <!-- INDIVIDUAL REVIEWS -->
                         <?php foreach ($reviews as $review): ?>
-
                             <div class="customer-review-item">
-
                                 <div class="customer-review-header">
-
                                     <div class="customer-review-name">
-
                                         <i class="bi bi-person-circle me-2 text-primary"></i>
-
-                                        <?= htmlspecialchars(
-                                            $review['customer_name'],
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ) ?>
-
+                                        <?= htmlspecialchars($review['customer_name'], ENT_QUOTES, 'UTF-8') ?>
                                     </div>
 
                                     <div class="customer-review-date">
-
                                         <i class="bi bi-calendar3 me-1"></i>
-
                                         <?php
                                         $reviewDate = !empty($review['created_at'])
                                             ? strtotime($review['created_at'])
@@ -651,258 +690,657 @@ $reviewCount = (int) ($ratingSummary['review_count'] ?? 0);
                                             ? date('d M Y', $reviewDate)
                                             : 'Date unavailable';
                                         ?>
-
                                     </div>
-
                                 </div>
 
-
-                                <!-- CUSTOMER STAR RATING -->
                                 <div class="customer-review-rating">
-
                                     <?php
                                     $customerRating = (int) $review['rating'];
-
                                     for ($i = 1; $i <= 5; $i++):
                                     ?>
-
                                         <i class="bi <?= $i <= $customerRating ? 'bi-star-fill' : 'bi-star' ?>"></i>
-
                                     <?php endfor; ?>
-
                                 </div>
 
-
-                                <!-- CUSTOMER COMMENT -->
                                 <p class="customer-review-comment">
-                                    <?= nl2br(htmlspecialchars(
-                                        $review['comment'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    )) ?>
+                                    <?= nl2br(htmlspecialchars($review['comment'], ENT_QUOTES, 'UTF-8')) ?>
                                 </p>
-
                             </div>
-
                         <?php endforeach; ?>
 
-
                     <?php else: ?>
-
-                        <!-- EMPTY REVIEWS STATE -->
                         <div class="no-reviews-message">
-
                             <i class="bi bi-star"></i>
-
                             <h5>Be the First to Review!</h5>
-
                             <p>
                                 No customers have reviewed this service yet.
                                 Complete a booking and share your experience.
                             </p>
-
                         </div>
-
                     <?php endif; ?>
-
                 </div>
-
             </div>
 
-
-            <!-- RIGHT: BOOKING FORM -->
             <div class="col-lg-5">
-
                 <div class="booking-form-card">
 
                     <h3>
-                        <i class="bi bi-calendar-check me-2 text-primary"></i>
+                        <i class="bi bi-calendar-check me-2" style="color:#D21216"></i>
                         Book This Service
                     </h3>
-
 
                     <p class="text-muted small mb-4">
                         Choose your preferred date and time and tell the
                         provider where you need the service.
                     </p>
 
-
                     <?php if (!empty($bookingError)): ?>
-
                         <div class="booking-error-message" role="alert">
-
                             <i class="bi bi-exclamation-circle-fill"></i>
-
-                            <?= htmlspecialchars(
-                                $bookingError,
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-
+                            <?= htmlspecialchars($bookingError, ENT_QUOTES, 'UTF-8') ?>
                         </div>
-
                     <?php endif; ?>
-
 
                     <form
                         action="<?= APP_URL ?>/booking/store"
                         method="POST"
+                        id="customerBookingForm"
+                        data-today="<?= htmlspecialchars($minimumBookingDate, ENT_QUOTES, 'UTF-8') ?>"
+                        data-current-time="<?= htmlspecialchars($minimumBookingTime, ENT_QUOTES, 'UTF-8') ?>"
+                        novalidate
                     >
 
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
-                        >
+                        <input type="hidden" name="csrf_token"
+                               value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
-                        <input
-                            type="hidden"
-                            name="service_id"
-                            value="<?= (int) $service['id'] ?>"
-                        >
+                        <input type="hidden" name="service_id"
+                               value="<?= (int) $service['id'] ?>">
 
-
-                        <div class="mb-3">
-
-                            <label for="booking_date">
-                                Preferred Date *
-                            </label>
-
-                            <input
-                                type="date"
-                                name="booking_date"
-                                id="booking_date"
-                                class="form-control"
-                                min="<?= date('Y-m-d') ?>"
-                                required
-                            >
-
+                        <div class="booking-step-heading">
+                            <span class="booking-step-number">01</span>
+                            Appointment schedule
                         </div>
 
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="booking_date">Preferred Date *</label>
+                                <input
+                                    type="date"
+                                    name="booking_date"
+                                    id="booking_date"
+                                    class="form-control"
+                                    min="<?= htmlspecialchars($minimumBookingDate, ENT_QUOTES, 'UTF-8') ?>"
+                                    required
+                                >
+                            </div>
 
-                        <div class="mb-3">
-
-                            <label for="booking_time">
-                                Preferred Time *
-                            </label>
-
-                            <input
-                                type="time"
-                                name="booking_time"
-                                id="booking_time"
-                                class="form-control"
-                                required
-                            >
-
+                            <div class="col-md-6">
+                                <label for="booking_time">Preferred Time *</label>
+                                <input
+                                    type="time"
+                                    name="booking_time"
+                                    id="booking_time"
+                                    class="form-control"
+                                    required
+                                >
+                                <small class="booking-field-help" id="bookingTimeHelp">
+                                    Choose a future time for your appointment.
+                                </small>
+                            </div>
                         </div>
 
+                        <div class="booking-step-heading">
+                            <span class="booking-step-number">02</span>
+                            Service location
+                        </div>
 
                         <div class="mb-3">
-
-                            <label for="service_address">
-                                Service Address *
-                            </label>
-
+                            <label for="service_address">Complete Service Address *</label>
                             <textarea
                                 name="service_address"
                                 id="service_address"
                                 class="form-control"
                                 rows="3"
-                                placeholder="Enter the complete address where you need the service"
+                                maxlength="5000"
+                                placeholder="House / flat number, street, landmark and locality"
                                 required
                             ><?= htmlspecialchars($workspaceUser['service_address'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-
                         </div>
-
 
                         <div class="mb-3">
-
-                            <label for="city">
-                                City *
-                            </label>
-
-                            <input
-                                type="text"
-                                name="city"
-                                id="city"
-                                class="form-control"
-                                maxlength="100"
-                                placeholder="Enter your city"
-                                value="<?= htmlspecialchars($workspaceUser['service_city'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            <label for="bookingStateSelect">State *</label>
+                            <select
+                                id="bookingStateSelect"
+                                name="state_id"
+                                class="form-select booking-location-select"
                                 required
                             >
-
+                                <option value="">Loading states...</option>
+                            </select>
+                            <div class="booking-location-feedback"
+                                 id="bookingStateFeedback" aria-live="polite"></div>
                         </div>
-
 
                         <div class="mb-3">
-
-                            <label for="pincode">
-                                Pincode *
-                            </label>
-
-                            <input
-                                type="text"
-                                name="pincode"
-                                id="pincode"
-                                class="form-control"
-                                maxlength="10"
-                                placeholder="Enter your pincode"
-                                value="<?= htmlspecialchars($workspaceUser['service_pincode'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            <label for="bookingDistrictSelect">District *</label>
+                            <select
+                                id="bookingDistrictSelect"
+                                name="district_id"
+                                class="form-select booking-location-select"
                                 required
+                                disabled
                             >
-
+                                <option value="">Select a state first</option>
+                            </select>
+                            <div class="booking-location-feedback"
+                                 id="bookingDistrictFeedback" aria-live="polite"></div>
                         </div>
 
+                        <div class="mb-3">
+                            <label for="bookingPostOfficeSelect">City / Area / Post Office *</label>
+                            <select
+                                id="bookingPostOfficeSelect"
+                                name="post_office_id"
+                                class="form-select booking-location-select"
+                                required
+                                disabled
+                            >
+                                <option value="">Select a district first</option>
+                            </select>
+                            <small class="booking-field-help">
+                                Search and select your locality. The PIN code will be filled automatically.
+                            </small>
+                            <div class="booking-location-feedback"
+                                 id="bookingAreaFeedback" aria-live="polite"></div>
+                        </div>
 
-                        <div class="mb-4">
+                        <input type="hidden" name="state" id="bookingStateValue">
+                        <input type="hidden" name="city" id="bookingCityValue">
+                        <input type="hidden" name="pincode" id="bookingPincodeValue">
 
-                            <label for="customer_message">
-                                Additional Message
-                            </label>
+                        <div class="mb-3">
+                            <label for="bookingPincodeDisplay">PIN Code *</label>
+                            <input
+                                type="text"
+                                id="bookingPincodeDisplay"
+                                class="form-control"
+                                placeholder="Automatically filled after selecting your area"
+                                maxlength="6"
+                                readonly
+                                required
+                            >
+                        </div>
 
+                        <div class="booking-step-heading">
+                            <span class="booking-step-number">03</span>
+                            Additional information
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="customer_message">Message to the Provider</label>
                             <textarea
                                 name="customer_message"
                                 id="customer_message"
                                 class="form-control"
                                 rows="3"
-                                placeholder="Describe your requirements (optional)"
+                                maxlength="2000"
+                                placeholder="Share any specific requirements (optional)"
                             ></textarea>
-
                         </div>
-
 
                         <div class="booking-info mb-3">
-
-                            <i class="bi bi-info-circle me-2"></i>
-
-                            Your selected date and time will be shared
-                            with the service provider. Your request will
-                            initially be marked as Pending.
-
+                            <i class="bi bi-shield-check me-2"></i>
+                            Your request will be sent to the provider for confirmation.
+                            No appointment is confirmed until the provider accepts it.
                         </div>
 
-
-                        <button
-                            type="submit"
-                            class="booking-submit-button"
-                        >
+                        <button type="submit"
+                                class="booking-submit-button"
+                                id="bookingSubmitButton">
                             Send Booking Request
                             <i class="bi bi-arrow-right ms-2"></i>
                         </button>
-
                     </form>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
+<?php if (!empty($isCustomerWorkspace)): ?>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<?php endif; ?>
+
+<script>
+(function () {
+    const form = document.getElementById('customerBookingForm');
+    if (!form) return;
+
+    const appUrl = <?= json_encode(APP_URL) ?>;
+    const stateSelect = document.getElementById('bookingStateSelect');
+    const districtSelect = document.getElementById('bookingDistrictSelect');
+    const officeSelect = document.getElementById('bookingPostOfficeSelect');
+    const stateValue = document.getElementById('bookingStateValue');
+    const cityValue = document.getElementById('bookingCityValue');
+    const pincodeValue = document.getElementById('bookingPincodeValue');
+    const pincodeDisplay = document.getElementById('bookingPincodeDisplay');
+    const dateInput = document.getElementById('booking_date');
+    const timeInput = document.getElementById('booking_time');
+    const submitButton = document.getElementById('bookingSubmitButton');
+
+    const today = form.dataset.today;
+    const currentTime = form.dataset.currentTime;
+    dateInput.min = today;
+
+    function setFeedback(id, message, success) {
+        const element = document.getElementById(id);
+        if (!element) return;
+
+        element.textContent = message || '';
+        element.style.color = success ? '#28734A' : '#B90F13';
+    }
+
+    function refreshSelect(select) {
+        if (
+            window.jQuery &&
+            jQuery.fn.select2 &&
+            jQuery(select).hasClass('select2-hidden-accessible')
+        ) {
+            jQuery(select).trigger('change.select2');
+        }
+    }
+
+    function resetSelect(select, placeholder) {
+        select.innerHTML = '';
+
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = placeholder;
+
+        select.appendChild(option);
+        select.value = '';
+
+        refreshSelect(select);
+    }
+
+    function populateSelect(select, rows, placeholder, labelBuilder) {
+        resetSelect(select, placeholder);
+
+        rows.forEach(function (row) {
+            const option = document.createElement('option');
+
+            option.value = row.id;
+            option.textContent = labelBuilder(row);
+            option.dataset.name = row.name || '';
+
+            if (row.pincode) {
+                option.dataset.pincode = row.pincode;
+            }
+
+            select.appendChild(option);
+        });
+
+        refreshSelect(select);
+    }
+
+    async function fetchLocations(url) {
+        const response = await fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || 'Unable to load location information.'
+            );
+        }
+
+        return result.data || [];
+    }
+
+    function clearResolvedLocation() {
+        stateValue.value = '';
+        cityValue.value = '';
+        pincodeValue.value = '';
+        pincodeDisplay.value = '';
+    }
+
+    async function loadStates() {
+        try {
+            resetSelect(stateSelect, 'Loading states...');
+
+            const rows = await fetchLocations(
+                appUrl + '/locations/states'
+            );
+
+            populateSelect(
+                stateSelect,
+                rows,
+                'Select State',
+                row => row.name
+            );
+
+            stateSelect.disabled = false;
+            refreshSelect(stateSelect);
+
+        } catch (error) {
+            console.error('Booking state loading error:', error);
+
+            resetSelect(
+                stateSelect,
+                'Unable to load states. Refresh the page.'
+            );
+
+            stateSelect.disabled = true;
+
+            setFeedback(
+                'bookingStateFeedback',
+                'Location list could not be loaded. Please refresh the page.',
+                false
+            );
+        }
+    }
+
+    async function loadDistricts() {
+        resetSelect(districtSelect, 'Loading districts...');
+        resetSelect(officeSelect, 'Select a district first');
+
+        districtSelect.disabled = true;
+        officeSelect.disabled = true;
+
+        clearResolvedLocation();
+
+        setFeedback('bookingDistrictFeedback', '', false);
+        setFeedback('bookingAreaFeedback', '', false);
+
+        if (!stateSelect.value) {
+            resetSelect(districtSelect, 'Select a state first');
+            return;
+        }
+
+        try {
+            const rows = await fetchLocations(
+                appUrl + '/locations/districts?state_id=' +
+                encodeURIComponent(stateSelect.value)
+            );
+
+            populateSelect(
+                districtSelect,
+                rows,
+                'Select District',
+                row => row.name
+            );
+
+            districtSelect.disabled = false;
+
+            stateValue.value =
+                stateSelect.selectedOptions[0]?.textContent.trim() || '';
+
+            refreshSelect(districtSelect);
+
+        } catch (error) {
+            console.error('Booking district loading error:', error);
+
+            resetSelect(districtSelect, 'Unable to load districts');
+
+            setFeedback(
+                'bookingStateFeedback',
+                'Unable to load districts for this state. Please select it again.',
+                false
+            );
+        }
+    }
+
+    async function loadPostOffices() {
+        resetSelect(
+            officeSelect,
+            'Loading areas and post offices...'
+        );
+
+        officeSelect.disabled = true;
+
+        cityValue.value = '';
+        pincodeValue.value = '';
+        pincodeDisplay.value = '';
+
+        setFeedback('bookingAreaFeedback', '', false);
+
+        if (!districtSelect.value) {
+            resetSelect(officeSelect, 'Select a district first');
+            return;
+        }
+
+        try {
+            const rows = await fetchLocations(
+                appUrl + '/locations/post-offices?district_id=' +
+                encodeURIComponent(districtSelect.value)
+            );
+
+            populateSelect(
+                officeSelect,
+                rows,
+                'Select City / Area / Post Office',
+                row => row.name + ' — ' + row.pincode
+            );
+
+            officeSelect.disabled = false;
+            refreshSelect(officeSelect);
+
+        } catch (error) {
+            console.error('Booking area loading error:', error);
+
+            resetSelect(officeSelect, 'Unable to load areas');
+
+            setFeedback(
+                'bookingDistrictFeedback',
+                'Unable to load areas for this district. Please select it again.',
+                false
+            );
+        }
+    }
+
+    function applySelectedLocation() {
+        const stateOption = stateSelect.selectedOptions[0];
+        const officeOption = officeSelect.selectedOptions[0];
+
+        stateValue.value =
+            stateSelect.value && stateOption
+                ? stateOption.textContent.trim()
+                : '';
+
+        cityValue.value =
+            officeSelect.value && officeOption
+                ? (officeOption.dataset.name || '')
+                : '';
+
+        pincodeValue.value =
+            officeSelect.value && officeOption
+                ? (officeOption.dataset.pincode || '')
+                : '';
+
+        pincodeDisplay.value = pincodeValue.value;
+
+        if (stateValue.value) {
+            setFeedback(
+                'bookingStateFeedback',
+                'State selected.',
+                true
+            );
+        }
+
+        if (districtSelect.value) {
+            setFeedback(
+                'bookingDistrictFeedback',
+                'District selected.',
+                true
+            );
+        }
+
+        if (cityValue.value && pincodeValue.value) {
+            setFeedback(
+                'bookingAreaFeedback',
+                'Area selected. PIN code filled automatically.',
+                true
+            );
+        }
+    }
+
+    function updateTimeMinimum() {
+        if (dateInput.value === today) {
+            timeInput.min = currentTime;
+
+            if (
+                timeInput.value &&
+                timeInput.value <= currentTime
+            ) {
+                timeInput.value = '';
+            }
+
+            document.getElementById('bookingTimeHelp').textContent =
+                'Only times later than the current time are available for today.';
+
+        } else {
+            timeInput.removeAttribute('min');
+
+            document.getElementById('bookingTimeHelp').textContent =
+                'Choose your preferred appointment time.';
+        }
+    }
+
+    dateInput.addEventListener('change', updateTimeMinimum);
+    dateInput.addEventListener('input', updateTimeMinimum);
+
+    updateTimeMinimum();
+
+    if (window.jQuery && jQuery.fn.select2) {
+        stateSelect.required = false;
+        districtSelect.required = false;
+        officeSelect.required = false;
+
+        jQuery('.booking-location-select').select2({
+            width: '100%',
+            minimumResultsForSearch: 0,
+            placeholder: 'Select an option',
+            allowClear: true,
+            language: {
+                noResults: () => 'No matching locations found.',
+                searching: () => 'Searching...'
+            }
+        });
+
+        jQuery(stateSelect).on('change', async function () {
+            await loadDistricts();
+            applySelectedLocation();
+        });
+
+        jQuery(districtSelect).on('change', async function () {
+            await loadPostOffices();
+            applySelectedLocation();
+        });
+
+        jQuery(officeSelect).on(
+            'change',
+            applySelectedLocation
+        );
+
+    } else {
+        stateSelect.addEventListener(
+            'change',
+            async function () {
+                await loadDistricts();
+                applySelectedLocation();
+            }
+        );
+
+        districtSelect.addEventListener(
+            'change',
+            async function () {
+                await loadPostOffices();
+                applySelectedLocation();
+            }
+        );
+
+        officeSelect.addEventListener(
+            'change',
+            applySelectedLocation
+        );
+    }
+
+    form.addEventListener('submit', function (event) {
+        updateTimeMinimum();
+
+        const selectedDate = dateInput.value;
+        const selectedTime = timeInput.value;
+
+        const validLocation =
+            stateSelect.value &&
+            districtSelect.value &&
+            officeSelect.value &&
+            stateValue.value &&
+            cityValue.value &&
+            pincodeValue.value;
+
+        if (!form.checkValidity() || !validLocation) {
+            event.preventDefault();
+            form.reportValidity();
+
+            if (!stateSelect.value) {
+                setFeedback(
+                    'bookingStateFeedback',
+                    'Please select a state.',
+                    false
+                );
+            } else if (!districtSelect.value) {
+                setFeedback(
+                    'bookingDistrictFeedback',
+                    'Please select a district.',
+                    false
+                );
+            } else if (!officeSelect.value) {
+                setFeedback(
+                    'bookingAreaFeedback',
+                    'Please select your city or area.',
+                    false
+                );
+            }
+
+            return;
+        }
+
+        if (
+            selectedDate < today ||
+            (selectedDate === today && selectedTime <= currentTime)
+        ) {
+            event.preventDefault();
+
+            alert(
+                'Please choose a future date and time. Past appointment times are not allowed.'
+            );
+
+            if (selectedDate === today) {
+                timeInput.focus();
+            } else {
+                dateInput.focus();
+            }
+
+            return;
+        }
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML =
+            'Sending Request... <span class="spinner-border spinner-border-sm ms-2" aria-hidden="true"></span>';
+    });
+
+    loadStates();
+})();
+</script>
 
 <?php if (!empty($isCustomerWorkspace)): ?>
     <?php include APP_ROOT . '/app/views/dashboard/_shell-end.php'; ?>

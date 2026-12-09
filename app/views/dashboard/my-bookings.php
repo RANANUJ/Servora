@@ -6,8 +6,11 @@ $bookings = $bookings ?? [];
 $activePage = 'bookings';
 $pageTitle = 'My Bookings';
 
-$totalBookings = count($bookings);
-$unreadNotifications = 0;
+$totalBookings = (int) ($totalBookings ?? count($bookings));
+$currentPage = max(1, (int) ($currentPage ?? 1));
+$totalPages = max(1, (int) ($totalPages ?? 1));
+
+$unreadNotifications = $unreadNotifications ?? 0;
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -16,12 +19,12 @@ if (empty($_SESSION['csrf_token'])) {
 function customerBookingStatusClass($status)
 {
     $map = [
-        'pending'    => 'pending',
-        'accepted'   => 'accepted',
-        'in_progress'=> 'progress',
-        'completed'  => 'completed',
-        'rejected'   => 'rejected',
-        'cancelled'  => 'cancelled'
+        'pending'     => 'pending',
+        'accepted'    => 'accepted',
+        'in_progress' => 'progress',
+        'completed'   => 'completed',
+        'rejected'    => 'rejected',
+        'cancelled'   => 'cancelled'
     ];
 
     return $map[strtolower((string) $status)] ?? 'pending';
@@ -50,13 +53,13 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
             <span class="customer-panel-kicker">BOOKING HISTORY</span>
 
             <h2>
-                <?= count($bookings) ?>
-                <?= count($bookings) === 1 ? 'booking' : 'bookings' ?>
+                <?= $totalBookings ?>
+                <?= $totalBookings === 1 ? 'booking' : 'bookings' ?>
             </h2>
         </div>
     </div>
 
-    <?php if ($bookings): ?>
+    <?php if (!empty($bookings)): ?>
 
         <div class="customer-booking-list customer-booking-list-page">
 
@@ -124,6 +127,52 @@ include APP_ROOT . '/app/views/dashboard/_shell-start.php';
             <?php endforeach; ?>
 
         </div>
+
+        <?php if ($totalPages > 1): ?>
+
+            <nav class="customer-pagination" aria-label="Booking pages">
+
+                <a
+                    class="customer-pagination-link <?= $currentPage <= 1 ? 'disabled' : '' ?>"
+                    href="<?= $currentPage > 1 ? APP_URL . '/dashboard/bookings?page=' . ($currentPage - 1) : '#' ?>"
+                    <?= $currentPage <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' ?>
+                >
+                    <i class="bi bi-chevron-left"></i>
+                    Previous
+                </a>
+
+                <div class="customer-pagination-pages">
+
+                    <?php for ($page = 1; $page <= $totalPages; $page++): ?>
+
+                        <a
+                            class="customer-pagination-number <?= $page === $currentPage ? 'active' : '' ?>"
+                            href="<?= APP_URL ?>/dashboard/bookings?page=<?= $page ?>"
+                            <?= $page === $currentPage ? 'aria-current="page"' : '' ?>
+                        >
+                            <?= $page ?>
+                        </a>
+
+                    <?php endfor; ?>
+
+                </div>
+
+                <a
+                    class="customer-pagination-link <?= $currentPage >= $totalPages ? 'disabled' : '' ?>"
+                    href="<?= $currentPage < $totalPages ? APP_URL . '/dashboard/bookings?page=' . ($currentPage + 1) : '#' ?>"
+                    <?= $currentPage >= $totalPages ? 'aria-disabled="true" tabindex="-1"' : '' ?>
+                >
+                    Next
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+            </nav>
+
+            <p class="customer-pagination-summary">
+                Showing page <?= $currentPage ?> of <?= $totalPages ?>
+            </p>
+
+        <?php endif; ?>
 
     <?php else: ?>
 

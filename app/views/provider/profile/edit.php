@@ -1,7 +1,5 @@
 
 <?php
-$activePage = 'profile';
-$pageTitle = 'Business Profile';
 
 require APP_ROOT . '/app/views/provider/layouts/header.php';
 
@@ -15,7 +13,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
 <div class="provider-page provider-profile-page">
 
     <div class="provider-page-heading">
-
         <div>
             <span class="provider-eyebrow">
                 <i class="bi bi-shop"></i>
@@ -33,7 +30,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
             <span></span>
             Provider Active
         </span>
-
     </div>
 
     <?php if (!empty($profileMessage)): ?>
@@ -58,6 +54,80 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
         </div>
     <?php endif; ?>
 
+    <!-- BUSINESS PROFILE PHOTO -->
+    <div class="provider-panel-card provider-business-photo-card mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+
+            <div class="provider-business-photo-large">
+                <?php if (!empty($provider['business_image'])): ?>
+                    <img
+                        src="<?= $escape(APP_URL . '/' . ltrim($provider['business_image'], '/')) ?>"
+                        alt="Business profile photo"
+                        id="businessProfilePhotoPreview"
+                    >
+                <?php else: ?>
+                    <span>
+                        <?= $escape(strtoupper(substr(trim($provider['business_name'] ?? 'B'), 0, 1))) ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <div class="flex-grow-1">
+                <span class="provider-section-label">BUSINESS BRANDING</span>
+
+                <h2 class="h5 mb-2">Business Profile Photo</h2>
+
+                <p class="text-muted mb-3">
+                    Add a clear photo or logo so customers can recognize your business.
+                </p>
+
+                <form method="POST"
+                      action="<?= APP_URL ?>/provider/profile/photo/upload"
+                      enctype="multipart/form-data"
+                      class="d-flex flex-wrap align-items-center gap-2">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="<?= $escape($csrfToken) ?>">
+
+                    <input type="file"
+                           name="business_image"
+                           id="businessProfilePhotoInput"
+                           class="form-control"
+                           accept="image/jpeg,image/png,image/webp"
+                           required
+                           style="max-width: 320px;">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-cloud-arrow-up me-2"></i>
+                        <?= !empty($provider['business_image']) ? 'Update Photo' : 'Upload Photo' ?>
+                    </button>
+                </form>
+
+                <small class="text-muted d-block mt-2">
+                    JPG, PNG or WebP. Maximum file size: 2 MB.
+                </small>
+
+                <?php if (!empty($provider['business_image'])): ?>
+                    <form method="POST"
+                          action="<?= APP_URL ?>/provider/profile/photo/delete"
+                          class="mt-3"
+                          onsubmit="return confirm('Are you sure you want to delete your business profile photo?');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="<?= $escape($csrfToken) ?>">
+
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash me-2"></i>
+                            Delete Photo
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-4 align-items-start">
 
         <div class="col-xl-8">
@@ -65,7 +135,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
             <div class="provider-panel-card">
 
                 <div class="provider-panel-heading">
-
                     <div>
                         <span class="provider-section-label">
                             BUSINESS INFORMATION
@@ -81,7 +150,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                     <div class="provider-panel-icon">
                         <i class="bi bi-pencil-square"></i>
                     </div>
-
                 </div>
 
                 <form method="POST"
@@ -94,7 +162,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                     <div class="row g-4">
 
                         <div class="col-12">
-
                             <label for="businessName" class="form-label">
                                 Business Name
                             </label>
@@ -107,11 +174,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                    maxlength="150"
                                    placeholder="Enter your business name"
                                    required>
-
                         </div>
 
                         <div class="col-12">
-
                             <label for="mainCategory" class="form-label">
                                 Main Business Category
                             </label>
@@ -126,14 +191,11 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                 </option>
 
                                 <?php foreach ($categories as $category): ?>
-
                                     <option
                                         value="<?= (int) $category['id'] ?>"
-                                        <?= (string) $selectedMainCategoryId === (string) $category['id'] ? 'selected' : '' ?>
-                                    >
+                                        <?= (string) $selectedMainCategoryId === (string) $category['id'] ? 'selected' : '' ?>>
                                         <?= $escape($category['name']) ?>
                                     </option>
-
                                 <?php endforeach; ?>
 
                             </select>
@@ -142,11 +204,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                 Select the main category that best describes your business.
                                 Individual services can have their own subcategories.
                             </small>
-
                         </div>
 
                         <div class="col-12">
-
                             <label for="description" class="form-label">
                                 Business Description
                             </label>
@@ -163,11 +223,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                             <small class="provider-field-help">
                                 Write at least 30 characters about your business.
                             </small>
-
                         </div>
 
                         <div class="col-12">
-
                             <label for="address" class="form-label">
                                 Business Address
                             </label>
@@ -179,11 +237,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                       maxlength="255"
                                       placeholder="Enter your full business address"
                                       required><?= $escape($provider['address'] ?? '') ?></textarea>
-
                         </div>
 
                         <div class="col-md-4">
-
                             <label for="city" class="form-label">
                                 City
                             </label>
@@ -195,11 +251,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                    maxlength="100"
                                    value="<?= $escape($provider['city'] ?? '') ?>"
                                    required>
-
                         </div>
 
                         <div class="col-md-4">
-
                             <label for="state" class="form-label">
                                 State
                             </label>
@@ -211,11 +265,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                    maxlength="100"
                                    value="<?= $escape($provider['state'] ?? '') ?>"
                                    required>
-
                         </div>
 
                         <div class="col-md-4">
-
                             <label for="pincode" class="form-label">
                                 Pincode
                             </label>
@@ -229,11 +281,9 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                    inputmode="numeric"
                                    value="<?= $escape($provider['pincode'] ?? '') ?>"
                                    required>
-
                         </div>
 
                         <div class="col-12">
-
                             <div class="provider-form-actions">
 
                                 <a href="<?= APP_URL ?>/provider/dashboard"
@@ -241,22 +291,18 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                                     Cancel
                                 </a>
 
-                                <button type="submit"
-                                        class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary">
                                     <i class="bi bi-check-circle me-2"></i>
                                     Save Changes
                                 </button>
 
                             </div>
-
                         </div>
 
                     </div>
-
                 </form>
 
             </div>
-
         </div>
 
         <div class="col-xl-4">
@@ -278,6 +324,7 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
 
                 <div class="provider-info-tip">
                     <i class="bi bi-lightbulb"></i>
+
                     <span>
                         Use a clear business name and a detailed description
                         to help customers understand what you offer.
@@ -291,9 +338,7 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                 </a>
 
             </div>
-
         </div>
-
     </div>
 
     <div class="provider-danger-card">
@@ -317,7 +362,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                     history will remain.
                 </p>
             </div>
-
         </div>
 
         <button type="button"
@@ -327,9 +371,7 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
 
             <i class="bi bi-person-x me-2"></i>
             Deactivate Provider Profile
-
         </button>
-
     </div>
 
 </div>
@@ -355,7 +397,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
             </div>
 
             <div class="modal-body">
-
                 <p>
                     Are you sure you want to deactivate your provider profile?
                 </p>
@@ -364,7 +405,6 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                     You will no longer be able to manage your provider business.
                     Your existing booking history will remain.
                 </p>
-
             </div>
 
             <div class="modal-footer">
@@ -382,19 +422,14 @@ $selectedMainCategoryId = $provider['category_id'] ?? '';
                            name="csrf_token"
                            value="<?= $escape($csrfToken) ?>">
 
-                    <button type="submit"
-                            class="btn btn-danger">
+                    <button type="submit" class="btn btn-danger">
                         Yes, Deactivate
                     </button>
-
                 </form>
 
             </div>
-
         </div>
-
     </div>
-
 </div>
 
 <?php require APP_ROOT . '/app/views/provider/layouts/footer.php'; ?>
