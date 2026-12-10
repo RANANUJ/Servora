@@ -1,0 +1,7 @@
+﻿# Composer dependencies
+/vendor/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
