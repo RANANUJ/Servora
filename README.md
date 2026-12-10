@@ -1,33 +1,58 @@
 # Servora — Local Service Marketplace
 
 <p align="center">
-  <strong>Discover trusted professionals. Book services. Get things done.</strong>
+  <strong>Your Everyday Tasks, Handled by Experts.</strong>
 </p>
 
 <p align="center">
-  A web-based local service marketplace that connects customers with service providers through a simple, convenient, and user-friendly platform.
+  Servora connects customers with local service professionals. Customers can discover services, book appointments, and manage bookings, while providers manage their businesses and service requests.
+</p>
+
+<p align="center">
+  <a href="https://servora-production-4c609487.up.railway.app/"><strong>Visit the Live Website</strong></a>
+  ·
+  <a href="https://github.com/RANANUJ/Servora">GitHub Repository</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/PHP-8.x-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
-  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/Railway-Hosting-0B0D0E?style=for-the-badge&logo=railway&logoColor=white" alt="Railway">
+  <img src="https://img.shields.io/badge/TiDB_Cloud-Database-00A4CC?style=for-the-badge" alt="TiDB Cloud">
   <img src="https://img.shields.io/badge/Bootstrap-5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap">
   <img src="https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
 </p>
 
 ---
 
+## Live Deployment
+
+Servora is deployed and publicly accessible.
+
+| Component | Service |
+|---|---|
+| Live website | https://servora-production-4c609487.up.railway.app/ |
+| Application hosting | Railway |
+| Production database | TiDB Cloud |
+| Source code | GitHub |
+
+**Deployment architecture:**
+
+- Railway hosts and runs the PHP application.
+- TiDB Cloud hosts the production database.
+- The PHP application connects to TiDB Cloud using its configured database connection.
+- GitHub stores the application source code.
+
+Do not commit database passwords, API keys, private connection strings, or other secrets to this repository. Store production credentials securely in Railway environment variables.
+
 ## About Servora
 
-**Servora** is a local service marketplace designed to make finding and booking professional services easier.
+Servora is a local service marketplace designed to make finding and booking professional services easier.
 
-Customers can explore available services, discover service providers, book appointments, manage their bookings, and share feedback after completing a service.
+Customers can explore service categories, view service details, book services, track booking progress, and submit reviews after completed work.
 
-Service providers can create business profiles, publish their services, manage customer bookings, and build their reputation through customer reviews.
+Service providers can apply to join the marketplace, create business profiles after approval, publish services, manage booking requests, and build their reputation through customer feedback.
 
-The platform also includes an administration panel for managing and monitoring marketplace activities.
-
-Servora aims to create a reliable connection between people who need services and professionals who provide them.
+The administration panel supports marketplace operations such as provider application review, category and service management, bookings, reviews, and contact enquiries.
 
 ## Key Features
 
@@ -35,221 +60,175 @@ Servora aims to create a reliable connection between people who need services an
 
 - Customer registration and secure login.
 - Browse service categories and available services.
-- Explore service details and provider information.
-- Book services with appointment details.
-- View and manage personal bookings.
+- View service details, pricing, and provider information.
+- Book services with appointment and address details.
+- View and manage bookings.
 - Track booking status.
-- Submit ratings and written reviews after completed bookings.
-- View previously submitted reviews.
-- Manage customer profile information.
-- Become a service provider using the existing customer account.
+- Submit ratings and written reviews for completed bookings.
+- Manage profile information and service address.
+- Receive account and booking notifications.
 
 ### Service Provider Panel
 
-- Create a business profile.
-- Manage business information.
-- Add services with descriptions, pricing, and images.
-- Browse and manage published service listings.
-- Receive customer booking requests.
-- View complete booking details.
+- Apply to become a service provider.
+- Submit business details for administrator review.
+- Manage a provider profile after approval.
+- Create, edit, and manage service listings.
+- Add service descriptions, pricing, and images.
+- Receive and review customer booking requests.
 - Accept or reject booking requests.
-- Update bookings as work progresses.
-- Mark bookings as completed.
-- View customer reviews and average ratings.
+- Update booking progress and completion status.
+- View customer reviews and ratings.
 
 ### Admin Panel
 
-The administration panel is intended to provide centralized marketplace management.
-
-Planned management areas include:
-
-- Customer and provider account management.
-- Service category management.
-- Service listing management.
-- Booking monitoring.
-- Review moderation.
-- Contact message management.
-- Marketplace activity overview.
-
-*Note: Features identified as planned should be considered future development until implemented.*
+- Review provider applications and record approval or rejection decisions.
+- Manage service categories and subcategories.
+- Manage service listings.
+- Monitor customer bookings.
+- Review marketplace feedback.
+- Manage contact messages.
+- Monitor marketplace activity and notifications.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Application structure |
-| CSS3 | Custom styling and responsive layouts |
-| Bootstrap 5 | Responsive UI components |
-| JavaScript | Frontend interactions |
-| PHP 8+ | Backend application logic |
-| MySQL | Relational database |
-| PDO | Secure database communication |
-| Apache | Local web server |
-| XAMPP | Local development environment |
-| Git & GitHub | Version control and source management |
+| PHP 8.x | Backend application logic |
+| TiDB Cloud | Hosted production database |
+| MySQL-compatible SQL | Relational database operations |
+| PDO | Database connectivity and prepared statements |
+| HTML5 and CSS3 | Page structure and styling |
+| Bootstrap 5 | Responsive interface components |
+| JavaScript and jQuery | Frontend interactions |
+| AJAX | Asynchronous browser requests |
+| Railway | Production application hosting |
+| Apache / XAMPP | Local development environment |
+| Git and GitHub | Source control and repository hosting |
 
 ## Application Architecture
 
-Servora follows a **Model-View-Controller (MVC)** architecture to keep the application organized and maintainable.
+Servora uses a PHP Model-View-Controller (MVC) structure.
 
 ```text
-User Request
-     |
-     v
-   Router
-     |
-     v
- Controller
-     |
-     v
-   Model
-     |
-     v
-  Database
-     |
-     v
- Controller
-     |
-     v
-    View
-     |
-     v
-  User Interface
+Browser Request
+      |
+      v
+public/index.php
+      |
+      v
+Application Bootstrap
+      |
+      v
+Router and Routes
+      |
+      v
+Controller
+      |
+      v
+Model
+      |
+      v
+PDO Database Connection
+      |
+      v
+TiDB Cloud (Production)
+      |
+      v
+Controller
+      |
+      v
+View
+      |
+      v
+Browser Response
 ```
 
 ### MVC Responsibilities
 
+- **Controllers:** Handle requests, validate input, apply application rules, and coordinate models and views.
 - **Models:** Handle database operations and application data.
-- **Views:** Display application pages and user interfaces.
-- **Controllers:** Process requests, validate input, enforce application rules, and coordinate models and views.
-- **Core:** Contains shared application functionality such as routing, controllers, sessions, and CSRF protection.
+- **Views:** Render pages and user interfaces.
+- **Core:** Provides shared functionality such as routing, bootstrapping, sessions, and CSRF protection.
+- **Routes:** Map application URLs to controller actions.
 
-## Project Structure
+## Main Project Structure
 
 ```text
 servora/
-│
 ├── app/
 │   ├── config/
-│   │   ├── app.php
-│   │   └── database.php
-│   │
 │   ├── controllers/
-│   │   ├── AuthController.php
-│   │   ├── BookingController.php
-│   │   ├── DashboardController.php
-│   │   ├── ProviderController.php
-│   │   └── ServiceController.php
-│   │
 │   ├── core/
-│   │   ├── bootstrap.php
-│   │   ├── Controller.php
-│   │   ├── Csrf.php
-│   │   └── Router.php
-│   │
 │   ├── middleware/
-│   │
 │   ├── models/
-│   │   ├── Booking.php
-│   │   ├── Category.php
-│   │   ├── Model.php
-│   │   ├── Provider.php
-│   │   ├── Review.php
-│   │   ├── Service.php
-│   │   └── User.php
-│   │
 │   └── views/
-│       ├── admin/
-│       ├── auth/
-│       ├── dashboard/
-│       ├── home/
-│       ├── layouts/
-│       ├── provider/
-│       └── services/
-│
 ├── public/
 │   ├── assets/
 │   │   ├── css/
 │   │   ├── js/
 │   │   └── images/
-│   │
 │   ├── uploads/
 │   ├── .htaccess
 │   └── index.php
-│
 ├── routes/
 │   └── web.php
-│
 └── README.md
 ```
 
-*The structure above represents the main application organization. Additional files and folders may exist in the working repository.*
+This is the main application layout. Additional files and folders may exist in the repository.
 
 ## Database Overview
 
-Servora uses MySQL for storing application data.
+The production database is hosted on TiDB Cloud. TiDB is compatible with the MySQL protocol and supports the relational database operations used by Servora.
 
-The main database tables include:
+Main application tables include:
 
 | Table | Responsibility |
 |---|---|
-| `users` | Customer, provider, and admin accounts |
-| `provider_profiles` | Business and provider information |
+| `users` | Customer, provider, and administrator accounts |
+| `provider_profiles` | Provider business profiles and application information |
 | `categories` | Main service categories and subcategories |
 | `services` | Provider service listings |
 | `bookings` | Customer service bookings |
 | `reviews` | Customer ratings and feedback |
-| `contact_messages` | Website contact enquiries |
 | `notifications` | User notifications |
+| `contact_messages` | Website contact enquiries |
 
-### Important Relationships
+The database may contain additional supporting tables, including location data.
 
-- A user can have a linked provider profile.
-- A provider profile can publish multiple services.
-- Services belong to categories.
-- Customers can create multiple bookings.
-- Providers receive bookings for their services.
-- Completed bookings can receive customer reviews.
-- Notifications are associated with individual users.
+## Run Servora Locally
 
-## Installation and Setup
-
-Follow these steps to run Servora locally.
+The production website is hosted on Railway and uses TiDB Cloud. For local development, use a PHP environment such as XAMPP.
 
 ### Prerequisites
 
-Install the following:
-
-- [XAMPP](https://www.apachefriends.org/)
-- PHP 8 or later
-- MySQL
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [Git](https://git-scm.com/)
+- PHP 8.x
+- MySQL or a compatible local database
+- Apache or XAMPP
+- Git
+- Visual Studio Code (recommended)
 
 ### 1. Clone the repository
 
-Open your terminal and run:
-
 ```bash
 git clone https://github.com/RANANUJ/Servora.git
+cd Servora
 ```
 
-### 2. Move the project into XAMPP
+### 2. Place the project in XAMPP
 
-Place the cloned project inside:
+On Windows, the project can be placed at:
 
 ```text
 C:\xampp\htdocs\servora
 ```
 
-### 3. Start XAMPP
+### 3. Start local services
 
-Open the XAMPP Control Panel and start:
+Open the XAMPP Control Panel and start Apache and MySQL.
 
-- Apache
-- MySQL
-
-### 4. Create the database
+### 4. Create a local database
 
 Open phpMyAdmin:
 
@@ -257,187 +236,129 @@ Open phpMyAdmin:
 http://localhost/phpmyadmin
 ```
 
-Create a database named:
+Create a local database named:
 
 ```text
 servora_db
 ```
 
-Import the project's SQL schema or database backup if one is included in the repository.
+Import the project's database schema or a database backup if one is available. Do not use production credentials in your local configuration.
 
-If no SQL file is included, create the required tables using the project's database schema.
+### 5. Configure the local database connection
 
-### 5. Configure the database connection
+Review the database configuration used by the application and set it to your local database.
 
-Open:
+Typical XAMPP settings:
 
-```text
-app/config/database.php
-```
+| Setting | Local value |
+|---|---|
+| Host | `localhost` |
+| Database | `servora_db` |
+| Username | `root` |
+| Password | Blank by default in a standard XAMPP installation |
 
-Configure your local MySQL connection.
+Use the actual configuration structure expected by the current project.
 
-Typical XAMPP development settings:
+### 6. Configure the local application URL
 
-```php
-Host: localhost
-Username: root
-Password: (blank by default)
-Database: servora_db
-```
-
-Use the actual connection format already defined in the project.
-
-### 6. Configure the application URL
-
-Open:
+For the standard XAMPP project location:
 
 ```text
-app/config/app.php
+http://localhost/servora/public
 ```
 
-For the local XAMPP setup, the application URL should be:
+Set the application's local URL configuration accordingly.
 
-```php
-define('APP_URL', 'http://localhost/servora/public');
-```
-
-### 7. Open Servora
+### 7. Open the website
 
 Visit:
 
-**http://localhost/servora/public**
+http://localhost/servora/public
 
-The application should now be accessible locally.
+## Production Deployment
 
-## Application Workflows
+Servora uses two separate hosted services:
 
-### Customer Workflow
+**1. Railway — Application Hosting**
 
-```text
-Visit Servora
-     |
-     v
-Register / Login
-     |
-     v
-Browse Services
-     |
-     v
-View Service Details
-     |
-     v
-Book a Service
-     |
-     v
-Track Booking
-     |
-     v
-Service Completed
-     |
-     v
-Submit Rating & Review
-```
+Railway runs the PHP application using the connected GitHub repository.
 
-### Service Provider Workflow
+**2. TiDB Cloud — Production Database**
 
-```text
-Customer Account
-     |
-     v
-Become a Service Provider
-     |
-     v
-Create Business Profile
-     |
-     v
-Access Provider Dashboard
-     |
-     v
-Publish Services
-     |
-     v
-Receive Bookings
-     |
-     v
-Manage Booking Status
-     |
-     v
-Complete Service
-     |
-     v
-Receive Customer Reviews
-```
+TiDB Cloud stores the production application data and provides MySQL-compatible database connectivity.
 
-## Security and Development Practices
+The application connects to TiDB Cloud through its configured database connection.
 
-Servora is developed with attention to backend security and maintainability.
+When code changes are pushed to the connected deployment branch, Railway can build and deploy the updated application according to the service's deployment settings.
 
-Security measures include:
+Production credentials must be stored securely in Railway environment variables or other secure deployment configuration.
+
+## Security Practices
+
+The application is developed with attention to secure backend operations.
+
+Important practices include:
 
 - PDO prepared statements for database queries.
 - Password hashing for account passwords.
 - Session-based authentication.
-- Session ID regeneration after successful login.
-- CSRF token validation for protected form submissions.
+- CSRF protection for protected form submissions.
 - Server-side input validation.
 - Role-based access restrictions.
 - Provider ownership checks for booking operations.
-- File upload validation using MIME type and image checks.
+- File upload validation.
 - Output escaping to reduce cross-site scripting risks.
-- Database relationships and constraints to maintain data integrity.
+- Keeping production credentials out of source control.
+
+Security should continue to be reviewed and tested as the application evolves.
 
 ## User Interface and Design
 
-Servora follows a consistent visual identity across its application panels.
+Servora uses a consistent visual identity across its public pages and customer, provider, and admin panels.
 
-The design direction includes:
+The design palette includes:
 
-- Deep navy for strong visual hierarchy.
-- Bright blue for primary actions.
-- Warm orange for highlights.
-- Soft off-white backgrounds.
-- Clean typography using DM Sans.
-- Rounded cards and subtle shadows.
-- Responsive layouts for different screen sizes.
-- Consistent navigation, buttons, forms, and dashboard components.
+| Colour | Hex Code |
+|---|---|
+| Safety Red | `#D21216` |
+| Deep Navy | `#0E1A30` |
+| Soft Coral | `#EF988F` |
+| Clean White | `#FFFFFF` |
+| Warm Background | `#F4F2EE` |
 
-The goal is to provide a polished experience that feels simple, trustworthy, and professional.
+The interface uses DM Sans typography, responsive layouts, consistent navigation, and reusable components.
 
-## Future Enhancements
+## Possible Future Enhancements
 
-Potential improvements for future releases include:
+Potential areas for future development include:
 
 - Online payment gateway integration.
-- Provider earnings and transaction tracking.
-- Advanced search and location-based filtering.
-- Real-time notifications.
-- Booking reminders.
-- Provider analytics and performance reports.
-- Advanced review moderation.
-- Customer and provider support features.
-- Automated email notifications.
-- Production deployment and performance optimization.
+- Provider earnings and transaction reports.
+- Improved location-based service discovery.
+- More real-time customer and provider updates.
+- Booking reminders and scheduled notifications.
+- Advanced provider analytics.
+- Further performance and database query optimization.
+- Expanded customer support workflows.
+
+These are possible future improvements, not a claim that every item is currently implemented.
 
 ## Contributing
 
-Contributions and suggestions are welcome.
-
-If you would like to contribute:
+Suggestions and contributions are welcome.
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Make your changes.
-4. Test your changes locally.
-5. Submit a pull request.
+3. Make and test your changes.
+4. Submit a pull request with a clear description.
 
-## Project Repository
+## Project Links
 
-**GitHub:**  
-https://github.com/RANANUJ/Servora
+- **Live website:** https://servora-production-4c609487.up.railway.app/
+- **GitHub repository:** https://github.com/RANANUJ/Servora
 
 <p align="center">
-  <strong>Servora — Your Local Services, Simplified.</strong>
+  <strong>Servora — Your Everyday Tasks, Handled by Experts.</strong>
   <br>
-  Connecting customers with trusted local professionals.
+  Connecting customers with local service professionals.
 </p>
