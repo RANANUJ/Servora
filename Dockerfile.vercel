@@ -1,0 +1,23 @@
+
+FROM dunglas/frankenphp:1-php8.3-bookworm
+
+# Install PHP extensions required by Servora and TiDB.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions pdo_mysql gd exif mbstring zip opcache
+
+# Set the application directory.
+WORKDIR /app
+
+# Copy Servora into the container.
+COPY . /app
+
+# Load the web server configuration.
+COPY Caddyfile /etc/frankenphp/Caddyfile
+
+# Use the public folder as the website root.
+ENV SERVER_NAME=:80
+ENV SERVER_ROOT=/app/public
+
+EXPOSE 80
+
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
