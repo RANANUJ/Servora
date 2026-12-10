@@ -2,48 +2,55 @@
 <?php
 
 // Database configuration
+// Local development uses XAMPP MariaDB by default.
+// Production uses TiDB Cloud through environment variables.
 
-$host = 'localhost';
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = getenv('DB_PORT') ?: '3306';
+$dbname = getenv('DB_NAME') ?: 'servora_db';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD') ?: '';
 
-$dbname = 'servora_db';
-
-$username = 'root';
-
-$password = '';
-
-
-// Create database connection
+// SSL certificate path for TiDB Cloud
+$sslCa = getenv('DB_SSL_CA') ?: '';
 
 try {
 
+    // PDO connection options
+    $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false
+    ];
+
+    // Enable SSL when connecting to a remote database
+    if ($host !== 'localhost' && $host !== '127.0.0.1') {
+
+        if ($sslCa === '' || !is_file($sslCa)) {
+            throw new RuntimeException(
+                'Database SSL certificate is missing or invalid.'
+            );
+        }
+
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+
+        if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+    }
+
+    // Create database connection
     $pdo = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
         $username,
-        $password
+        $password,
+        $options
     );
 
-    // Enable database error exceptions
-    $pdo->setAttribute(
-        PDO::ATTR_ERRMODE,
-        PDO::ERRMODE_EXCEPTION
-    );
-
-    // Return database results as associative arrays
-    $pdo->setAttribute(
-        PDO::ATTR_DEFAULT_FETCH_MODE,
-        PDO::FETCH_ASSOC
-    );
-
-    // Disable emulated prepared statements
-    $pdo->setAttribute(
-        PDO::ATTR_EMULATE_PREPARES,
-        false
-    );
-
-} catch (PDOException $e) {
+} catch (Throwable $e) {
 
     // Log the actual error privately
-    error_log($e->getMessage());
+    error_log('Servora database error: ' . $e->getMessage());
 
     // Display a general error message
     die('Database connection failed. Please try again later.');
