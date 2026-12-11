@@ -26,4 +26,14 @@ class PageController extends Controller
     {
         $this->view('pages.contact');
     }
+
+    public function privacyPolicy()
+    {
+        $this->view('pages.privacy-policy');
+    }
+
+    public function terms()
+    {
+        $this->view('pages.terms');
+    }
 }

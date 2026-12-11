@@ -16,3 +16,6 @@
 
 # User-uploaded profile images
 /public/uploads/profiles/
+
+/app/config/client_secret_830741798645-i51mu4ct928me6rmh330o0tqopdjvsgj.apps.googleusercontent.com.json
+/app/config/google-token.json

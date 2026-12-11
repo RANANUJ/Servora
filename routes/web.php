@@ -1,4 +1,4 @@
-
+﻿
 <?php
 
 /*
@@ -115,6 +115,34 @@ $router->get('/providers', function () {
 // Contact form submission
 $router->post('/contact/store', function () {
     (new ContactController())->store();
+});
+
+
+
+
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| GOOGLE GMAIL API AUTHORIZATION
+|--------------------------------------------------------------------------
+*/
+
+// Start Google Gmail authorization.
+$router->get('/google/oauth/connect', function () {
+    (new GoogleOAuthController())->connect();
+});
+
+// Google OAuth callback.
+$router->get('/google/oauth/callback', function () {
+    (new GoogleOAuthController())->callback();
+});
+
+// Gmail connection success page.
+$router->get('/google/oauth/success', function () {
+    (new GoogleOAuthController())->success();
 });
 
 
@@ -649,6 +677,16 @@ $router->post(
 );
 
 
+// Privacy Policy
+$router->get('/privacy-policy', function () {
+    (new PageController())->privacyPolicy();
+});
+
+// Terms of Service
+$router->get('/terms', function () {
+    (new PageController())->terms();
+});
+
 
 /*
 |--------------------------------------------------------------------------
@@ -701,3 +739,11 @@ $router->get('/logout', function () {
     header('Location: ' . APP_URL . '/');
     exit;
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| TEMPORARY GMAIL API TEST
+|--------------------------------------------------------------------------
+*/
+

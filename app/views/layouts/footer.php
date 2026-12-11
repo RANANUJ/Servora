@@ -108,10 +108,10 @@ if ($isProviderWorkspacePage) {
                 All rights reserved.
             </p>
 
-            <div>
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms & Conditions</a>
-            </div>
+           <div>
+    <a href="<?= APP_URL ?>/privacy-policy">Privacy Policy</a>
+    <a href="<?= APP_URL ?>/terms">Terms of Service</a>
+</div>
 
         </div>
 
