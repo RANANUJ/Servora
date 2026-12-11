@@ -130,5 +130,7 @@ if ($isProviderWorkspacePage) {
 <!-- SERVORA CUSTOM JAVASCRIPT -->
 <script src="<?= APP_URL ?>/assets/js/script.js"></script>
 
+<!-- Bravos AI Chatbot Widget -->
+<script src="https://api.bravos-ai.com/widget/wgt_AU1V37mZD4kKdhT32y0kNQ.js"></script>
 </body>
 </html>
