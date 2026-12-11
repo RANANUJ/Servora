@@ -80,6 +80,12 @@ include APP_ROOT . '/app/views/layouts/header.php';
                         <small id="loginPasswordFeedback" class="field-feedback"></small>
                     </div>
 
+                    <div class="text-end mb-3">
+                        <a href="<?= APP_URL ?>/forgot-password"
+                           style="color:#D21216;font-size:13px;font-weight:700;text-decoration:none;">
+                            Forgot Password?
+                        </a>
+                    </div>
                     <button type="submit" class="auth-submit" id="loginButton">
                         Sign in <i class="bi bi-arrow-right"></i>
                     </button>
@@ -244,7 +250,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
                                           rows="4" minlength="30" maxlength="2000"
                                           placeholder="Describe your experience and services"></textarea>
                                 <small id="descriptionFeedback" class="field-feedback"></small>
-                                <small class="input-hint">30–2000 characters.</small>
+                                <small class="input-hint">30â€“2000 characters.</small>
                             </div>
 
                             <div class="auth-form-group">
@@ -1629,7 +1635,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 offices,
                 'Select City / Area / Post Office',
                 function (row) {
-                    return row.name + ' — ' + row.pincode;
+                    return row.name + ' â€” ' + row.pincode;
                 }
             );
 
@@ -1733,7 +1739,7 @@ document.addEventListener('DOMContentLoaded', function () {
         postOfficeSelect.addEventListener('change', updateProviderLocationValues);
     }
 
-    loadProviderStates();
+
 
     // --------------------------------------------------
     // ACCOUNT TYPE AND PROVIDER FIELD VISIBILITY
@@ -1747,6 +1753,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const isProvider = selected && selected.value === 'provider';
 
         providerFields.classList.toggle('d-none', !isProvider);
+
+        // Load locations only when Service Provider is selected.
+        if (isProvider && stateSelect.options.length <= 1) {
+            loadProviderStates();
+        }
 
         const providerRequiredFields = [
             mainCategory,
@@ -1781,7 +1792,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setFieldFeedback(
             nameInput,
             'nameFeedback',
-            valid ? 'Name looks good.' : 'Enter a name using 2–50 characters.',
+            valid ? 'Name looks good.' : 'Enter a name using 2â€“50 characters.',
             valid
         );
 
@@ -2491,25 +2502,39 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             // Registration succeeds without automatically logging in.
-            const successDescription = document.getElementById(
-                'registrationSuccessMessage'
-            );
 
-            if (selectedType === 'provider') {
-                successDescription.textContent =
-                    'Your provider application has been submitted successfully. ' +
-                    'It is now awaiting admin review. Please log in to check your application status.';
-            } else {
-                successDescription.textContent =
-                    'Your customer account has been created successfully. ' +
-                    'You can now log in to Servora and start booking trusted services.';
-            }
+// Registration succeeds without automatically logging in.
+const successDescription = document.getElementById(
+    'registrationSuccessMessage'
+);
 
-            successModal.classList.add('show');
-            successModal.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
+if (result.email_sent === true) {
 
-            resetRegistrationForm();
+    if (selectedType === 'provider') {
+        successDescription.textContent =
+            'Your provider application has been submitted successfully. ' +
+            'A verification email has been sent to your inbox. ' +
+            'Please verify your email address before logging in. ' +
+            'Your provider application will then await admin review.';
+    } else {
+        successDescription.textContent =
+            'Your customer account has been created successfully. ' +
+            'A verification email has been sent to your inbox. ' +
+            'Please verify your email address before logging in to Servora.';
+    }
+
+} else {
+
+    successDescription.textContent =
+        result.message ||
+        'Your account was created, but the verification email could not be sent. Please try again later.';
+}
+
+successModal.classList.add('show');
+successModal.setAttribute('aria-hidden', 'false');
+document.body.style.overflow = 'hidden';
+
+resetRegistrationForm();
 
         } catch (error) {
             console.error('Registration error:', error);
@@ -2544,6 +2569,41 @@ document.addEventListener('DOMContentLoaded', function () {
         authHeading.textContent = 'Welcome back';
         authDescription.textContent =
             'Sign in to manage your bookings, services and reviews.';
+    }
+
+
+    // Display password reset result after returning to login.
+    const passwordResetStatus = new URLSearchParams(
+        window.location.search
+    ).get('password_reset');
+
+    if (passwordResetStatus === 'success') {
+        showMessage(
+            'Your password has been reset successfully. You can now log in to Servora.',
+            true
+        );
+    }
+
+    // Display email verification result after returning to login.
+    const verificationStatus = new URLSearchParams(
+        window.location.search
+    ).get('verified');
+
+    if (verificationStatus === 'success') {
+        showMessage(
+            'Your email address has been verified successfully. You can now log in to Servora.',
+            true
+        );
+    } else if (verificationStatus === 'invalid') {
+        showMessage(
+            'This verification link is invalid or has expired. Please request a new verification email.',
+            false
+        );
+    } else if (verificationStatus === 'error') {
+        showMessage(
+            'We could not verify your email address because of a server error. Please try again later.',
+            false
+        );
     }
 
 });

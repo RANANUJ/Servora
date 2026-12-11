@@ -5,3 +5,14 @@
 .env
 .env.*
 !.env.example
+
+# Temporary backup files
+*.backup
+*.bom-backup
+*.location-backup
+
+# Temporary SMTP testing file
+/smtp-test.php
+
+# User-uploaded profile images
+/public/uploads/profiles/

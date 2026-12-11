@@ -5,6 +5,9 @@
 
 require_once __DIR__ . '/../config/app.php';
 
+// Load Composer dependencies (PHPMailer and other packages)
+
+require_once __DIR__ . '/../../vendor/autoload.php';
 
 // Automatically load application classes
 
@@ -33,11 +36,9 @@ spl_autoload_register(function ($className) {
 
 });
 
-
 // Load database connection
 
 require_once __DIR__ . '/../config/database.php';
-
 
 // Configure secure session cookies
 

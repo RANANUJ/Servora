@@ -45,7 +45,6 @@ class User extends Model
         $password,
         $role = 'customer'
     ) {
-        // Public registration may create only customer or provider accounts.
         if (!in_array($role, ['customer', 'provider'], true)) {
             throw new InvalidArgumentException(
                 'Invalid account type selected.'
@@ -91,6 +90,201 @@ class User extends Model
         ]);
 
         return (int) $this->db->lastInsertId();
+    }
+
+
+    // Generate and save a secure email verification token.
+    public function createEmailVerificationToken($userId)
+    {
+        $token = bin2hex(random_bytes(32));
+
+        // Store only the SHA-256 hash of the token.
+        $hashedToken = hash('sha256', $token);
+
+        $sql = "
+            UPDATE users
+            SET email_verification_token = :token,
+                email_verification_expires_at =
+                    DATE_ADD(NOW(), INTERVAL 24 HOUR)
+            WHERE id = :user_id
+              AND email_verified_at IS NULL
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':token' => $hashedToken,
+            ':user_id' => $userId
+        ]);
+
+        if ($stmt->rowCount() < 1) {
+            return false;
+        }
+
+        return $token;
+    }
+
+
+    // Verify an email using its original verification token.
+    public function verifyEmailToken($token)
+    {
+        if (
+            !is_string($token) ||
+            !preg_match('/^[a-f0-9]{64}$/', $token)
+        ) {
+            return false;
+        }
+
+        $hashedToken = hash('sha256', $token);
+
+        $sql = "
+            UPDATE users
+            SET email_verified_at = NOW(),
+                email_verification_token = NULL,
+                email_verification_expires_at = NULL,
+                updated_at = NOW()
+            WHERE email_verification_token = :token
+              AND email_verification_expires_at > NOW()
+              AND email_verified_at IS NULL
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':token' => $hashedToken
+        ]);
+
+        return $stmt->rowCount() === 1;
+    }
+
+
+    // Check whether a user's email address is verified.
+    public function isEmailVerified($userId)
+    {
+        $sql = "
+            SELECT email_verified_at
+            FROM users
+            WHERE id = :user_id
+            LIMIT 1
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':user_id' => $userId
+        ]);
+
+        $user = $stmt->fetch();
+
+        return $user && $user['email_verified_at'] !== null;
+    }
+
+
+    // Generate a password reset token for a registered email.
+    // Only the token hash is stored in the database.
+    public function createPasswordResetToken($email)
+    {
+        $user = $this->findByEmail($email);
+
+        if (!$user) {
+            return false;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $hashedToken = hash('sha256', $token);
+
+        $sql = "
+            UPDATE users
+            SET password_reset_token = :token,
+                password_reset_expires_at =
+                    DATE_ADD(NOW(), INTERVAL 30 MINUTE)
+            WHERE id = :user_id
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':token' => $hashedToken,
+            ':user_id' => $user['id']
+        ]);
+
+        if ($stmt->rowCount() !== 1) {
+            return false;
+        }
+
+        return [
+            'user' => $user,
+            'token' => $token
+        ];
+    }
+
+
+    // Check whether a password reset token is valid and not expired.
+    public function isPasswordResetTokenValid($token)
+    {
+        if (
+            !is_string($token) ||
+            !preg_match('/^[a-f0-9]{64}$/', $token)
+        ) {
+            return false;
+        }
+
+        $hashedToken = hash('sha256', $token);
+
+        $sql = "
+            SELECT id
+            FROM users
+            WHERE password_reset_token = :token
+              AND password_reset_expires_at > NOW()
+            LIMIT 1
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':token' => $hashedToken
+        ]);
+
+        return (bool) $stmt->fetch();
+    }
+
+
+    // Update the password and invalidate the reset token.
+    // The token can only be used once.
+    public function resetPasswordWithToken($token, $newPassword)
+    {
+        if (
+            !is_string($token) ||
+            !preg_match('/^[a-f0-9]{64}$/', $token)
+        ) {
+            return false;
+        }
+
+        $hashedToken = hash('sha256', $token);
+
+        $hashedPassword = password_hash(
+            $newPassword,
+            PASSWORD_DEFAULT
+        );
+
+        $sql = "
+            UPDATE users
+            SET password = :password,
+                password_reset_token = NULL,
+                password_reset_expires_at = NULL,
+                updated_at = NOW()
+            WHERE password_reset_token = :token
+              AND password_reset_expires_at > NOW()
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':password' => $hashedPassword,
+            ':token' => $hashedToken
+        ]);
+
+        return $stmt->rowCount() === 1;
     }
 
 
@@ -189,8 +383,6 @@ class User extends Model
 
 
     // Clear the saved profile photo path.
-    // Returns true when the database query executes successfully,
-    // even if the profile image was already empty.
     public function clearProfileImage($userId)
     {
         $sql = "UPDATE users

@@ -65,6 +65,32 @@ $router->post('/login', function () {
 });
 
 
+// Password recovery
+$router->get('/forgot-password', function () {
+    $controller = new AuthController();
+    $controller->forgotPassword();
+});
+
+$router->post('/forgot-password', function () {
+    $controller = new AuthController();
+    $controller->forgotPasswordSubmit();
+});
+
+$router->get('/reset-password', function () {
+    $controller = new AuthController();
+    $controller->resetPassword();
+});
+
+$router->post('/reset-password', function () {
+    $controller = new AuthController();
+    $controller->resetPasswordSubmit();
+});
+// Verify customer or provider email address
+$router->get('/email/verify', function () {
+    $controller = new AuthController();
+    $controller->verifyEmail();
+});
+
 // Browse services
 $router->get('/services', function () {
     $controller = new ServiceController();

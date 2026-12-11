@@ -5,9 +5,6 @@ class AuthController extends Controller
 {
     /**
      * Load main categories and their subcategories.
-     *
-     * Subcategories are only used to display examples in the
-     * registration form. Providers select a main category only.
      */
     private function loadMainCategories()
     {
@@ -26,32 +23,32 @@ class AuthController extends Controller
         return $mainCategories;
     }
 
-
     /**
-     * Display the login and registration page.
+     * Display login screen.
      */
+    public function login()
+    {
+        $mainCategories = $this->loadMainCategories();
+
+        $this->view('auth.index', [
+            'mainCategories' => $mainCategories,
+            'activeTab' => 'login'
+        ]);
+    }
+
     /**
- * Display login screen.
- */
-public function login()
-{
-    $mainCategories = $this->loadMainCategories();
+     * Display registration screen.
+     */
+    public function register()
+    {
+        $mainCategories = $this->loadMainCategories();
 
-    $this->view('auth.index', [
-        'mainCategories' => $mainCategories,
-        'activeTab' => 'login'
-    ]);
-}
+        $this->view('auth.index', [
+            'mainCategories' => $mainCategories,
+            'activeTab' => 'register'
+        ]);
+    }
 
-public function register()
-{
-    $mainCategories = $this->loadMainCategories();
-
-    $this->view('auth.index', [
-        'mainCategories' => $mainCategories,
-        'activeTab' => 'register'
-    ]);
-}
     /**
      * Process customer or provider registration.
      */
@@ -124,7 +121,7 @@ public function register()
         if (!$passwordIsStrong) {
             return $this->json([
                 'success' => false,
-                'message' => 'Password must be 8–64 characters and contain uppercase, lowercase, a number, and a special character.'
+                'message' => 'Password must be 8â€“64 characters and contain uppercase, lowercase, a number, and a special character.'
             ], 422);
         }
 
@@ -177,8 +174,6 @@ public function register()
         // Validate provider-specific information.
         if ($role === 'provider') {
 
-            // IMPORTANT:
-            // The form must use name="main_category_id".
             $mainCategoryId = (int) (
                 $_POST['main_category_id'] ?? 0
             );
@@ -207,12 +202,10 @@ public function register()
                 $_POST['pincode'] ?? ''
             );
 
-            // Load main categories from database.
+            // Confirm that the selected ID is a main category.
             $categoryModel = new Category();
-
             $mainCategories = $categoryModel->getMainCategories();
 
-            // Confirm that the selected ID is a main category.
             $validMainCategory = false;
 
             foreach ($mainCategories as $category) {
@@ -284,11 +277,15 @@ public function register()
             }
         }
 
+        $verificationToken = null;
+        $userId = null;
+
         // Create user and provider application in one transaction.
         try {
             $pdo->beginTransaction();
 
             // Create user account.
+            // New accounts remain unverified until the email link is used.
             $userId = $userModel->create(
                 $name,
                 $email,
@@ -326,41 +323,40 @@ public function register()
                 }
             }
 
+            // Generate and save the email verification token.
+            $verificationToken = $userModel->createEmailVerificationToken(
+                $userId
+            );
 
+            if (!$verificationToken) {
+                throw new Exception(
+                    'Email verification token could not be created.'
+                );
+            }
 
-// Notify admins about new platform registrations.
-$notificationModel = new Notification();
+            // Preserve existing admin notifications.
+            $notificationModel = new Notification();
 
-if ($role === 'customer') {
+            if ($role === 'customer') {
 
-    $notificationModel->notifyAdmins(
-        'New Customer Registered',
-        $name . ' registered as a new customer.'
-    );
+                $notificationModel->notifyAdmins(
+                    'New Customer Registered',
+                    $name . ' registered as a new customer.'
+                );
 
-} elseif ($role === 'provider') {
+            } elseif ($role === 'provider') {
 
-    $notificationModel->notifyAdmins(
-        'New Provider Application',
-        $businessName . ' submitted a provider application for admin approval.'
-    );
-}
+                $notificationModel->notifyAdmins(
+                    'New Provider Application',
+                    $businessName . ' submitted a provider application for admin approval.'
+                );
+            }
 
-            // Save changes.
+            // Commit account, application and token.
             $pdo->commit();
-
-            // Return success response.
-            return $this->json([
-                'success' => true,
-                'message' => $role === 'provider'
-                    ? 'Your provider application has been submitted. Please log in to check its status.'
-                    : 'Your customer account has been created successfully.',
-                'redirect' => APP_URL . '/login'
-            ]);
 
         } catch (Throwable $e) {
 
-            // Undo database changes if registration fails.
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
@@ -374,12 +370,368 @@ if ($role === 'customer') {
                 'message' => 'Registration could not be completed. Please try again.'
             ], 500);
         }
+
+        // Send the verification email after the transaction commits.
+        try {
+            $verificationUrl = APP_URL
+                . '/email/verify?token='
+                . urlencode($verificationToken);
+
+            $safeName = htmlspecialchars(
+                $name,
+                ENT_QUOTES,
+                'UTF-8'
+            );
+
+            $safeVerificationUrl = htmlspecialchars(
+                $verificationUrl,
+                ENT_QUOTES,
+                'UTF-8'
+            );
+
+            $htmlBody = '
+                <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:30px;color:#0E1A30;">
+                    <h2 style="color:#D21216;">Welcome to Servora!</h2>
+
+                    <p>Hello ' . $safeName . ',</p>
+
+                    <p>Thank you for registering with Servora.</p>
+
+                    <p>Please verify your email address by clicking the button below:</p>
+
+                    <p style="margin:30px 0;">
+                        <a href="' . $safeVerificationUrl . '"
+                           style="display:inline-block;padding:13px 24px;background:#D21216;color:#FFFFFF;text-decoration:none;border-radius:6px;font-weight:bold;">
+                            Verify Email Address
+                        </a>
+                    </p>
+
+                    <p>This verification link expires in 24 hours.</p>
+
+                    <p>If you did not create this account, you can ignore this email.</p>
+
+                    <hr style="border:none;border-top:1px solid #E3E6EA;margin:25px 0;">
+
+                    <p style="font-size:12px;color:#77808D;">
+                        Servora - Your Everyday Tasks, Handled by Experts.
+                    </p>
+                </div>
+            ';
+
+            $plainBody =
+                "Hello {$name},\n\n"
+                . "Thank you for registering with Servora.\n\n"
+                . "Verify your email address using this link:\n"
+                . $verificationUrl
+                . "\n\nThis link expires in 24 hours.";
+
+            $mailService = new MailService();
+
+            $emailSent = $mailService->send(
+                $email,
+                $name,
+                'Verify your Servora email address',
+                $htmlBody,
+                $plainBody
+            );
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'Verification email error: ' . $e->getMessage()
+            );
+
+            $emailSent = false;
+        }
+
+        // The account exists even if the email provider temporarily fails.
+        // The resend-verification feature will allow another email to be sent.
+        if (!$emailSent) {
+            return $this->json([
+                'success' => true,
+                'email_sent' => false,
+                'message' => 'Your account was created, but the verification email could not be sent. Please try again later.'
+            ]);
+        }
+
+        return $this->json([
+            'success' => true,
+            'email_sent' => true,
+            'message' => 'Your account has been created. Please check your email and verify your email address before logging in.',
+            'role' => $role
+        ]);
     }
 
+    /**
+     * Verify an email address using its secure token.
+     */
+    public function verifyEmail()
+    {
+        $token = trim($_GET['token'] ?? '');
+
+        if ($token === '') {
+            $this->redirect(APP_URL . '/login?verified=invalid');
+        }
+
+        try {
+            $userModel = new User();
+
+            $verified = $userModel->verifyEmailToken($token);
+
+            if ($verified) {
+                $this->redirect(APP_URL . '/login?verified=success');
+            }
+
+            $this->redirect(APP_URL . '/login?verified=invalid');
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'Email verification error: ' . $e->getMessage()
+            );
+
+            $this->redirect(APP_URL . '/login?verified=error');
+        }
+    }
 
     /**
      * Process login.
      */
+    /**
+     * Display the forgot-password form.
+     */
+    public function forgotPassword()
+    {
+        $this->view('auth.forgot-password', [
+            'message' => null,
+            'messageType' => null
+        ]);
+    }
+
+    /**
+     * Send a password reset email without revealing whether an account exists.
+     */
+    public function forgotPasswordSubmit()
+    {
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            return $this->view('auth.forgot-password', [
+                'message' => 'Your session expired. Please refresh the page and try again.',
+                'messageType' => 'error'
+            ]);
+        }
+
+        $email = strtolower(trim($_POST['email'] ?? ''));
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->view('auth.forgot-password', [
+                'message' => 'Please enter a valid email address.',
+                'messageType' => 'error'
+            ]);
+        }
+
+        // Always show the same response for registered and unregistered emails.
+        $genericMessage = 'If an account exists with this email address, a password reset link will be sent. Please check your inbox.';
+
+        try {
+            $userModel = new User();
+            $user = $userModel->findByEmail($email);
+
+            if ($user) {
+                $resetData = $userModel->createPasswordResetToken($email);
+
+                if ($resetData) {
+                    $token = $resetData['token'];
+                    $account = $resetData['user'];
+
+                    $resetUrl = APP_URL
+                        . '/reset-password?token='
+                        . urlencode($token);
+
+                    $safeName = htmlspecialchars(
+                        $account['name'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+
+                    $safeUrl = htmlspecialchars(
+                        $resetUrl,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+
+                    $htmlBody = '
+                        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:30px;color:#0E1A30;">
+                            <h2 style="color:#D21216;">Reset your Servora password</h2>
+
+                            <p>Hello ' . $safeName . ',</p>
+
+                            <p>We received a request to reset your Servora account password.</p>
+
+                            <p>Click the button below to create a new password:</p>
+
+                            <p style="margin:30px 0;">
+                                <a href="' . $safeUrl . '"
+                                   style="display:inline-block;padding:13px 24px;background:#D21216;color:#FFFFFF;text-decoration:none;border-radius:6px;font-weight:bold;">
+                                    Reset Password
+                                </a>
+                            </p>
+
+                            <p>This link expires in 30 minutes and can only be used once.</p>
+
+                            <p>If you did not request a password reset, you can safely ignore this email.</p>
+
+                            <hr style="border:none;border-top:1px solid #E3E6EA;margin:25px 0;">
+
+                            <p style="font-size:12px;color:#77808D;">
+                                Servora - Your Everyday Tasks, Handled by Experts.
+                            </p>
+                        </div>
+                    ';
+
+                    $plainBody =
+                        "Hello {$account['name']},\n\n"
+                        . "We received a request to reset your Servora password.\n\n"
+                        . "Use this link to reset your password:\n"
+                        . $resetUrl
+                        . "\n\nThis link expires in 30 minutes and can only be used once.\n\n"
+                        . "If you did not request this, ignore this email.";
+
+                    $mailService = new MailService();
+
+                    if (!$mailService->send(
+                        $account['email'],
+                        $account['name'],
+                        'Reset your Servora password',
+                        $htmlBody,
+                        $plainBody
+                    )) {
+                        error_log(
+                            'Password reset email could not be sent.'
+                        );
+                    }
+                }
+            }
+
+        } catch (Throwable $e) {
+            error_log(
+                'Password reset request error: ' . $e->getMessage()
+            );
+        }
+
+        $this->view('auth.forgot-password', [
+            'message' => $genericMessage,
+            'messageType' => 'success'
+        ]);
+    }
+
+    /**
+     * Display the reset-password form after validating its token.
+     */
+    public function resetPassword()
+    {
+        $token = trim($_GET['token'] ?? '');
+
+        $userModel = new User();
+
+        $isValid = $userModel->isPasswordResetTokenValid($token);
+
+        $this->view('auth.reset-password', [
+            'token' => $isValid ? $token : '',
+            'isValid' => $isValid,
+            'message' => $isValid
+                ? null
+                : 'This password reset link is invalid, expired, or has already been used.',
+            'messageType' => $isValid ? null : 'error'
+        ]);
+    }
+
+    /**
+     * Save a new password using a valid reset token.
+     */
+    public function resetPasswordSubmit()
+    {
+        $token = trim($_POST['token'] ?? '');
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? '')) {
+            return $this->view('auth.reset-password', [
+                'token' => $token,
+                'isValid' => false,
+                'message' => 'Your session expired. Please request a new password reset link.',
+                'messageType' => 'error'
+            ]);
+        }
+
+        $userModel = new User();
+
+        if (!$userModel->isPasswordResetTokenValid($token)) {
+            return $this->view('auth.reset-password', [
+                'token' => '',
+                'isValid' => false,
+                'message' => 'This password reset link is invalid or has expired. Please request another link.',
+                'messageType' => 'error'
+            ]);
+        }
+
+        $password = $_POST['password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+
+        $passwordIsStrong =
+            strlen($password) >= 8 &&
+            strlen($password) <= 64 &&
+            preg_match('/[a-z]/', $password) &&
+            preg_match('/[A-Z]/', $password) &&
+            preg_match('/[0-9]/', $password) &&
+            preg_match('/[^a-zA-Z0-9]/', $password);
+
+        if (!$passwordIsStrong) {
+            return $this->view('auth.reset-password', [
+                'token' => $token,
+                'isValid' => true,
+                'message' => 'Password must be 8–64 characters and contain uppercase, lowercase, a number, and a special character.',
+                'messageType' => 'error'
+            ]);
+        }
+
+        if ($password !== $confirmPassword) {
+            return $this->view('auth.reset-password', [
+                'token' => $token,
+                'isValid' => true,
+                'message' => 'The passwords do not match.',
+                'messageType' => 'error'
+            ]);
+        }
+
+        try {
+            $updated = $userModel->resetPasswordWithToken(
+                $token,
+                $password
+            );
+
+            if (!$updated) {
+                return $this->view('auth.reset-password', [
+                    'token' => '',
+                    'isValid' => false,
+                    'message' => 'This reset link has expired or has already been used. Please request another link.',
+                    'messageType' => 'error'
+                ]);
+            }
+
+            $this->redirect(APP_URL . '/login?password_reset=success');
+
+        } catch (Throwable $e) {
+            error_log(
+                'Password update error: ' . $e->getMessage()
+            );
+
+            return $this->view('auth.reset-password', [
+                'token' => $token,
+                'isValid' => true,
+                'message' => 'We could not update your password. Please try again.',
+                'messageType' => 'error'
+            ]);
+        }
+    }
+
     public function loginSubmit()
     {
         // Verify CSRF token.
@@ -430,6 +782,18 @@ if ($role === 'customer') {
             return $this->json([
                 'success' => false,
                 'message' => 'Your account is suspended. Please contact support.'
+            ], 403);
+        }
+
+        // Require email verification for customers and providers.
+        // Admin login behavior remains unchanged.
+        if (
+            in_array($user['role'], ['customer', 'provider'], true) &&
+            empty($user['email_verified_at'])
+        ) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Please verify your email address before logging in. Check your inbox for the verification link.'
             ], 403);
         }
 
