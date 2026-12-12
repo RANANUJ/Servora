@@ -1,5 +1,4 @@
-
-<?php
+﻿<?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -1480,7 +1479,26 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        const result = await response.json();
+       const responseText = await response.text();
+
+const cleanResponse = responseText
+    .replace(/^\uFEFF/, '')
+    .trim();
+
+let result;
+
+try {
+    result = JSON.parse(cleanResponse);
+} catch (error) {
+    console.error('Registration JSON parsing error:', error);
+    console.error('Actual registration response:', cleanResponse);
+
+    showRegistrationError(
+        'The server returned an invalid response. Please contact support or try again later.'
+    );
+
+    return;
+}
 
         if (!response.ok || !result.success) {
             throw new Error(
@@ -2286,7 +2304,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error('The server returned an unexpected response.');
             }
 
-            const result = await response.json();
+            const responseText = await response.text();
+const result = JSON.parse(responseText.replace(/^\uFEFF/, '').trim());
 
             if (!response.ok || !result.success) {
                 showMessage(
