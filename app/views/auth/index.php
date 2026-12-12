@@ -1257,6 +1257,50 @@ document.addEventListener('DOMContentLoaded', function () {
     // GENERAL HELPERS
     // --------------------------------------------------
 
+
+/**
+ * Safely reads and parses JSON returned by PHP.
+ * Handles BOM and invisible characters at the beginning.
+ */
+async function parseServerResponse(response, requestName = 'Request') {
+
+    const responseText = await response.text();
+
+    // Remove BOM and invisible characters from the beginning.
+    const cleanResponse = responseText.replace(
+        /^[\s\uFEFF\u200B\u2060]+/u,
+        ''
+    );
+
+    try {
+        return JSON.parse(cleanResponse);
+
+    } catch (error) {
+
+        console.error(requestName + ' JSON parsing failed:', error);
+        console.error(requestName + ' HTTP status:', response.status);
+        console.error(
+            requestName + ' Content-Type:',
+            response.headers.get('content-type')
+        );
+
+        console.error(
+            requestName + ' Actual server response:',
+            JSON.stringify(responseText)
+        );
+
+        console.error(
+            requestName + ' Cleaned server response:',
+            JSON.stringify(cleanResponse)
+        );
+
+        throw new Error(
+            requestName + ': The server returned invalid JSON.'
+        );
+    }
+}
+
+
     function showMessage(message, success) {
         authMessage.textContent = message;
         authMessage.style.display = 'block';
@@ -1470,14 +1514,34 @@ document.addEventListener('DOMContentLoaded', function () {
         refreshSelect(select);
     }
 
-    async function fetchLocations(url) {
-        const response = await fetch(url, {
-            method: 'GET',
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'application/json'
-            }
-        });
+    /**
+ * Fetches location information from the PHP backend.
+ */
+async function fetchLocations(url) {
+
+    const response = await fetch(url, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: {
+            'Accept': 'application/json'
+        }
+    });
+
+    const result = await parseServerResponse(
+        response,
+        'Location loading'
+    );
+
+    if (!response.ok || !result.success) {
+        throw new Error(
+            result.message || 'Unable to load location information.'
+        );
+    }
+
+    return result.data || [];
+}
+
+
 
        const responseText = await response.text();
 
@@ -2245,96 +2309,147 @@ try {
         });
     });
 
+
+/**
+ * Safely parse JSON responses from the server.
+ * Removes BOM and invisible characters before parsing.
+ */
+async function parseServerResponse(response, requestName = 'Request') {
+
+    const responseText = await response.text();
+
+    // Remove BOM and invisible characters at the beginning.
+    const cleanResponse = responseText.replace(
+        /^[\s\uFEFF\u200B\u2060]+/,
+        ''
+    );
+
+    try {
+        return JSON.parse(cleanResponse);
+
+    } catch (error) {
+
+        console.error(requestName + ' JSON parsing failed:', error);
+
+        console.error(
+            requestName + ' HTTP status:',
+            response.status
+        );
+
+        console.error(
+            requestName + ' Content-Type:',
+            response.headers.get('content-type')
+        );
+
+        console.error(
+            requestName + ' Actual response:',
+            responseText
+        );
+
+        throw error;
+    }
+}
+
+
     // --------------------------------------------------
     // LOGIN AJAX SUBMISSION
     // --------------------------------------------------
 
-    loginForm.addEventListener('submit', async function (event) {
-        event.preventDefault();
+  // --------------------------------------------------
+// LOGIN AJAX SUBMISSION
+// --------------------------------------------------
 
-        const button = document.getElementById('loginButton');
-        const originalText = button.innerHTML;
+loginForm.addEventListener('submit', async function (event) {
 
-        const email = loginEmail.value.trim();
-        const emailValid = isValidEmail(email);
-        const passwordValid = loginPassword.value.length > 0;
+    event.preventDefault();
 
-        setFieldFeedback(
-            loginEmail,
-            'loginEmailFeedback',
-            emailValid ? '' : 'Please enter a valid email address.',
-            emailValid
-        );
+    const button = document.getElementById('loginButton');
+    const originalText = button.innerHTML;
 
-        setFieldFeedback(
-            loginPassword,
-            'loginPasswordFeedback',
-            passwordValid ? '' : 'Please enter your password.',
-            passwordValid
-        );
+    const email = loginEmail.value.trim();
+    const emailValid = isValidEmail(email);
+    const passwordValid = loginPassword.value.length > 0;
 
-        if (!emailValid || !passwordValid) {
-            const firstInvalid = loginForm.querySelector('.is-invalid');
+    setFieldFeedback(
+        loginEmail,
+        'loginEmailFeedback',
+        emailValid ? '' : 'Please enter a valid email address.',
+        emailValid
+    );
 
-            if (firstInvalid) {
-                firstInvalid.focus();
+    setFieldFeedback(
+        loginPassword,
+        'loginPasswordFeedback',
+        passwordValid ? '' : 'Please enter your password.',
+        passwordValid
+    );
+
+    if (!emailValid || !passwordValid) {
+
+        const firstInvalid = loginForm.querySelector('.is-invalid');
+
+        if (firstInvalid) {
+            firstInvalid.focus();
+        }
+
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Signing in...';
+
+    hideMessage();
+
+    try {
+
+        const response = await fetch(appUrl + '/login', {
+            method: 'POST',
+            body: new FormData(loginForm),
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
             }
+        });
+
+        const result = await parseServerResponse(
+            response,
+            'Login'
+        );
+
+        if (!response.ok || !result.success) {
+
+            showMessage(
+                result.message || 'Unable to log in. Please try again.',
+                false
+            );
 
             return;
         }
 
-        button.disabled = true;
-        button.textContent = 'Signing in...';
+        showMessage(
+            result.message || 'Login successful!',
+            true
+        );
 
-        hideMessage();
-
-        try {
-            const response = await fetch(appUrl + '/login', {
-                method: 'POST',
-                body: new FormData(loginForm),
-                credentials: 'same-origin',
-                headers: {
-                    'Accept': 'application/json'
-                }
-            });
-
-            const contentType = response.headers.get('content-type') || '';
-
-            if (!contentType.includes('application/json')) {
-                throw new Error('The server returned an unexpected response.');
-            }
-
-            const responseText = await response.text();
-const result = JSON.parse(responseText.replace(/^\uFEFF/, '').trim());
-
-            if (!response.ok || !result.success) {
-                showMessage(
-                    result.message || 'Unable to log in. Please try again.',
-                    false
-                );
-                return;
-            }
-
-            showMessage(result.message || 'Login successful!', true);
-
-            if (result.redirect) {
-                window.location.assign(result.redirect);
-            }
-
-        } catch (error) {
-            console.error('Login error:', error);
-
-            showMessage(
-                'Something went wrong. Please try again.',
-                false
-            );
-
-        } finally {
-            button.disabled = false;
-            button.innerHTML = originalText;
+        if (result.redirect) {
+            window.location.assign(result.redirect);
         }
-    });
 
+    } catch (error) {
+
+        console.error('Login error:', error);
+
+        showMessage(
+            'We could not process the login response. Please try again.',
+            false
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML = originalText;
+    }
+});
     // --------------------------------------------------
     // RESET REGISTRATION FORM AFTER SUCCESS
     // --------------------------------------------------
@@ -2410,86 +2525,180 @@ const result = JSON.parse(responseText.replace(/^\uFEFF/, '').trim());
     // REGISTRATION AJAX SUBMISSION
     // --------------------------------------------------
 
-    registerForm.addEventListener('submit', async function (event) {
-        event.preventDefault();
+   // --------------------------------------------------
+// REGISTRATION AJAX SUBMISSION
+// --------------------------------------------------
 
-        const button = document.getElementById('registerButton');
-        const originalText = button.innerHTML;
+registerForm.addEventListener('submit', async function (event) {
 
-        const selectedAccount = document.querySelector(
-            'input[name="account_type"]:checked'
+    event.preventDefault();
+
+    const button = document.getElementById('registerButton');
+    const originalText = button.innerHTML;
+
+    const selectedAccount = document.querySelector(
+        'input[name="account_type"]:checked'
+    );
+
+    const selectedType = selectedAccount
+        ? selectedAccount.value
+        : '';
+
+    // Validate all registration fields.
+    const nameValid = validateName();
+    const emailValid = validateEmail();
+    const phoneValid = validatePhone();
+    const passwordValid = validatePassword();
+    const confirmValid = validateConfirmPassword();
+
+    const providerValid = selectedType !== 'provider'
+        ? true
+        : validateProviderFields();
+
+    if (
+        !nameValid ||
+        !emailValid ||
+        !phoneValid ||
+        !passwordValid ||
+        !confirmValid ||
+        !providerValid
+    ) {
+
+        showRegistrationError(
+            'Some required information is missing or incorrect. Please review the highlighted fields and try again.'
         );
 
-        const selectedType = selectedAccount
-            ? selectedAccount.value
-            : '';
+        focusFirstInvalidField();
 
-        const nameValid = validateName();
-        const emailValid = validateEmail();
-        const phoneValid = validatePhone();
-        const passwordValid = validatePassword();
-        const confirmValid = validateConfirmPassword();
+        return;
+    }
 
-        const providerValid = selectedType !== 'provider'
-            ? true
-            : validateProviderFields();
+    button.disabled = true;
+    button.textContent = 'Creating account...';
 
-        if (
-            !nameValid ||
-            !emailValid ||
-            !phoneValid ||
-            !passwordValid ||
-            !confirmValid ||
-            !providerValid
-        ) {
-            showRegistrationError(
-                'Some required information is missing or incorrect. Please review the highlighted fields and try again.'
+    hideMessage();
+
+    try {
+
+        const response = await fetch(registerForm.action, {
+            method: 'POST',
+            body: new FormData(registerForm),
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        // Prevent unexpected redirects.
+        if (response.redirected) {
+
+            console.error(
+                'Registration was redirected to:',
+                response.url
             );
 
-            focusFirstInvalidField();
+            showRegistrationError(
+                'The server redirected your registration request instead of returning a confirmation. Please refresh the page and check whether your account was created.'
+            );
+
             return;
         }
 
-        button.disabled = true;
-        button.textContent = 'Creating account...';
+        // Parse the response using the common JSON parser.
+        const result = await parseServerResponse(
+            response,
+            'Registration'
+        );
 
-        hideMessage();
+        if (!response.ok || !result.success) {
 
-        try {
-            const response = await fetch(registerForm.action, {
-                method: 'POST',
-                body: new FormData(registerForm),
-                credentials: 'same-origin',
-                headers: {
-                    'Accept': 'application/json'
-                }
-            });
+            const message = result.message ||
+                'Unable to create your account. Please check your details and try again.';
 
-            if (response.redirected) {
-                showRegistrationError(
-                    'The server redirected the registration request instead of returning a confirmation. Please refresh the page and try again.'
+            showRegistrationError(message);
+
+            const lowerMessage = message.toLowerCase();
+
+            if (lowerMessage.includes('email')) {
+
+                showInputError(
+                    emailInput,
+                    'emailFeedback',
+                    message
                 );
-                return;
+
+            } else if (
+                lowerMessage.includes('mobile') ||
+                lowerMessage.includes('phone')
+            ) {
+
+                showInputError(
+                    phoneInput,
+                    'phoneFeedback',
+                    message
+                );
             }
 
-            const contentType = response.headers.get('content-type') || '';
+            focusFirstInvalidField();
 
-            if (!contentType.includes('application/json')) {
-                const responseText = await response.text();
+            return;
+        }
 
-                console.error(
-                    'Unexpected registration response:',
-                    responseText
-                );
+        // Registration was successful.
+        const successDescription = document.getElementById(
+            'registrationSuccessMessage'
+        );
 
-                showRegistrationError(
-                    'The server returned an unexpected response. Your account has not been confirmed. Please try again.'
-                );
+        if (result.email_sent === true) {
 
-                return;
+            if (selectedType === 'provider') {
+
+                successDescription.textContent =
+                    'Your provider application has been submitted successfully. ' +
+                    'A verification email has been sent to your inbox. ' +
+                    'Please verify your email address before logging in. ' +
+                    'Your provider application will then await admin review.';
+
+            } else {
+
+                successDescription.textContent =
+                    'Your customer account has been created successfully. ' +
+                    'A verification email has been sent to your inbox. ' +
+                    'Please verify your email address before logging in to Servora.';
             }
 
-           const responseText = await response.text();
+        } else {
+
+            successDescription.textContent =
+                result.message ||
+                'Your account was created, but the verification email could not be sent. Please try again later.';
+        }
+
+        // Display the success modal.
+        successModal.classList.add('show');
+
+        successModal.setAttribute('aria-hidden', 'false');
+
+        document.body.style.overflow = 'hidden';
+
+        // Reset the registration form.
+        resetRegistrationForm();
+
+    } catch (error) {
+
+        console.error('Registration error:', error);
+
+        showRegistrationError(
+            'We could not read the server response. Your account may already have been created. Please check your email before trying to register again.'
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML = originalText;
+    }
+});
+
 
 // Remove whitespace and BOM characters from the beginning.
 const cleanResponse = responseText.replace(/^[\s\uFEFF]+/, '');
