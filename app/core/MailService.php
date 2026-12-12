@@ -106,10 +106,10 @@ class MailService
                 ],
                 CURLOPT_POSTFIELDS => $payload,
 
-                // Google Apps Script may redirect its response.
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_MAXREDIRS => 5,
-                CURLOPT_POSTREDIR => CURL_REDIR_POST_ALL,
+              // Follow Google's redirect.
+// Allow cURL to convert the POST to GET after a 302 redirect.
+CURLOPT_FOLLOWLOCATION => true,
+CURLOPT_MAXREDIRS => 5,
 
                 CURLOPT_CONNECTTIMEOUT => 20,
                 CURLOPT_TIMEOUT => 60,
