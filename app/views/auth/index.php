@@ -1196,32 +1196,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const appUrl = <?= json_encode(APP_URL) ?>;
 
-    // Main panels and headings.
+    // --------------------------------------------------
+    // ELEMENTS
+    // --------------------------------------------------
+
     const loginPanel = document.getElementById('loginPanel');
     const registerPanel = document.getElementById('registerPanel');
     const authHeading = document.getElementById('authHeading');
     const authDescription = document.getElementById('authDescription');
     const authMessage = document.getElementById('authMessage');
 
-    const showRegisterLink = document.getElementById('showRegister');
-    const showLoginLink = document.getElementById('showLogin');
-
-    // Forms.
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
 
-    // Login fields.
     const loginEmail = document.getElementById('loginEmail');
     const loginPassword = document.getElementById('loginPassword');
 
-    // Registration fields.
     const nameInput = document.getElementById('registerName');
     const emailInput = document.getElementById('registerEmail');
     const phoneInput = document.getElementById('registerPhone');
     const passwordInput = document.getElementById('registerPassword');
     const confirmPasswordInput = document.getElementById('confirmPassword');
 
-    // Provider fields.
     const providerFields = document.getElementById('providerFields');
     const accountTypeInputs = document.querySelectorAll(
         'input[name="account_type"]'
@@ -1234,87 +1230,88 @@ document.addEventListener('DOMContentLoaded', function () {
     const providerDescription = document.getElementById('providerDescription');
     const providerAddress = document.getElementById('providerAddress');
 
-    // Location dropdowns.
     const stateSelect = document.getElementById('providerStateSelect');
     const districtSelect = document.getElementById('providerDistrictSelect');
     const postOfficeSelect = document.getElementById('providerPostOfficeSelect');
 
     const pincodeDisplay = document.getElementById('providerPincodeDisplay');
-
     const providerCity = document.getElementById('providerCity');
     const providerState = document.getElementById('providerState');
     const providerPincode = document.getElementById('providerPincode');
 
-    // Modals.
     const successModal = document.getElementById('registrationSuccessModal');
     const errorModal = document.getElementById('registrationErrorModal');
     const errorModalMessage = document.getElementById('registrationErrorMessage');
 
-    const closeErrorModalButton = document.getElementById('closeRegistrationError');
-    const errorModalOkButton = document.getElementById('registrationErrorOk');
+    const closeErrorModalButton =
+        document.getElementById('closeRegistrationError');
+
+    const errorModalOkButton =
+        document.getElementById('registrationErrorOk');
+
+    // --------------------------------------------------
+    // COMMON JSON RESPONSE HANDLER
+    // --------------------------------------------------
+
+    async function parseServerResponse(response, requestName = 'Request') {
+
+        const responseText = await response.text();
+
+        // Remove BOM and invisible characters at the beginning.
+        const cleanResponse = responseText.replace(
+            /^[\s\uFEFF\u200B\u2060]+/u,
+            ''
+        );
+
+        try {
+            return JSON.parse(cleanResponse);
+
+        } catch (error) {
+
+            console.error(requestName + ' JSON parsing failed:', error);
+            console.error(requestName + ' HTTP status:', response.status);
+            console.error(
+                requestName + ' Content-Type:',
+                response.headers.get('content-type')
+            );
+            console.error(
+                requestName + ' Actual server response:',
+                JSON.stringify(responseText)
+            );
+            console.error(
+                requestName + ' Cleaned server response:',
+                JSON.stringify(cleanResponse)
+            );
+
+            throw new Error(
+                requestName + ': The server returned invalid JSON.'
+            );
+        }
+    }
 
     // --------------------------------------------------
     // GENERAL HELPERS
     // --------------------------------------------------
 
-
-/**
- * Safely reads and parses JSON returned by PHP.
- * Handles BOM and invisible characters at the beginning.
- */
-async function parseServerResponse(response, requestName = 'Request') {
-
-    const responseText = await response.text();
-
-    // Remove BOM and invisible characters from the beginning.
-    const cleanResponse = responseText.replace(
-        /^[\s\uFEFF\u200B\u2060]+/u,
-        ''
-    );
-
-    try {
-        return JSON.parse(cleanResponse);
-
-    } catch (error) {
-
-        console.error(requestName + ' JSON parsing failed:', error);
-        console.error(requestName + ' HTTP status:', response.status);
-        console.error(
-            requestName + ' Content-Type:',
-            response.headers.get('content-type')
-        );
-
-        console.error(
-            requestName + ' Actual server response:',
-            JSON.stringify(responseText)
-        );
-
-        console.error(
-            requestName + ' Cleaned server response:',
-            JSON.stringify(cleanResponse)
-        );
-
-        throw new Error(
-            requestName + ': The server returned invalid JSON.'
-        );
-    }
-}
-
-
     function showMessage(message, success) {
+
         authMessage.textContent = message;
         authMessage.style.display = 'block';
+
         authMessage.classList.remove('success', 'error');
         authMessage.classList.add(success ? 'success' : 'error');
     }
 
     function hideMessage() {
+
         authMessage.style.display = 'none';
         authMessage.textContent = '';
+
         authMessage.classList.remove('success', 'error');
     }
 
     function setFieldFeedback(input, feedbackId, message, valid) {
+
         const feedback = document.getElementById(feedbackId);
 
         if (!input || !feedback) {
@@ -1343,32 +1340,45 @@ async function parseServerResponse(response, requestName = 'Request') {
     }
 
     function showRegistrationError(message) {
+
         errorModalMessage.textContent = message ||
             'Please review your information and try again.';
 
         errorModal.classList.add('show');
         errorModal.setAttribute('aria-hidden', 'false');
+
         document.body.style.overflow = 'hidden';
 
         errorModalOkButton.focus();
     }
 
     function closeRegistrationError() {
+
         errorModal.classList.remove('show');
         errorModal.setAttribute('aria-hidden', 'true');
+
         document.body.style.overflow = '';
     }
 
-    closeErrorModalButton.addEventListener('click', closeRegistrationError);
-    errorModalOkButton.addEventListener('click', closeRegistrationError);
+    closeErrorModalButton.addEventListener(
+        'click',
+        closeRegistrationError
+    );
+
+    errorModalOkButton.addEventListener(
+        'click',
+        closeRegistrationError
+    );
 
     errorModal.addEventListener('click', function (event) {
+
         if (event.target === errorModal) {
             closeRegistrationError();
         }
     });
 
     document.addEventListener('keydown', function (event) {
+
         if (
             event.key === 'Escape' &&
             errorModal.classList.contains('show')
@@ -1378,14 +1388,17 @@ async function parseServerResponse(response, requestName = 'Request') {
     });
 
     function isValidEmail(value) {
+
         return value.length <= 254 &&
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     }
 
     function focusFirstInvalidField() {
+
         const firstInvalid = Array.from(
             registerForm.querySelectorAll('.is-invalid')
         ).find(function (field) {
+
             return field.type !== 'radio' &&
                 field.getClientRects().length > 0 &&
                 !field.disabled;
@@ -1401,6 +1414,7 @@ async function parseServerResponse(response, requestName = 'Request') {
         });
 
         setTimeout(function () {
+
             if (
                 firstInvalid.classList.contains('select2-hidden-accessible') &&
                 window.jQuery &&
@@ -1410,6 +1424,7 @@ async function parseServerResponse(response, requestName = 'Request') {
             } else {
                 firstInvalid.focus({ preventScroll: true });
             }
+
         }, 350);
     }
 
@@ -1417,35 +1432,51 @@ async function parseServerResponse(response, requestName = 'Request') {
     // LOGIN / REGISTRATION PANEL SWITCHING
     // --------------------------------------------------
 
-    showRegisterLink.addEventListener('click', function (event) {
-        event.preventDefault();
+    document.getElementById('showRegister').addEventListener(
+        'click',
+        function (event) {
 
-        loginPanel.style.display = 'none';
-        registerPanel.style.display = 'block';
+            event.preventDefault();
 
-        authHeading.textContent = 'Create your account';
-        authDescription.textContent =
-            'Create an account to get started with Servora.';
+            loginPanel.style.display = 'none';
+            registerPanel.style.display = 'block';
 
-        hideMessage();
+            authHeading.textContent = 'Create your account';
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+            authDescription.textContent =
+                'Create an account to get started with Servora.';
 
-    showLoginLink.addEventListener('click', function (event) {
-        event.preventDefault();
+            hideMessage();
 
-        registerPanel.style.display = 'none';
-        loginPanel.style.display = 'block';
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    );
 
-        authHeading.textContent = 'Welcome back';
-        authDescription.textContent =
-            'Sign in to manage your bookings, services and reviews.';
+    document.getElementById('showLogin').addEventListener(
+        'click',
+        function (event) {
 
-        hideMessage();
+            event.preventDefault();
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+            registerPanel.style.display = 'none';
+            loginPanel.style.display = 'block';
+
+            authHeading.textContent = 'Welcome back';
+
+            authDescription.textContent =
+                'Sign in to manage your bookings, services and reviews.';
+
+            hideMessage();
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    );
 
     // --------------------------------------------------
     // SELECT2 INITIALIZATION
@@ -1456,34 +1487,44 @@ async function parseServerResponse(response, requestName = 'Request') {
         typeof jQuery.fn.select2 === 'function';
 
     if (hasSelect2) {
+
         jQuery('.searchable-location-select').select2({
             width: '100%',
             minimumResultsForSearch: 0,
             placeholder: 'Select an option',
             allowClear: true,
+
             language: {
                 noResults: function () {
                     return 'No matching locations found.';
                 },
+
                 searching: function () {
                     return 'Searching...';
                 }
             }
         });
+
     } else {
-        console.error('Select2 is not available. Check your layout scripts.');
+
+        console.error(
+            'Select2 is not available. Check your layout scripts.'
+        );
     }
 
     function refreshSelect(select) {
+
         if (hasSelect2) {
             jQuery(select).trigger('change.select2');
         }
     }
 
     function resetLocationSelect(select, placeholder) {
+
         select.innerHTML = '';
 
         const option = document.createElement('option');
+
         option.value = '';
         option.textContent = placeholder;
 
@@ -1493,10 +1534,17 @@ async function parseServerResponse(response, requestName = 'Request') {
         refreshSelect(select);
     }
 
-    function populateLocationSelect(select, rows, placeholder, labelCallback) {
+    function populateLocationSelect(
+        select,
+        rows,
+        placeholder,
+        labelCallback
+    ) {
+
         resetLocationSelect(select, placeholder);
 
         rows.forEach(function (row) {
+
             const option = document.createElement('option');
 
             option.value = row.id;
@@ -1511,60 +1559,32 @@ async function parseServerResponse(response, requestName = 'Request') {
         });
 
         select.value = '';
+
         refreshSelect(select);
     }
 
-    /**
- * Fetches location information from the PHP backend.
- */
-async function fetchLocations(url) {
+    // --------------------------------------------------
+    // LOCATION FETCH FUNCTION
+    // --------------------------------------------------
 
-    const response = await fetch(url, {
-        method: 'GET',
-        credentials: 'same-origin',
-        headers: {
-            'Accept': 'application/json'
-        }
-    });
+    async function fetchLocations(url) {
 
-    const result = await parseServerResponse(
-        response,
-        'Location loading'
-    );
+        const response = await fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin',
 
-    if (!response.ok || !result.success) {
-        throw new Error(
-            result.message || 'Unable to load location information.'
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await parseServerResponse(
+            response,
+            'Location loading'
         );
-    }
-
-    return result.data || [];
-}
-
-
-
-       const responseText = await response.text();
-
-const cleanResponse = responseText
-    .replace(/^\uFEFF/, '')
-    .trim();
-
-let result;
-
-try {
-    result = JSON.parse(cleanResponse);
-} catch (error) {
-    console.error('Registration JSON parsing error:', error);
-    console.error('Actual registration response:', cleanResponse);
-
-    showRegistrationError(
-        'The server returned an invalid response. Please contact support or try again later.'
-    );
-
-    return;
-}
 
         if (!response.ok || !result.success) {
+
             throw new Error(
                 result.message || 'Unable to load location information.'
             );
@@ -1574,19 +1594,25 @@ try {
     }
 
     function clearProviderLocationValues() {
+
         providerCity.value = '';
         providerState.value = '';
         providerPincode.value = '';
         pincodeDisplay.value = '';
 
-        pincodeDisplay.classList.remove('is-valid', 'is-invalid');
+        pincodeDisplay.classList.remove(
+            'is-valid',
+            'is-invalid'
+        );
 
         const feedback = document.getElementById('pincodeFeedback');
+
         feedback.textContent = '';
         feedback.classList.remove('valid', 'invalid');
     }
 
     function updateProviderStateValue() {
+
         const selectedOption = stateSelect.selectedOptions[0];
 
         providerState.value =
@@ -1596,12 +1622,17 @@ try {
     }
 
     // --------------------------------------------------
-    // INDIA POST LOCATION LOADING
+    // LOAD STATES
     // --------------------------------------------------
 
     async function loadProviderStates() {
+
         try {
-            resetLocationSelect(stateSelect, 'Loading states...');
+
+            resetLocationSelect(
+                stateSelect,
+                'Loading states...'
+            );
 
             const states = await fetchLocations(
                 appUrl + '/locations/states'
@@ -1617,9 +1648,11 @@ try {
             );
 
             stateSelect.disabled = false;
+
             refreshSelect(stateSelect);
 
         } catch (error) {
+
             console.error('State loading error:', error);
 
             resetLocationSelect(
@@ -1628,6 +1661,7 @@ try {
             );
 
             stateSelect.disabled = true;
+
             refreshSelect(stateSelect);
 
             showMessage(
@@ -1637,9 +1671,21 @@ try {
         }
     }
 
+    // --------------------------------------------------
+    // LOAD DISTRICTS
+    // --------------------------------------------------
+
     async function loadProviderDistricts() {
-        resetLocationSelect(districtSelect, 'Loading districts...');
-        resetLocationSelect(postOfficeSelect, 'Select a district first');
+
+        resetLocationSelect(
+            districtSelect,
+            'Loading districts...'
+        );
+
+        resetLocationSelect(
+            postOfficeSelect,
+            'Select a district first'
+        );
 
         districtSelect.disabled = true;
         postOfficeSelect.disabled = true;
@@ -1647,16 +1693,26 @@ try {
         clearProviderLocationValues();
 
         if (!stateSelect.value) {
-            resetLocationSelect(districtSelect, 'Select a state first');
-            resetLocationSelect(postOfficeSelect, 'Select a district first');
+
+            resetLocationSelect(
+                districtSelect,
+                'Select a state first'
+            );
+
+            resetLocationSelect(
+                postOfficeSelect,
+                'Select a district first'
+            );
 
             updateProviderStateValue();
+
             return;
         }
 
         updateProviderStateValue();
 
         try {
+
             const districts = await fetchLocations(
                 appUrl + '/locations/districts?state_id=' +
                 encodeURIComponent(stateSelect.value)
@@ -1672,13 +1728,20 @@ try {
             );
 
             districtSelect.disabled = false;
+
             refreshSelect(districtSelect);
 
         } catch (error) {
+
             console.error('District loading error:', error);
 
-            resetLocationSelect(districtSelect, 'Unable to load districts');
+            resetLocationSelect(
+                districtSelect,
+                'Unable to load districts'
+            );
+
             districtSelect.disabled = true;
+
             refreshSelect(districtSelect);
 
             showInputError(
@@ -1689,24 +1752,33 @@ try {
         }
     }
 
+    // --------------------------------------------------
+    // LOAD POST OFFICES
+    // --------------------------------------------------
+
     async function loadProviderPostOffices() {
+
         resetLocationSelect(
             postOfficeSelect,
             'Loading areas and post offices...'
         );
 
         postOfficeSelect.disabled = true;
+
         clearProviderLocationValues();
 
         if (!districtSelect.value) {
+
             resetLocationSelect(
                 postOfficeSelect,
                 'Select a district first'
             );
+
             return;
         }
 
         try {
+
             const offices = await fetchLocations(
                 appUrl + '/locations/post-offices?district_id=' +
                 encodeURIComponent(districtSelect.value)
@@ -1717,18 +1789,25 @@ try {
                 offices,
                 'Select City / Area / Post Office',
                 function (row) {
-                    return row.name + ' â€” ' + row.pincode;
+                    return row.name + ' — ' + row.pincode;
                 }
             );
 
             postOfficeSelect.disabled = false;
+
             refreshSelect(postOfficeSelect);
 
         } catch (error) {
+
             console.error('Post office loading error:', error);
 
-            resetLocationSelect(postOfficeSelect, 'Unable to load areas');
+            resetLocationSelect(
+                postOfficeSelect,
+                'Unable to load areas'
+            );
+
             postOfficeSelect.disabled = true;
+
             refreshSelect(postOfficeSelect);
 
             showInputError(
@@ -1739,7 +1818,12 @@ try {
         }
     }
 
+    // --------------------------------------------------
+    // UPDATE SELECTED LOCATION VALUES
+    // --------------------------------------------------
+
     function updateProviderLocationValues() {
+
         const stateOption = stateSelect.selectedOptions[0];
         const officeOption = postOfficeSelect.selectedOptions[0];
 
@@ -1749,21 +1833,28 @@ try {
                 : '';
 
         if (!districtSelect.value) {
+
             providerCity.value = '';
             providerPincode.value = '';
             pincodeDisplay.value = '';
+
             return;
         }
 
         if (!officeOption || !postOfficeSelect.value) {
+
             providerCity.value = '';
             providerPincode.value = '';
             pincodeDisplay.value = '';
+
             return;
         }
 
         providerCity.value = officeOption.dataset.name || '';
-        providerPincode.value = officeOption.dataset.pincode || '';
+
+        providerPincode.value =
+            officeOption.dataset.pincode || '';
+
         pincodeDisplay.value = providerPincode.value;
 
         showInputSuccess(
@@ -1785,6 +1876,7 @@ try {
         );
 
         if (providerPincode.value) {
+
             showInputSuccess(
                 pincodeDisplay,
                 'pincodeFeedback',
@@ -1793,50 +1885,68 @@ try {
         }
     }
 
+    // Location dropdown events.
     if (hasSelect2) {
+
         jQuery(stateSelect).on('change', async function () {
+
             await loadProviderDistricts();
+
             updateProviderLocationValues();
         });
 
         jQuery(districtSelect).on('change', async function () {
+
             await loadProviderPostOffices();
+
             updateProviderLocationValues();
         });
 
         jQuery(postOfficeSelect).on('change', function () {
+
             updateProviderLocationValues();
         });
+
     } else {
+
         stateSelect.addEventListener('change', async function () {
+
             await loadProviderDistricts();
+
             updateProviderLocationValues();
         });
 
         districtSelect.addEventListener('change', async function () {
+
             await loadProviderPostOffices();
+
             updateProviderLocationValues();
         });
 
-        postOfficeSelect.addEventListener('change', updateProviderLocationValues);
+        postOfficeSelect.addEventListener(
+            'change',
+            updateProviderLocationValues
+        );
     }
 
-
-
     // --------------------------------------------------
-    // ACCOUNT TYPE AND PROVIDER FIELD VISIBILITY
+    // ACCOUNT TYPE
     // --------------------------------------------------
 
     function updateAccountType() {
+
         const selected = document.querySelector(
             'input[name="account_type"]:checked'
         );
 
-        const isProvider = selected && selected.value === 'provider';
+        const isProvider =
+            selected && selected.value === 'provider';
 
-        providerFields.classList.toggle('d-none', !isProvider);
+        providerFields.classList.toggle(
+            'd-none',
+            !isProvider
+        );
 
-        // Load locations only when Service Provider is selected.
         if (isProvider && stateSelect.options.length <= 1) {
             loadProviderStates();
         }
@@ -1852,12 +1962,17 @@ try {
         ];
 
         providerRequiredFields.forEach(function (field) {
+
             field.required = Boolean(isProvider);
         });
     }
 
     accountTypeInputs.forEach(function (input) {
-        input.addEventListener('change', updateAccountType);
+
+        input.addEventListener(
+            'change',
+            updateAccountType
+        );
     });
 
     updateAccountType();
@@ -1867,14 +1982,18 @@ try {
     // --------------------------------------------------
 
     function validateName() {
+
         const value = nameInput.value.trim();
 
-        const valid = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{1,49}$/u.test(value);
+        const valid =
+            /^[\p{L}\p{M}][\p{L}\p{M} .'-]{1,49}$/u.test(value);
 
         setFieldFeedback(
             nameInput,
             'nameFeedback',
-            valid ? 'Name looks good.' : 'Enter a name using 2â€“50 characters.',
+            valid
+                ? 'Name looks good.'
+                : 'Enter a name using 2–50 characters.',
             valid
         );
 
@@ -1882,12 +2001,15 @@ try {
     }
 
     function validateEmail() {
+
         const valid = isValidEmail(emailInput.value.trim());
 
         setFieldFeedback(
             emailInput,
             'emailFeedback',
-            valid ? 'Email address looks valid.' : 'Enter a valid email address.',
+            valid
+                ? 'Email address looks valid.'
+                : 'Enter a valid email address.',
             valid
         );
 
@@ -1895,6 +2017,7 @@ try {
     }
 
     function validatePhone() {
+
         const valid = /^[6-9][0-9]{9}$/.test(phoneInput.value);
 
         setFieldFeedback(
@@ -1910,6 +2033,7 @@ try {
     }
 
     function updatePasswordRule(ruleId, valid) {
+
         const rule = document.getElementById(ruleId);
         const icon = rule.querySelector('i');
 
@@ -1922,6 +2046,7 @@ try {
     }
 
     function validatePassword() {
+
         const password = passwordInput.value;
 
         const rules = {
@@ -1941,13 +2066,22 @@ try {
         const valid = Object.values(rules).every(Boolean);
 
         if (password.length === 0) {
-            passwordInput.classList.remove('is-valid', 'is-invalid');
 
-            const feedback = document.getElementById('passwordFeedback');
+            passwordInput.classList.remove(
+                'is-valid',
+                'is-invalid'
+            );
+
+            const feedback = document.getElementById(
+                'passwordFeedback'
+            );
+
             feedback.textContent = '';
+
             feedback.classList.remove('valid', 'invalid');
 
         } else if (valid) {
+
             showInputSuccess(
                 passwordInput,
                 'passwordFeedback',
@@ -1955,6 +2089,7 @@ try {
             );
 
         } else {
+
             showInputError(
                 passwordInput,
                 'passwordFeedback',
@@ -1970,18 +2105,26 @@ try {
     }
 
     function validateConfirmPassword() {
+
         const confirmation = confirmPasswordInput.value;
-        const valid = confirmation.length > 0 &&
+
+        const valid =
+            confirmation.length > 0 &&
             passwordInput.value === confirmation;
 
         if (!confirmation) {
-            confirmPasswordInput.classList.remove('is-valid', 'is-invalid');
+
+            confirmPasswordInput.classList.remove(
+                'is-valid',
+                'is-invalid'
+            );
 
             const feedback = document.getElementById(
                 'confirmPasswordFeedback'
             );
 
             feedback.textContent = '';
+
             feedback.classList.remove('valid', 'invalid');
 
             return false;
@@ -1990,7 +2133,9 @@ try {
         setFieldFeedback(
             confirmPasswordInput,
             'confirmPasswordFeedback',
-            valid ? 'Passwords match.' : 'Passwords do not match.',
+            valid
+                ? 'Passwords match.'
+                : 'Passwords do not match.',
             valid
         );
 
@@ -1998,67 +2143,97 @@ try {
     }
 
     function validateCategory() {
+
         const valid = mainCategory.value !== '';
 
         setFieldFeedback(
             mainCategory,
             'categoryFeedback',
-            valid ? 'Category selected.' : 'Please select a service category.',
+            valid
+                ? 'Category selected.'
+                : 'Please select a service category.',
             valid
         );
 
         return valid;
     }
 
-    // Show subcategory examples for the selected main category.
-    mainCategory.addEventListener('change', function () {
-        const selectedOption = mainCategory.options[
-            mainCategory.selectedIndex
-        ];
+    // --------------------------------------------------
+    // CATEGORY SUBCATEGORIES
+    // --------------------------------------------------
 
-        if (!selectedOption || !selectedOption.dataset.subcategories) {
+    mainCategory.addEventListener('change', function () {
+
+        const selectedOption =
+            mainCategory.options[mainCategory.selectedIndex];
+
+        if (
+            !selectedOption ||
+            !selectedOption.dataset.subcategories
+        ) {
+
             categoryHelp.textContent =
                 'Select a category to see the services included in it.';
 
             validateCategory();
+
             return;
         }
 
         let subcategories = [];
 
         try {
+
             subcategories = JSON.parse(
                 selectedOption.dataset.subcategories
             );
+
         } catch (error) {
-            console.error('Could not read category examples:', error);
+
+            console.error(
+                'Could not read category examples:',
+                error
+            );
         }
 
         if (!subcategories.length) {
+
             categoryHelp.textContent =
                 'No service examples are available for this category.';
 
             validateCategory();
+
             return;
         }
 
         const heading = document.createElement('strong');
+
         heading.textContent =
-            'Services included in ' + selectedOption.textContent.trim();
+            'Services included in ' +
+            selectedOption.textContent.trim();
 
         const list = document.createElement('ul');
 
         subcategories.forEach(function (item) {
+
             const listItem = document.createElement('li');
+
             listItem.textContent = item.name;
+
             list.appendChild(listItem);
         });
 
         categoryHelp.replaceChildren(heading, list);
+
         validateCategory();
     });
 
+    // --------------------------------------------------
+    // PROVIDER FIELD VALIDATION
+    // --------------------------------------------------
+
     function validateProviderFields() {
+
         let valid = true;
 
         if (!validateCategory()) {
@@ -2071,13 +2246,17 @@ try {
             businessNameValue.length < 1 ||
             businessNameValue.length > 150
         ) {
+
             showInputError(
                 businessName,
                 'businessNameFeedback',
                 'Please enter a business name (maximum 150 characters).'
             );
+
             valid = false;
+
         } else {
+
             showInputSuccess(
                 businessName,
                 'businessNameFeedback',
@@ -2085,19 +2264,24 @@ try {
             );
         }
 
-        const descriptionValue = providerDescription.value.trim();
+        const descriptionValue =
+            providerDescription.value.trim();
 
         if (
             descriptionValue.length < 30 ||
             descriptionValue.length > 2000
         ) {
+
             showInputError(
                 providerDescription,
                 'descriptionFeedback',
                 'Description must contain 30 to 2000 characters.'
             );
+
             valid = false;
+
         } else {
+
             showInputSuccess(
                 providerDescription,
                 'descriptionFeedback',
@@ -2111,13 +2295,17 @@ try {
             addressValue.length < 1 ||
             addressValue.length > 255
         ) {
+
             showInputError(
                 providerAddress,
                 'addressFeedback',
                 'Please enter your business address.'
             );
+
             valid = false;
+
         } else {
+
             showInputSuccess(
                 providerAddress,
                 'addressFeedback',
@@ -2126,38 +2314,46 @@ try {
         }
 
         if (!stateSelect.value) {
+
             showInputError(
                 stateSelect,
                 'stateFeedback',
                 'Please select a state.'
             );
+
             valid = false;
         }
 
         if (!districtSelect.value) {
+
             showInputError(
                 districtSelect,
                 'districtFeedback',
                 'Please select a district.'
             );
+
             valid = false;
         }
 
         if (!postOfficeSelect.value) {
+
             showInputError(
                 postOfficeSelect,
                 'cityFeedback',
                 'Please select a city, area or post office.'
             );
+
             valid = false;
         }
 
         if (!/^[0-9]{6}$/.test(providerPincode.value)) {
+
             showInputError(
                 pincodeDisplay,
                 'pincodeFeedback',
                 'Please select a valid PIN Code.'
             );
+
             valid = false;
         }
 
@@ -2169,9 +2365,11 @@ try {
     // --------------------------------------------------
 
     nameInput.addEventListener('input', validateName);
+
     emailInput.addEventListener('input', validateEmail);
 
     phoneInput.addEventListener('input', function () {
+
         phoneInput.value = phoneInput.value
             .replace(/\D/g, '')
             .slice(0, 10);
@@ -2180,18 +2378,26 @@ try {
     });
 
     passwordInput.addEventListener('input', validatePassword);
-    confirmPasswordInput.addEventListener('input', validateConfirmPassword);
+
+    confirmPasswordInput.addEventListener(
+        'input',
+        validateConfirmPassword
+    );
 
     businessName.addEventListener('input', function () {
+
         const value = this.value.trim();
 
         if (value.length > 0 && value.length <= 150) {
+
             showInputSuccess(
                 this,
                 'businessNameFeedback',
                 'Looks good.'
             );
+
         } else {
+
             showInputError(
                 this,
                 'businessNameFeedback',
@@ -2201,15 +2407,19 @@ try {
     });
 
     providerDescription.addEventListener('input', function () {
+
         const value = this.value.trim();
 
         if (value.length >= 30 && value.length <= 2000) {
+
             showInputSuccess(
                 this,
                 'descriptionFeedback',
                 'Description looks good.'
             );
+
         } else {
+
             showInputError(
                 this,
                 'descriptionFeedback',
@@ -2219,15 +2429,19 @@ try {
     });
 
     providerAddress.addEventListener('input', function () {
+
         const value = this.value.trim();
 
         if (value.length > 0 && value.length <= 255) {
+
             showInputSuccess(
                 this,
                 'addressFeedback',
                 'Address looks good.'
             );
+
         } else {
+
             showInputError(
                 this,
                 'addressFeedback',
@@ -2241,13 +2455,19 @@ try {
     // --------------------------------------------------
 
     loginEmail.addEventListener('input', function () {
+
         const value = this.value.trim();
 
         if (!value) {
+
             this.classList.remove('is-valid', 'is-invalid');
 
-            const feedback = document.getElementById('loginEmailFeedback');
+            const feedback = document.getElementById(
+                'loginEmailFeedback'
+            );
+
             feedback.textContent = '';
+
             feedback.classList.remove('valid', 'invalid');
 
             return;
@@ -2258,13 +2478,17 @@ try {
         setFieldFeedback(
             this,
             'loginEmailFeedback',
-            valid ? 'Email format looks valid.' : 'Enter a valid email address.',
+            valid
+                ? 'Email format looks valid.'
+                : 'Enter a valid email address.',
             valid
         );
     });
 
     loginPassword.addEventListener('input', function () {
+
         if (this.value.length > 0) {
+
             this.classList.remove('is-invalid');
 
             const feedback = document.getElementById(
@@ -2272,6 +2496,7 @@ try {
             );
 
             feedback.textContent = '';
+
             feedback.classList.remove('valid', 'invalid');
         }
     });
@@ -2280,184 +2505,157 @@ try {
     // PASSWORD VISIBILITY
     // --------------------------------------------------
 
-    document.querySelectorAll('.toggle-password').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const target = document.getElementById(this.dataset.target);
-            const icon = this.querySelector('i');
+    document.querySelectorAll('.toggle-password').forEach(
+        function (button) {
 
-            if (!target || !icon) {
-                return;
-            }
+            button.addEventListener('click', function () {
 
-            const showPassword = target.type === 'password';
+                const target = document.getElementById(
+                    this.dataset.target
+                );
 
-            target.type = showPassword ? 'text' : 'password';
+                const icon = this.querySelector('i');
 
-            icon.className = showPassword
-                ? 'bi bi-eye-slash'
-                : 'bi bi-eye';
+                if (!target || !icon) {
+                    return;
+                }
 
-            this.setAttribute(
-                'aria-label',
-                showPassword ? 'Hide password' : 'Show password'
-            );
+                const showPassword =
+                    target.type === 'password';
 
-            this.setAttribute(
-                'aria-pressed',
-                showPassword ? 'true' : 'false'
-            );
-        });
-    });
+                target.type = showPassword
+                    ? 'text'
+                    : 'password';
 
+                icon.className = showPassword
+                    ? 'bi bi-eye-slash'
+                    : 'bi bi-eye';
 
-/**
- * Safely parse JSON responses from the server.
- * Removes BOM and invisible characters before parsing.
- */
-async function parseServerResponse(response, requestName = 'Request') {
+                this.setAttribute(
+                    'aria-label',
+                    showPassword
+                        ? 'Hide password'
+                        : 'Show password'
+                );
 
-    const responseText = await response.text();
-
-    // Remove BOM and invisible characters at the beginning.
-    const cleanResponse = responseText.replace(
-        /^[\s\uFEFF\u200B\u2060]+/,
-        ''
+                this.setAttribute(
+                    'aria-pressed',
+                    showPassword ? 'true' : 'false'
+                );
+            });
+        }
     );
-
-    try {
-        return JSON.parse(cleanResponse);
-
-    } catch (error) {
-
-        console.error(requestName + ' JSON parsing failed:', error);
-
-        console.error(
-            requestName + ' HTTP status:',
-            response.status
-        );
-
-        console.error(
-            requestName + ' Content-Type:',
-            response.headers.get('content-type')
-        );
-
-        console.error(
-            requestName + ' Actual response:',
-            responseText
-        );
-
-        throw error;
-    }
-}
-
 
     // --------------------------------------------------
     // LOGIN AJAX SUBMISSION
     // --------------------------------------------------
 
-  // --------------------------------------------------
-// LOGIN AJAX SUBMISSION
-// --------------------------------------------------
+    loginForm.addEventListener('submit', async function (event) {
 
-loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
 
-    event.preventDefault();
+        const button = document.getElementById('loginButton');
+        const originalText = button.innerHTML;
 
-    const button = document.getElementById('loginButton');
-    const originalText = button.innerHTML;
+        const email = loginEmail.value.trim();
 
-    const email = loginEmail.value.trim();
-    const emailValid = isValidEmail(email);
-    const passwordValid = loginPassword.value.length > 0;
+        const emailValid = isValidEmail(email);
+        const passwordValid = loginPassword.value.length > 0;
 
-    setFieldFeedback(
-        loginEmail,
-        'loginEmailFeedback',
-        emailValid ? '' : 'Please enter a valid email address.',
-        emailValid
-    );
-
-    setFieldFeedback(
-        loginPassword,
-        'loginPasswordFeedback',
-        passwordValid ? '' : 'Please enter your password.',
-        passwordValid
-    );
-
-    if (!emailValid || !passwordValid) {
-
-        const firstInvalid = loginForm.querySelector('.is-invalid');
-
-        if (firstInvalid) {
-            firstInvalid.focus();
-        }
-
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = 'Signing in...';
-
-    hideMessage();
-
-    try {
-
-        const response = await fetch(appUrl + '/login', {
-            method: 'POST',
-            body: new FormData(loginForm),
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'application/json'
-            }
-        });
-
-        const result = await parseServerResponse(
-            response,
-            'Login'
+        setFieldFeedback(
+            loginEmail,
+            'loginEmailFeedback',
+            emailValid ? '' : 'Please enter a valid email address.',
+            emailValid
         );
 
-        if (!response.ok || !result.success) {
+        setFieldFeedback(
+            loginPassword,
+            'loginPasswordFeedback',
+            passwordValid ? '' : 'Please enter your password.',
+            passwordValid
+        );
 
-            showMessage(
-                result.message || 'Unable to log in. Please try again.',
-                false
-            );
+        if (!emailValid || !passwordValid) {
+
+            const firstInvalid =
+                loginForm.querySelector('.is-invalid');
+
+            if (firstInvalid) {
+                firstInvalid.focus();
+            }
 
             return;
         }
 
-        showMessage(
-            result.message || 'Login successful!',
-            true
-        );
+        button.disabled = true;
+        button.textContent = 'Signing in...';
 
-        if (result.redirect) {
-            window.location.assign(result.redirect);
+        hideMessage();
+
+        try {
+
+            const response = await fetch(appUrl + '/login', {
+                method: 'POST',
+                body: new FormData(loginForm),
+                credentials: 'same-origin',
+
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const result = await parseServerResponse(
+                response,
+                'Login'
+            );
+
+            if (!response.ok || !result.success) {
+
+                showMessage(
+                    result.message ||
+                    'Unable to log in. Please try again.',
+                    false
+                );
+
+                return;
+            }
+
+            showMessage(
+                result.message || 'Login successful!',
+                true
+            );
+
+            if (result.redirect) {
+                window.location.assign(result.redirect);
+            }
+
+        } catch (error) {
+
+            console.error('Login error:', error);
+
+            showMessage(
+                'We could not process the login response. Please try again.',
+                false
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.innerHTML = originalText;
         }
+    });
 
-    } catch (error) {
-
-        console.error('Login error:', error);
-
-        showMessage(
-            'We could not process the login response. Please try again.',
-            false
-        );
-
-    } finally {
-
-        button.disabled = false;
-        button.innerHTML = originalText;
-    }
-});
     // --------------------------------------------------
     // RESET REGISTRATION FORM AFTER SUCCESS
     // --------------------------------------------------
 
     function resetRegistrationForm() {
+
         registerForm.reset();
 
         updateAccountType();
+
         clearProviderLocationValues();
 
         resetLocationSelect(
@@ -2474,48 +2672,77 @@ loginForm.addEventListener('submit', async function (event) {
         postOfficeSelect.disabled = true;
 
         if (hasSelect2) {
+
             jQuery(districtSelect).trigger('change.select2');
             jQuery(postOfficeSelect).trigger('change.select2');
         }
 
-        registerForm.querySelectorAll('.is-valid, .is-invalid')
-            .forEach(function (field) {
-                field.classList.remove('is-valid', 'is-invalid');
-            });
+        registerForm.querySelectorAll(
+            '.is-valid, .is-invalid'
+        ).forEach(function (field) {
 
-        registerForm.querySelectorAll('.field-feedback')
-            .forEach(function (feedback) {
-                feedback.textContent = '';
-                feedback.classList.remove('valid', 'invalid');
-            });
+            field.classList.remove(
+                'is-valid',
+                'is-invalid'
+            );
+        });
 
-        document.querySelectorAll('.password-rule')
-            .forEach(function (rule) {
-                rule.classList.remove('valid', 'invalid');
+        registerForm.querySelectorAll(
+            '.field-feedback'
+        ).forEach(function (feedback) {
 
-                const icon = rule.querySelector('i');
+            feedback.textContent = '';
 
-                if (icon) {
-                    icon.className = 'bi bi-circle';
-                }
-            });
+            feedback.classList.remove(
+                'valid',
+                'invalid'
+            );
+        });
 
-        document.querySelectorAll('.toggle-password')
-            .forEach(function (button) {
-                const target = document.getElementById(button.dataset.target);
-                const icon = button.querySelector('i');
+        document.querySelectorAll(
+            '.password-rule'
+        ).forEach(function (rule) {
 
-                if (target) {
-                    target.type = 'password';
-                }
+            rule.classList.remove(
+                'valid',
+                'invalid'
+            );
 
-                if (icon) {
-                    icon.className = 'bi bi-eye';
-                }
+            const icon = rule.querySelector('i');
 
-                button.setAttribute('aria-label', 'Show password');
-                button.setAttribute('aria-pressed', 'false');
-            });
+            if (icon) {
+                icon.className = 'bi bi-circle';
+            }
+        });
+
+        document.querySelectorAll(
+            '.toggle-password'
+        ).forEach(function (button) {
+
+            const target = document.getElementById(
+                button.dataset.target
+            );
+
+            const icon = button.querySelector('i');
+
+            if (target) {
+                target.type = 'password';
+            }
+
+            if (icon) {
+                icon.className = 'bi bi-eye';
+            }
+
+            button.setAttribute(
+                'aria-label',
+                'Show password'
+            );
+
+            button.setAttribute(
+                'aria-pressed',
+                'false'
+            );
+        });
 
         categoryHelp.textContent =
             'Select a category to see the services included in it.';
@@ -2525,201 +2752,90 @@ loginForm.addEventListener('submit', async function (event) {
     // REGISTRATION AJAX SUBMISSION
     // --------------------------------------------------
 
-   // --------------------------------------------------
-// REGISTRATION AJAX SUBMISSION
-// --------------------------------------------------
+    registerForm.addEventListener('submit', async function (event) {
 
-registerForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
 
-    event.preventDefault();
+        const button = document.getElementById('registerButton');
+        const originalText = button.innerHTML;
 
-    const button = document.getElementById('registerButton');
-    const originalText = button.innerHTML;
-
-    const selectedAccount = document.querySelector(
-        'input[name="account_type"]:checked'
-    );
-
-    const selectedType = selectedAccount
-        ? selectedAccount.value
-        : '';
-
-    // Validate all registration fields.
-    const nameValid = validateName();
-    const emailValid = validateEmail();
-    const phoneValid = validatePhone();
-    const passwordValid = validatePassword();
-    const confirmValid = validateConfirmPassword();
-
-    const providerValid = selectedType !== 'provider'
-        ? true
-        : validateProviderFields();
-
-    if (
-        !nameValid ||
-        !emailValid ||
-        !phoneValid ||
-        !passwordValid ||
-        !confirmValid ||
-        !providerValid
-    ) {
-
-        showRegistrationError(
-            'Some required information is missing or incorrect. Please review the highlighted fields and try again.'
+        const selectedAccount = document.querySelector(
+            'input[name="account_type"]:checked'
         );
 
-        focusFirstInvalidField();
+        const selectedType = selectedAccount
+            ? selectedAccount.value
+            : '';
 
-        return;
-    }
+        // Validate customer fields.
+        const nameValid = validateName();
+        const emailValid = validateEmail();
+        const phoneValid = validatePhone();
+        const passwordValid = validatePassword();
+        const confirmValid = validateConfirmPassword();
 
-    button.disabled = true;
-    button.textContent = 'Creating account...';
+        // Validate provider fields only for providers.
+        const providerValid = selectedType !== 'provider'
+            ? true
+            : validateProviderFields();
 
-    hideMessage();
-
-    try {
-
-        const response = await fetch(registerForm.action, {
-            method: 'POST',
-            body: new FormData(registerForm),
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'application/json'
-            }
-        });
-
-        // Prevent unexpected redirects.
-        if (response.redirected) {
-
-            console.error(
-                'Registration was redirected to:',
-                response.url
-            );
+        if (
+            !nameValid ||
+            !emailValid ||
+            !phoneValid ||
+            !passwordValid ||
+            !confirmValid ||
+            !providerValid
+        ) {
 
             showRegistrationError(
-                'The server redirected your registration request instead of returning a confirmation. Please refresh the page and check whether your account was created.'
+                'Some required information is missing or incorrect. Please review the highlighted fields and try again.'
             );
-
-            return;
-        }
-
-        // Parse the response using the common JSON parser.
-        const result = await parseServerResponse(
-            response,
-            'Registration'
-        );
-
-        if (!response.ok || !result.success) {
-
-            const message = result.message ||
-                'Unable to create your account. Please check your details and try again.';
-
-            showRegistrationError(message);
-
-            const lowerMessage = message.toLowerCase();
-
-            if (lowerMessage.includes('email')) {
-
-                showInputError(
-                    emailInput,
-                    'emailFeedback',
-                    message
-                );
-
-            } else if (
-                lowerMessage.includes('mobile') ||
-                lowerMessage.includes('phone')
-            ) {
-
-                showInputError(
-                    phoneInput,
-                    'phoneFeedback',
-                    message
-                );
-            }
 
             focusFirstInvalidField();
 
             return;
         }
 
-        // Registration was successful.
-        const successDescription = document.getElementById(
-            'registrationSuccessMessage'
-        );
+        button.disabled = true;
+        button.textContent = 'Creating account...';
 
-        if (result.email_sent === true) {
+        hideMessage();
 
-            if (selectedType === 'provider') {
+        try {
 
-                successDescription.textContent =
-                    'Your provider application has been submitted successfully. ' +
-                    'A verification email has been sent to your inbox. ' +
-                    'Please verify your email address before logging in. ' +
-                    'Your provider application will then await admin review.';
+            const response = await fetch(registerForm.action, {
+                method: 'POST',
+                body: new FormData(registerForm),
+                credentials: 'same-origin',
 
-            } else {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
 
-                successDescription.textContent =
-                    'Your customer account has been created successfully. ' +
-                    'A verification email has been sent to your inbox. ' +
-                    'Please verify your email address before logging in to Servora.';
+            // Handle unexpected redirects.
+            if (response.redirected) {
+
+                console.error(
+                    'Registration was redirected to:',
+                    response.url
+                );
+
+                showRegistrationError(
+                    'The server redirected your registration request instead of returning a confirmation. Please refresh the page and check whether your account was created.'
+                );
+
+                return;
             }
 
-        } else {
-
-            successDescription.textContent =
-                result.message ||
-                'Your account was created, but the verification email could not be sent. Please try again later.';
-        }
-
-        // Display the success modal.
-        successModal.classList.add('show');
-
-        successModal.setAttribute('aria-hidden', 'false');
-
-        document.body.style.overflow = 'hidden';
-
-        // Reset the registration form.
-        resetRegistrationForm();
-
-    } catch (error) {
-
-        console.error('Registration error:', error);
-
-        showRegistrationError(
-            'We could not read the server response. Your account may already have been created. Please check your email before trying to register again.'
-        );
-
-    } finally {
-
-        button.disabled = false;
-        button.innerHTML = originalText;
-    }
-});
-
-
-// Remove whitespace and BOM characters from the beginning.
-const cleanResponse = responseText.replace(/^[\s\uFEFF]+/, '');
-
-let result;
-
-try {
-    result = JSON.parse(cleanResponse);
-} catch (error) {
-    console.error('Registration JSON parsing error:', error);
-    console.error('Actual registration response:', responseText);
-    console.error('Cleaned registration response:', cleanResponse);
-
-    showRegistrationError(
-        'The server returned an invalid response. Please try again later.'
-    );
-
-    return;
-}
+            const result = await parseServerResponse(
+                response,
+                'Registration'
+            );
 
             if (!response.ok || !result.success) {
+
                 const message = result.message ||
                     'Unable to create your account. Please check your details and try again.';
 
@@ -2728,15 +2844,18 @@ try {
                 const lowerMessage = message.toLowerCase();
 
                 if (lowerMessage.includes('email')) {
+
                     showInputError(
                         emailInput,
                         'emailFeedback',
                         message
                     );
+
                 } else if (
                     lowerMessage.includes('mobile') ||
                     lowerMessage.includes('phone')
                 ) {
+
                     showInputError(
                         phoneInput,
                         'phoneFeedback',
@@ -2745,52 +2864,63 @@ try {
                 }
 
                 focusFirstInvalidField();
+
                 return;
             }
 
-            // Registration succeeds without automatically logging in.
+            // Registration was successful.
+            const successDescription = document.getElementById(
+                'registrationSuccessMessage'
+            );
 
-// Registration succeeds without automatically logging in.
-const successDescription = document.getElementById(
-    'registrationSuccessMessage'
-);
+            if (result.email_sent === true) {
 
-if (result.email_sent === true) {
+                if (selectedType === 'provider') {
 
-    if (selectedType === 'provider') {
-        successDescription.textContent =
-            'Your provider application has been submitted successfully. ' +
-            'A verification email has been sent to your inbox. ' +
-            'Please verify your email address before logging in. ' +
-            'Your provider application will then await admin review.';
-    } else {
-        successDescription.textContent =
-            'Your customer account has been created successfully. ' +
-            'A verification email has been sent to your inbox. ' +
-            'Please verify your email address before logging in to Servora.';
-    }
+                    successDescription.textContent =
+                        'Your provider application has been submitted successfully. ' +
+                        'A verification email has been sent to your inbox. ' +
+                        'Please verify your email address before logging in. ' +
+                        'Your provider application will then await admin review.';
 
-} else {
+                } else {
 
-    successDescription.textContent =
-        result.message ||
-        'Your account was created, but the verification email could not be sent. Please try again later.';
-}
+                    successDescription.textContent =
+                        'Your customer account has been created successfully. ' +
+                        'A verification email has been sent to your inbox. ' +
+                        'Please verify your email address before logging in to Servora.';
+                }
 
-successModal.classList.add('show');
-successModal.setAttribute('aria-hidden', 'false');
-document.body.style.overflow = 'hidden';
+            } else {
 
-resetRegistrationForm();
+                successDescription.textContent =
+                    result.message ||
+                    'Your account was created, but the verification email could not be sent. Please try again later.';
+            }
+
+            // Show the registration success modal.
+            successModal.classList.add('show');
+
+            successModal.setAttribute(
+                'aria-hidden',
+                'false'
+            );
+
+            document.body.style.overflow = 'hidden';
+
+            // Reset form after successful registration.
+            resetRegistrationForm();
 
         } catch (error) {
+
             console.error('Registration error:', error);
 
             showRegistrationError(
-                'We could not complete your registration because of a connection or server error. Your account has not been confirmed. Please try again.'
+                'We could not read the server response. Your account may already have been created. Please check your email before trying to register again.'
             );
 
         } finally {
+
             button.disabled = false;
             button.innerHTML = originalText;
         }
@@ -2803,50 +2933,66 @@ resetRegistrationForm();
     const initialTab = <?= json_encode($activeTab) ?>;
 
     if (initialTab === 'register') {
+
         loginPanel.style.display = 'none';
         registerPanel.style.display = 'block';
 
         authHeading.textContent = 'Create your account';
+
         authDescription.textContent =
             'Create an account to get started with Servora.';
+
     } else {
+
         registerPanel.style.display = 'none';
         loginPanel.style.display = 'block';
 
         authHeading.textContent = 'Welcome back';
+
         authDescription.textContent =
             'Sign in to manage your bookings, services and reviews.';
     }
 
+    // --------------------------------------------------
+    // PASSWORD RESET SUCCESS MESSAGE
+    // --------------------------------------------------
 
-    // Display password reset result after returning to login.
     const passwordResetStatus = new URLSearchParams(
         window.location.search
     ).get('password_reset');
 
     if (passwordResetStatus === 'success') {
+
         showMessage(
             'Your password has been reset successfully. You can now log in to Servora.',
             true
         );
     }
 
-    // Display email verification result after returning to login.
+    // --------------------------------------------------
+    // EMAIL VERIFICATION RESULT
+    // --------------------------------------------------
+
     const verificationStatus = new URLSearchParams(
         window.location.search
     ).get('verified');
 
     if (verificationStatus === 'success') {
+
         showMessage(
             'Your email address has been verified successfully. You can now log in to Servora.',
             true
         );
+
     } else if (verificationStatus === 'invalid') {
+
         showMessage(
             'This verification link is invalid or has expired. Please request a new verification email.',
             false
         );
+
     } else if (verificationStatus === 'error') {
+
         showMessage(
             'We could not verify your email address because of a server error. Please try again later.',
             false
