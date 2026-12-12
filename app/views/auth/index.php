@@ -2489,7 +2489,26 @@ const result = JSON.parse(responseText.replace(/^\uFEFF/, '').trim());
                 return;
             }
 
-            const result = await response.json();
+           const responseText = await response.text();
+
+// Remove whitespace and BOM characters from the beginning.
+const cleanResponse = responseText.replace(/^[\s\uFEFF]+/, '');
+
+let result;
+
+try {
+    result = JSON.parse(cleanResponse);
+} catch (error) {
+    console.error('Registration JSON parsing error:', error);
+    console.error('Actual registration response:', responseText);
+    console.error('Cleaned registration response:', cleanResponse);
+
+    showRegistrationError(
+        'The server returned an invalid response. Please try again later.'
+    );
+
+    return;
+}
 
             if (!response.ok || !result.success) {
                 const message = result.message ||
