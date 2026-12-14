@@ -1,170 +1,17 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // =====================================
-    // CUSTOMER REGISTRATION
-    // =====================================
-
-    const registerForm = document.getElementById('registerForm');
-
-    if (registerForm) {
-
-        registerForm.addEventListener('submit', async function (event) {
-
-            event.preventDefault();
-
-            const submitButton = registerForm.querySelector(
-                'button[type="submit"]'
-            );
-
-            const messageBox = document.getElementById('authMessage');
-
-            const originalButtonText = submitButton.innerHTML;
-
-            messageBox.classList.remove('success', 'error');
-            messageBox.style.display = 'none';
-            messageBox.textContent = '';
-
-            submitButton.disabled = true;
-            submitButton.textContent = 'Creating account...';
-
-            try {
-
-                const response = await fetch('/servora/public/register', {
-
-                    method: 'POST',
-
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-
-                    body: new URLSearchParams(
-                        new FormData(registerForm)
-                    )
-
-                });
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || 'Registration failed.'
-                    );
-                }
-
-                messageBox.classList.add('success');
-                messageBox.textContent = result.message;
-                messageBox.style.display = 'block';
-
-                setTimeout(function () {
-
-                    if (result.redirect) {
-                        window.location.href = result.redirect;
-                    } else {
-                        window.location.href = '/servora/public/login';
-                    }
-
-                }, 1500);
-
-            } catch (error) {
-
-                messageBox.classList.add('error');
-                messageBox.textContent = error.message;
-                messageBox.style.display = 'block';
-
-            } finally {
-
-                submitButton.disabled = false;
-                submitButton.innerHTML = originalButtonText;
-
-            }
-
-        });
-
-    }
-
-
-    // =====================================
-    // CUSTOMER LOGIN
-    // =====================================
-
-    const loginForm = document.getElementById('loginForm');
-
-    if (loginForm) {
-
-        loginForm.addEventListener('submit', async function (event) {
-
-            event.preventDefault();
-
-            const submitButton = loginForm.querySelector(
-                'button[type="submit"]'
-            );
-
-            const messageBox = document.getElementById('authMessage');
-
-            const originalButtonText = submitButton.innerHTML;
-
-            messageBox.classList.remove('success', 'error');
-            messageBox.style.display = 'none';
-            messageBox.textContent = '';
-
-            submitButton.disabled = true;
-            submitButton.textContent = 'Signing in...';
-
-            try {
-
-                const response = await fetch('/servora/public/login', {
-
-                    method: 'POST',
-
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-
-                    body: new URLSearchParams(
-                        new FormData(loginForm)
-                    )
-
-                });
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || 'Login failed.'
-                    );
-                }
-
-                messageBox.classList.add('success');
-                messageBox.textContent = result.message;
-                messageBox.style.display = 'block';
-
-                setTimeout(function () {
-
-                    if (result.redirect) {
-                        window.location.href = result.redirect;
-                    } else {
-                        window.location.href = '/servora/public/dashboard';
-                    }
-
-                }, 1000);
-
-            } catch (error) {
-
-                messageBox.classList.add('error');
-                messageBox.textContent = error.message;
-                messageBox.style.display = 'block';
-
-            } finally {
-
-                submitButton.disabled = false;
-                submitButton.innerHTML = originalButtonText;
-
-            }
-
-        });
-
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | IMPORTANT
+    |--------------------------------------------------------------------------
+    | Login and registration are handled inside:
+    | app/views/auth/index.php
+    |
+    | Do not add login or registration submit handlers here.
+    | This prevents duplicate POST requests.
+    |--------------------------------------------------------------------------
+    */
 
 
     /*
@@ -311,167 +158,138 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    
-/*
-|--------------------------------------------------------------------------
-| POPULAR SERVICES - INFINITE SMOOTH MOUSE WHEEL SCROLLING
-|--------------------------------------------------------------------------
-| - Smooth horizontal animation
-| - Infinite looping
-| - No automatic movement
-| - No vertical page scrolling while hovering over carousel
-| - No duplicate initialization
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | POPULAR SERVICES - INFINITE SMOOTH MOUSE WHEEL SCROLLING
+    |--------------------------------------------------------------------------
+    | - Smooth horizontal animation
+    | - Infinite looping
+    | - No automatic movement
+    | - No vertical page scrolling while hovering over carousel
+    | - No duplicate initialization
+    |--------------------------------------------------------------------------
+    */
 
-const popularTrack = document.querySelector(
-    '.homepage-guest-services .featured-services-track'
-);
+    const popularTrack = document.querySelector(
+        '.homepage-guest-services .featured-services-track'
+    );
 
-if (
-    popularTrack &&
-    popularTrack.dataset.infiniteScrollInitialized !== 'true'
-) {
+    if (
+        popularTrack &&
+        popularTrack.dataset.infiniteScrollInitialized !== 'true'
+    ) {
 
-    const originalCards = Array.from(popularTrack.children);
+        const originalCards = Array.from(popularTrack.children);
 
-    if (originalCards.length > 1) {
+        if (originalCards.length > 1) {
 
-        popularTrack.dataset.infiniteScrollInitialized = 'true';
+            popularTrack.dataset.infiniteScrollInitialized = 'true';
 
-        // Disable native snapping and smooth scrolling.
-        popularTrack.style.scrollBehavior = 'auto';
-        popularTrack.style.scrollSnapType = 'none';
+            // Disable native snapping and smooth scrolling.
+            popularTrack.style.scrollBehavior = 'auto';
+            popularTrack.style.scrollSnapType = 'none';
 
-        // Get the gap between cards.
-        const styles = getComputedStyle(popularTrack);
+            // Get the gap between cards.
+            const styles = getComputedStyle(popularTrack);
 
-        const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+            const gap = parseFloat(styles.columnGap || styles.gap) || 0;
 
-        // Calculate the complete width of one card group,
-        // including the gap between the last and first cards.
-        function getGroupWidth() {
+            // Calculate the complete width of one card group,
+            // including the gap between the last and first cards.
+            function getGroupWidth() {
 
-            return originalCards.reduce(function (total, card) {
+                return originalCards.reduce(function (total, card) {
 
-                return total + card.getBoundingClientRect().width;
+                    return total + card.getBoundingClientRect().width;
 
-            }, 0) + (gap * originalCards.length);
-
-        }
-
-        const groupWidth = getGroupWidth();
-
-        if (groupWidth > popularTrack.clientWidth) {
-
-            // Create previous and next duplicate groups.
-            const before = document.createDocumentFragment();
-            const after = document.createDocumentFragment();
-
-            originalCards.forEach(function (card) {
-
-                before.appendChild(card.cloneNode(true));
-                after.appendChild(card.cloneNode(true));
-
-            });
-
-            popularTrack.prepend(before);
-            popularTrack.appendChild(after);
-
-            // Start from the original service group.
-            popularTrack.scrollLeft = groupWidth;
-
-            let targetScroll = groupWidth;
-            let animationFrame = null;
-
-            /*
-            |--------------------------------------------------------------------------
-            | INFINITE POSITION RESET
-            |--------------------------------------------------------------------------
-            */
-
-            function normalizePosition() {
-
-                const current = popularTrack.scrollLeft;
-
-                // Moving beyond the last original group.
-                if (current >= groupWidth * 2) {
-
-                    popularTrack.scrollLeft =
-                        current - groupWidth;
-
-                    targetScroll -= groupWidth;
-
-                }
-
-                // Moving before the first original group.
-                else if (current < groupWidth) {
-
-                    popularTrack.scrollLeft =
-                        current + groupWidth;
-
-                    targetScroll += groupWidth;
-
-                }
+                }, 0) + (gap * originalCards.length);
 
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | SMOOTH ANIMATION
-            |--------------------------------------------------------------------------
-            */
+            const groupWidth = getGroupWidth();
 
-            function animateScroll() {
+            if (groupWidth > popularTrack.clientWidth) {
 
-                normalizePosition();
+                // Create previous and next duplicate groups.
+                const before = document.createDocumentFragment();
+                const after = document.createDocumentFragment();
 
-                const current = popularTrack.scrollLeft;
+                originalCards.forEach(function (card) {
 
-                const distance = targetScroll - current;
+                    before.appendChild(card.cloneNode(true));
+                    after.appendChild(card.cloneNode(true));
 
-                // Finish animation when target is reached.
-                if (Math.abs(distance) < 0.5) {
+                });
 
-                    popularTrack.scrollLeft = targetScroll;
+                popularTrack.prepend(before);
+                popularTrack.appendChild(after);
 
-                    animationFrame = null;
+                // Start from the original service group.
+                popularTrack.scrollLeft = groupWidth;
 
-                    return;
+                let targetScroll = groupWidth;
+                let animationFrame = null;
+
+                /*
+                |--------------------------------------------------------------------------
+                | INFINITE POSITION RESET
+                |--------------------------------------------------------------------------
+                */
+
+                function normalizePosition() {
+
+                    const current = popularTrack.scrollLeft;
+
+                    // Moving beyond the last original group.
+                    if (current >= groupWidth * 2) {
+
+                        popularTrack.scrollLeft =
+                            current - groupWidth;
+
+                        targetScroll -= groupWidth;
+
+                    }
+
+                    // Moving before the first original group.
+                    else if (current < groupWidth) {
+
+                        popularTrack.scrollLeft =
+                            current + groupWidth;
+
+                        targetScroll += groupWidth;
+
+                    }
 
                 }
 
-                // Smooth animation speed.
-                popularTrack.scrollLeft =
-                    current + (distance * 0.12);
+                /*
+                |--------------------------------------------------------------------------
+                | SMOOTH ANIMATION
+                |--------------------------------------------------------------------------
+                */
 
-                animationFrame = requestAnimationFrame(
-                    animateScroll
-                );
+                function animateScroll() {
 
-            }
+                    normalizePosition();
 
-            /*
-            |--------------------------------------------------------------------------
-            | MOUSE WHEEL CONTROL
-            |--------------------------------------------------------------------------
-            */
+                    const current = popularTrack.scrollLeft;
 
-            popularTrack.addEventListener('wheel', function (event) {
+                    const distance = targetScroll - current;
 
-                // Convert vertical mouse wheel into horizontal scrolling.
-                if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-                    return;
-                }
+                    // Finish animation when target is reached.
+                    if (Math.abs(distance) < 0.5) {
 
-                // Prevent the webpage from moving vertically.
-                event.preventDefault();
+                        popularTrack.scrollLeft = targetScroll;
 
-                // Add wheel movement to the animation target.
-                targetScroll += event.deltaY * 1.2;
+                        animationFrame = null;
 
-                // Start animation if it is not already running.
-                if (animationFrame === null) {
+                        return;
+
+                    }
+
+                    // Smooth animation speed.
+                    popularTrack.scrollLeft =
+                        current + (distance * 0.12);
 
                     animationFrame = requestAnimationFrame(
                         animateScroll
@@ -479,19 +297,46 @@ if (
 
                 }
 
-            }, {
-                passive: false
-            });
+                /*
+                |--------------------------------------------------------------------------
+                | MOUSE WHEEL CONTROL
+                |--------------------------------------------------------------------------
+                */
 
-        } else {
+                popularTrack.addEventListener('wheel', function (event) {
 
-            popularTrack.dataset.infiniteScrollInitialized = 'false';
+                    // Convert vertical mouse wheel into horizontal scrolling.
+                    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+                        return;
+                    }
+
+                    // Prevent the webpage from moving vertically.
+                    event.preventDefault();
+
+                    // Add wheel movement to the animation target.
+                    targetScroll += event.deltaY * 1.2;
+
+                    // Start animation if it is not already running.
+                    if (animationFrame === null) {
+
+                        animationFrame = requestAnimationFrame(
+                            animateScroll
+                        );
+
+                    }
+
+                }, {
+                    passive: false
+                });
+
+            } else {
+
+                popularTrack.dataset.infiniteScrollInitialized = 'false';
+
+            }
 
         }
 
     }
-
-}
-
 
 });
