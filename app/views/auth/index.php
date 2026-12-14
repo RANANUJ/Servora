@@ -2304,6 +2304,171 @@ include APP_ROOT . '/app/views/layouts/header.php';
     }
 
 }
+
+
+/* =========================================
+   AUTH PAGE VISIBILITY + FULL-BLEED FIX
+   ========================================= */
+
+/* Remove browser default whitespace. */
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Full-width split-screen layout. */
+.auth-page {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+.auth-shell {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.auth-brand-panel,
+.auth-main {
+    min-height: 100vh;
+}
+
+/* Restore the complete login form. */
+#loginPanel:not([hidden]) {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+#loginPanel:not([hidden]) > #loginForm,
+#loginPanel:not([hidden]) > .auth-switch {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+#loginPanel:not([hidden]) .auth-form-group,
+#loginPanel:not([hidden]) .auth-forgot-row {
+    display: block !important;
+    visibility: visible !important;
+}
+
+#loginPanel:not([hidden]) .auth-submit {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Preserve the mobile layout. */
+@media (max-width: 720px) {
+    .auth-page {
+        min-height: auto;
+        padding: 20px 12px;
+    }
+
+    .auth-shell {
+        width: 100%;
+        max-width: 570px;
+        min-height: auto;
+        margin: 0 auto;
+        border: 1px solid rgba(14, 26, 48, .07);
+        border-radius: 17px;
+        box-shadow: 0 18px 55px rgba(14, 26, 48, .09);
+    }
+
+    .auth-brand-panel,
+    .auth-main {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 520px) {
+    .auth-page {
+        padding: 12px 9px;
+    }
+
+    .auth-shell {
+        border-radius: 12px;
+    }
+}
+
+/* =========================================
+   SERVORA AUTH - REGISTRATION VISIBILITY
+   ========================================= */
+
+/* The old global stylesheet hides every auth panel.
+   Explicitly show the registration panel when it is active. */
+#registerPanel:not([hidden]) {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Keep the registration form and its contents visible. */
+#registerPanel:not([hidden]) #registerForm,
+#registerPanel:not([hidden]) .auth-switch {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Ensure the form sections and fields are visible. */
+#registerPanel:not([hidden]) .form-section,
+#registerPanel:not([hidden]) .auth-form-group,
+#registerPanel:not([hidden]) .form-row,
+#registerPanel:not([hidden]) .account-type-grid,
+#registerPanel:not([hidden]) .auth-submit {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Remove the unwanted whitespace around the desktop layout. */
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.auth-page {
+    width: 100%;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.auth-shell {
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+}
+
+/* Keep the existing mobile card layout. */
+@media (max-width: 720px) {
+    .auth-page {
+        padding: 20px 12px;
+    }
+
+    .auth-shell {
+        max-width: 570px;
+        border-radius: 17px;
+    }
+}
+
+@media (max-width: 520px) {
+    .auth-page {
+        padding: 12px 9px;
+    }
+
+    .auth-shell {
+        border-radius: 12px;
+    }
+}
+
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
