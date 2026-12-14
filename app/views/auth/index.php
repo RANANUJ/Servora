@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -3204,6 +3204,72 @@ body:has(.auth-page) .auth-page {
     padding-top: 0 !important;
 }
 
+
+/* =========================================
+   AUTH PAGES - REMOVE TOP GAP
+========================================= */
+
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+}
+
+/* Header must begin at the top of the viewport */
+body:has(.auth-page) > .servora-main-header {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    transform: none !important;
+}
+
+/* Auth split-screen starts immediately below header */
+body:has(.auth-page) > .auth-page {
+    display: block;
+    position: relative;
+    top: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: calc(100vh - 76px) !important;
+    height: calc(100dvh - 76px) !important;
+    min-height: 0 !important;
+}
+
+/* Split-screen panels fill the remaining height */
+body:has(.auth-page) .auth-shell,
+body:has(.auth-page) .auth-brand-panel,
+body:has(.auth-page) .auth-main {
+    height: 100% !important;
+    min-height: 0 !important;
+}
+
+/* Preserve mobile header and page scrolling */
+@media (max-width: 575px) {
+    body:has(.auth-page) > .servora-main-header {
+        height: 66px !important;
+        min-height: 66px !important;
+    }
+
+    body:has(.auth-page) > .auth-page {
+        height: auto !important;
+        min-height: calc(100dvh - 66px) !important;
+        overflow: visible !important;
+    }
+
+    body:has(.auth-page) .auth-shell,
+    body:has(.auth-page) .auth-brand-panel,
+    body:has(.auth-page) .auth-main {
+        height: auto !important;
+        min-height: 0 !important;
+    }
+}
 
 </style>
 <script>
