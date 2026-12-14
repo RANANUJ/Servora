@@ -1,4 +1,3 @@
-
 <?php
 $activePage = 'services';
 $pageTitle = 'Add New Service';

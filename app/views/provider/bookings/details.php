@@ -1,4 +1,3 @@
-
 <?php
 $activePage = 'bookings';
 $pageTitle = 'Booking Details';

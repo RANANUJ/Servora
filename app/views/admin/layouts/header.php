@@ -1,5 +1,3 @@
-
-
 <?php
 
 $pageTitle = $pageTitle ?? 'Admin Dashboard';

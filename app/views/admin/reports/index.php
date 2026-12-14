@@ -1,4 +1,3 @@
-
 <?php
 
 // Safely escape output before displaying it in HTML.

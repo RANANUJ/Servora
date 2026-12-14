@@ -21,8 +21,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
 ?>
 
 <section class="auth-page">
-    <div class="auth-container">
-
+   <div class="auth-container auth-container--<?= htmlspecialchars($activeTab, ENT_QUOTES, 'UTF-8') ?>">
         <div class="auth-card">
 
             <div class="auth-heading">
@@ -43,9 +42,9 @@ include APP_ROOT . '/app/views/layouts/header.php';
                  aria-live="polite" style="display:none;"></div>
 
             <!-- LOGIN FORM -->
-            <div id="loginPanel"
+           <div id="loginPanel"
                  class="auth-form-panel"
-                 style="<?= $activeTab === 'login' ? 'display:block;' : 'display:none;' ?>">
+                     <?= $activeTab !== 'login' ? 'hidden' : '' ?>>
 
                 <form id="loginForm" method="POST" novalidate>
 
@@ -98,10 +97,9 @@ include APP_ROOT . '/app/views/layouts/header.php';
             </div>
 
             <!-- REGISTRATION FORM -->
-            <div id="registerPanel"
-                 class="auth-form-panel"
-                 style="<?= $activeTab === 'register' ? 'display:block;' : 'display:none;' ?>">
-
+           <div id="registerPanel"
+     class="auth-form-panel"
+     <?= $activeTab !== 'register' ? 'hidden' : '' ?>>
                 <form id="registerForm" method="POST"
                       action="<?= APP_URL ?>/register" novalidate>
 
@@ -249,7 +247,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
                                           rows="4" minlength="30" maxlength="2000"
                                           placeholder="Describe your experience and services"></textarea>
                                 <small id="descriptionFeedback" class="field-feedback"></small>
-                                <small class="input-hint">30â€“2000 characters.</small>
+                               <small class="input-hint">30–2000 characters.</small>
                             </div>
 
                             <div class="auth-form-group">
@@ -319,50 +317,84 @@ include APP_ROOT . '/app/views/layouts/header.php';
                     </div>
 
                     <!-- PASSWORD SECTION: ALWAYS AT THE BOTTOM -->
-                    <div class="form-section password-section">
+                   <!-- PASSWORD SECTION -->
+<div class="form-section password-section">
 
-                        <h3>Set your password</h3>
-                        <p class="section-description">
-                            Choose a password to keep your account secure.
-                        </p>
+    <h3>Set your password</h3>
+    <p class="section-description">
+        Choose a password to keep your account secure.
+    </p>
 
-                        <div class="auth-form-group">
-                            <label for="registerPassword">Password</label>
+    <div class="password-fields-grid">
 
-                            <div class="password-input-wrapper">
-                                <input type="password" id="registerPassword"
-                                       name="password" minlength="8" maxlength="64"
-                                       autocomplete="new-password"
-                                       placeholder="Create a password" required>
+        <!-- Password -->
+        <div class="auth-form-group">
+            <label for="registerPassword">Password</label>
 
-                                <button type="button" class="toggle-password"
-                                        data-target="registerPassword"
-                                        aria-label="Show password"
-                                        aria-pressed="false">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                            </div>
+            <div class="password-input-wrapper">
+                <input type="password" id="registerPassword"
+                       name="password" minlength="8" maxlength="64"
+                       autocomplete="new-password"
+                       placeholder="Create a password" required>
 
-                            <small id="passwordFeedback" class="field-feedback"></small>
+                <button type="button" class="toggle-password"
+                        data-target="registerPassword"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
 
-                            <div class="password-requirements">
-                                <small id="passwordLength" class="password-rule">
-                                    <i class="bi bi-circle"></i> At least 8 characters
-                                </small>
-                                <small id="passwordLower" class="password-rule">
-                                    <i class="bi bi-circle"></i> One lowercase letter
-                                </small>
-                                <small id="passwordUpper" class="password-rule">
-                                    <i class="bi bi-circle"></i> One uppercase letter
-                                </small>
-                                <small id="passwordNumber" class="password-rule">
-                                    <i class="bi bi-circle"></i> One number
-                                </small>
-                                <small id="passwordSpecial" class="password-rule">
-                                    <i class="bi bi-circle"></i> One special character
-                                </small>
-                            </div>
-                        </div>
+            <small id="passwordFeedback" class="field-feedback"></small>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="auth-form-group">
+            <label for="confirmPassword">Confirm Password</label>
+
+            <div class="password-input-wrapper">
+                <input type="password" id="confirmPassword"
+                       name="confirm_password"
+                       autocomplete="new-password"
+                       placeholder="Enter your password again" required>
+
+                <button type="button" class="toggle-password"
+                        data-target="confirmPassword"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+
+            <small id="confirmPasswordFeedback" class="field-feedback"></small>
+        </div>
+
+    </div>
+
+    <!-- Full-width password checklist -->
+    <div class="password-requirements">
+        <small id="passwordLength" class="password-rule">
+            <i class="bi bi-circle"></i> At least 8 characters
+        </small>
+
+        <small id="passwordLower" class="password-rule">
+            <i class="bi bi-circle"></i> One lowercase letter
+        </small>
+
+        <small id="passwordUpper" class="password-rule">
+            <i class="bi bi-circle"></i> One uppercase letter
+        </small>
+
+        <small id="passwordNumber" class="password-rule">
+            <i class="bi bi-circle"></i> One number
+        </small>
+
+        <small id="passwordSpecial" class="password-rule">
+            <i class="bi bi-circle"></i> One special character
+        </small>
+    </div>
+
+</div>
 
                         <div class="auth-form-group">
                             <label for="confirmPassword">Confirm Password</label>
@@ -464,480 +496,713 @@ include APP_ROOT . '/app/views/layouts/header.php';
     </div>
 </div>
 <style>
+
+
+
+/* =========================================================
+   SERVORA AUTHENTICATION PAGE
+   Login | Registration | Customer | Service Provider
+========================================================= */
+
+/* -------------------------
+   1. GLOBAL AUTHENTICATION
+------------------------- */
+/* Never display an inactive authentication panel. */
+.auth-form-panel[hidden] {
+    display: none !important;
+}
+
+
+.auth-page,
+.auth-page * {
+    box-sizing: border-box;
+}
+
+.auth-page {
+    --servora-red: #D21216;
+    --servora-red-dark: #AC1014;
+    --servora-navy: #0E1A30;
+    --servora-bg: #F4F2EE;
+    --servora-muted: #778092;
+    --servora-border: #E6E8ED;
+    --servora-input-bg: #FAFAFB;
+
+    width: 100%;
+    min-height: calc(100vh - 80px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 45px 20px 55px;
+
+    background:
+        radial-gradient(
+            circle at 8% 10%,
+            rgba(210, 18, 22, 0.055),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 92% 90%,
+            rgba(14, 26, 48, 0.06),
+            transparent 35%
+        ),
+        var(--servora-bg);
+}
+
+/* -------------------------
+   2. MAIN AUTHENTICATION CARD
+------------------------- */
+
+.auth-container {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.auth-card {
+    width: 100%;
+    padding: 40px 42px;
+
+    background: #FFFFFF;
+
+    border: 1px solid rgba(14, 26, 48, 0.07);
+    border-radius: 18px;
+
+    box-shadow:
+        0 20px 60px rgba(14, 26, 48, 0.07),
+        0 4px 14px rgba(14, 26, 48, 0.035);
+}
+
+/* -------------------------
+   3. AUTHENTICATION HEADING
+------------------------- */
+
+.auth-heading {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.auth-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 14px;
+    margin-bottom: 15px;
+
+    border: 1px solid rgba(210, 18, 22, 0.15);
+    border-radius: 30px;
+
+    background: #FFF3F3;
+    color: var(--servora-red);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.auth-heading h1 {
+    margin: 0 0 10px;
+
+    color: var(--servora-navy);
+
+    font-size: clamp(25px, 4vw, 32px);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+}
+
 .auth-heading p {
-    margin: 0;
+    max-width: 420px;
+    margin: 0 auto;
+
     color: var(--servora-muted);
+
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
-/* Sections */
-.form-section {
-    padding: 23px 0;
-    border-bottom: 1px solid #ECEEF1;
-}
+/* -------------------------
+   4. FORM PANELS
+------------------------- */
 
-.form-section:first-child {
-    padding-top: 0;
-}
-
-.form-section h3 {
-    margin: 0 0 5px;
-    color: var(--servora-navy);
-    font-size: 16px;
-    font-weight: 750;
-}
-
-.section-description {
-    margin: 0 0 19px;
-    color: var(--servora-muted);
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-/* Fields */
-.auth-form-group {
+.auth-form-panel {
+    width: 100%;
     min-width: 0;
-    margin-bottom: 17px;
 }
 
-.auth-form-group:last-child {
-    margin-bottom: 0;
+.auth-form-panel form {
+    width: 100%;
 }
 
-.auth-form-group label {
+.auth-form-panel .form-group {
+    margin-bottom: 19px;
+}
+
+.auth-form-panel label,
+.auth-form-panel .form-label {
     display: block;
-    margin-bottom: 7px;
+
+    margin-bottom: 8px;
+
     color: var(--servora-navy);
+
     font-size: 12px;
     font-weight: 700;
 }
 
-#loginForm input,
-#registerForm input:not([type="radio"]),
-#registerForm select,
-#registerForm textarea {
+.auth-form-panel label .required,
+.auth-form-panel .required {
+    color: var(--servora-red);
+}
+
+/* -------------------------
+   5. INPUT FIELDS
+------------------------- */
+
+.auth-form-panel input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.auth-form-panel select,
+.auth-form-panel textarea {
     width: 100%;
-    min-height: 46px;
-    padding: 11px 13px;
+    min-height: 47px;
+
+    padding: 11px 14px;
+
     border: 1px solid var(--servora-border);
-    border-radius: 7px;
+    border-radius: 8px;
+
     outline: none;
-    background: #fff;
+
+    background: var(--servora-input-bg);
     color: var(--servora-navy);
+
     font-family: inherit;
     font-size: 13px;
-    transition: border-color .2s, box-shadow .2s;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background .2s ease;
 }
 
-#registerForm textarea {
-    min-height: 95px;
+.auth-form-panel textarea {
+    min-height: 100px;
     resize: vertical;
-    line-height: 1.6;
 }
 
-#loginForm input:focus,
-#registerForm input:focus,
-#registerForm select:focus,
-#registerForm textarea:focus {
+.auth-form-panel input::placeholder,
+.auth-form-panel textarea::placeholder {
+    color: #A4AAB5;
+    opacity: 1;
+}
+
+.auth-form-panel input:focus,
+.auth-form-panel select:focus,
+.auth-form-panel textarea:focus {
     border-color: var(--servora-red);
-    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
+
+    background: #FFFFFF;
+
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.09);
 }
 
-#loginForm input::placeholder,
-#registerForm input::placeholder,
-#registerForm textarea::placeholder {
-    color: #A1A8B1;
+.auth-form-panel input:disabled,
+.auth-form-panel select:disabled,
+.auth-form-panel textarea:disabled {
+    background: #F1F2F4;
+    cursor: not-allowed;
 }
 
-#registerForm input[readonly] {
-    background: #F3F4F6;
-    color: #667085;
+/* -------------------------
+   6. INPUT VALIDATION
+------------------------- */
+
+.auth-form-panel .is-invalid,
+.auth-form-panel input.is-invalid,
+.auth-form-panel select.is-invalid,
+.auth-form-panel textarea.is-invalid {
+    border-color: #DC3545 !important;
+    background-color: #FFF8F8;
 }
 
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+.auth-form-panel .is-valid,
+.auth-form-panel input.is-valid,
+.auth-form-panel select.is-valid,
+.auth-form-panel textarea.is-valid {
+    border-color: #198754 !important;
 }
 
-/* Account type */
-.account-type-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.account-type-option {
-    position: relative;
+.auth-form-panel .invalid-feedback,
+.auth-form-panel .error-message {
     display: block;
-    margin: 0;
+
+    margin-top: 6px;
+
+    color: #DC3545;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.auth-form-panel .valid-feedback {
+    display: block;
+
+    margin-top: 6px;
+
+    color: #198754;
+
+    font-size: 11px;
+}
+
+/* -------------------------
+   7. PASSWORD FIELDS
+------------------------- */
+
+.auth-form-panel .password-wrapper,
+.auth-form-panel .password-input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.auth-form-panel .password-wrapper input,
+.auth-form-panel .password-input-wrapper input {
+    padding-right: 48px;
+}
+
+.auth-form-panel .password-toggle,
+.auth-form-panel .toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    border: 0;
+    background: transparent;
+
+    color: #8991A0;
+
     cursor: pointer;
 }
 
-.account-type-option input {
+.auth-form-panel .password-toggle:hover,
+.auth-form-panel .toggle-password:hover {
+    color: var(--servora-red);
+}
+
+/* -------------------------
+   8. CHECKBOXES
+------------------------- */
+
+.auth-form-panel input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+
+    accent-color: var(--servora-red);
+
+    cursor: pointer;
+}
+
+.auth-form-panel .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+
+    margin-top: 12px;
+}
+
+.auth-form-panel .form-check label {
+    margin: 0;
+
+    color: #667085;
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+/* -------------------------
+   9. ACCOUNT TYPE SELECTION
+------------------------- */
+
+.account-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+
+    margin-bottom: 24px;
+}
+
+.account-type-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 115px;
+    padding: 17px 12px;
+
+    border: 1px solid var(--servora-border);
+    border-radius: 11px;
+
+    background: #FFFFFF;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.account-type-card:hover {
+    border-color: rgba(210, 18, 22, 0.45);
+    background: #FFFAFA;
+    transform: translateY(-2px);
+}
+
+.account-type-card.active,
+.account-type-card.selected,
+.account-type-card:has(input:checked) {
+    border-color: var(--servora-red);
+    background: #FFF5F5;
+
+    box-shadow: 0 0 0 3px rgba(210, 18, 22, 0.07);
+}
+
+.account-type-card input {
     position: absolute;
     opacity: 0;
     pointer-events: none;
 }
 
-.account-type-card {
-    min-height: 88px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 13px;
-    border: 1px solid var(--servora-border);
-    border-radius: 8px;
-    background: #fff;
-    text-align: center;
-    transition: border-color .2s, background .2s;
+.account-type-card .account-icon {
+    margin-bottom: 10px;
+
+    color: var(--servora-red);
+
+    font-size: 25px;
 }
 
-.account-type-card > i {
-    color: var(--servora-navy);
-    font-size: 20px;
-}
+.account-type-card h4 {
+    margin: 0 0 5px;
 
-.account-type-card strong {
     color: var(--servora-navy);
+
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
-.account-type-card small {
+.account-type-card p {
+    margin: 0;
+
     color: var(--servora-muted);
-    font-size: 11px;
+
+    font-size: 10px;
+    line-height: 1.5;
 }
 
-.account-type-option input:checked + .account-type-card {
-    border-color: var(--servora-red);
-    background: #FFF8F7;
+/* -------------------------
+   10. PROVIDER SECTION
+------------------------- */
+
+.provider-section {
+    width: 100%;
+    padding: 20px;
+
+    margin-top: 20px;
+    margin-bottom: 20px;
+
+    border: 1px solid #ECEEF2;
+    border-radius: 11px;
+
+    background: #FAFAFB;
 }
 
-.account-type-option input:checked + .account-type-card > i,
-.account-type-option input:checked + .account-type-card strong {
-    color: var(--servora-red);
-}
-
-/* Phone */
-.phone-input-wrapper {
-    display: flex;
-    min-height: 46px;
-    overflow: hidden;
-    border: 1px solid var(--servora-border);
-    border-radius: 7px;
-}
-
-.phone-input-wrapper:focus-within {
-    border-color: var(--servora-red);
-    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
-}
-
-.phone-prefix {
-    min-width: 53px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-right: 1px solid var(--servora-border);
-    background: #F7F8F9;
+.provider-section h3,
+.provider-section h4 {
     color: var(--servora-navy);
+    font-weight: 800;
+}
+
+.provider-section h3 {
+    margin: 0 0 16px;
+    font-size: 15px;
+}
+
+.provider-section h4 {
+    margin: 0 0 12px;
     font-size: 13px;
-    font-weight: 700;
 }
 
-.phone-input-wrapper input {
-    min-width: 0;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+.provider-section.d-none {
+    display: none !important;
 }
 
-/* Password */
-.password-input-wrapper {
-    position: relative;
+/* -------------------------
+   11. FORM SECTIONS
+------------------------- */
+
+.form-section {
+    padding-top: 20px;
+    margin-top: 20px;
+
+    border-top: 1px solid #ECEEF2;
 }
 
-.password-input-wrapper input {
-    padding-right: 45px !important;
+.form-section:first-child {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 0;
 }
 
-.toggle-password {
-    position: absolute;
-    top: 50%;
-    right: 9px;
-    width: 32px;
-    height: 32px;
+.form-section-title {
     display: flex;
     align-items: center;
-    justify-content: center;
-    transform: translateY(-50%);
-    border: 0;
-    border-radius: 5px;
-    background: transparent;
-    color: #7B8490;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-.toggle-password:hover {
-    color: var(--servora-red);
-    background: #F5F5F5;
-}
-
-.password-requirements {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
-    padding: 12px;
-    margin-top: 10px;
-    border: 1px solid #ECEEF1;
-    border-radius: 7px;
-    background: #F8F9FA;
-}
-
-.password-rule {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #858D98;
-    font-size: 11px;
-}
-
-.password-rule.valid {
-    color: #198754;
-}
-
-.password-rule.invalid {
-    color: #DC3545;
-}
-
-/* Provider information */
-.provider-note {
-    display: flex;
     gap: 9px;
-    padding: 12px;
-    margin-bottom: 18px;
-    border: 1px solid #E7E9ED;
-    border-radius: 7px;
-    background: #F7F8FA;
-    color: #586477;
-    font-size: 12px;
-    line-height: 1.6;
-}
 
-.provider-note i {
-    color: var(--servora-red);
-    font-size: 16px;
-}
+    margin-bottom: 17px;
 
-.category-help {
-    padding: 11px 12px;
-    margin-top: 8px;
-    border-radius: 7px;
-    background: #F6F7F8;
-    color: var(--servora-muted);
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.category-help strong {
     color: var(--servora-navy);
+
+    font-size: 14px;
+    font-weight: 800;
 }
 
-.category-help ul {
-    margin: 7px 0 0;
-    padding-left: 18px;
-    columns: 2;
+.form-section-title i,
+.form-section-title svg {
+    color: var(--servora-red);
 }
 
-.category-help li {
-    padding: 2px 0;
+/* -------------------------
+   12. GRID LAYOUTS
+------------------------- */
+
+.auth-form-panel .row {
+    --bs-gutter-x: 14px;
+    --bs-gutter-y: 0px;
 }
 
-.input-hint {
-    display: block;
-    margin-top: 6px;
-    color: #89919B;
-    font-size: 11px;
-}
+/* -------------------------
+   13. SELECT2 LOCATION FIELDS
+------------------------- */
 
-/* Select2 location dropdowns */
-#registerForm .select2-container {
+.auth-form-panel .select2-container {
     width: 100% !important;
 }
 
-#registerForm .select2-container--default .select2-selection--single {
-    height: 46px;
-    display: flex;
-    align-items: center;
+.auth-form-panel .select2-container--default .select2-selection--single {
+    height: 47px;
+
     border: 1px solid var(--servora-border);
-    border-radius: 7px;
-    background: #fff;
+    border-radius: 8px;
+
+    background: var(--servora-input-bg);
 }
 
-#registerForm .select2-container--default .select2-selection__rendered {
-    padding-left: 13px;
+.auth-form-panel .select2-container--default .select2-selection--single
+.select2-selection__rendered {
+    padding-left: 14px;
     padding-right: 35px;
+
     color: var(--servora-navy);
+
     font-size: 13px;
-    line-height: normal;
+    line-height: 45px;
 }
 
-#registerForm .select2-container--default .select2-selection__placeholder {
-    color: #A1A8B1;
+.auth-form-panel .select2-container--default .select2-selection--single
+.select2-selection__placeholder {
+    color: #A4AAB5;
 }
 
-#registerForm .select2-container--default .select2-selection__arrow {
-    height: 44px;
-    right: 7px;
-}
-
-#registerForm .select2-container--default.select2-container--focus
-.select2-selection--single,
-#registerForm .select2-container--default.select2-container--open
-.select2-selection--single {
-    border-color: var(--servora-red);
-    box-shadow: 0 0 0 3px rgba(210, 18, 22, .08);
-}
-
-#registerForm .select2-container--default.select2-container--disabled
-.select2-selection--single {
-    background: #F3F4F6;
+.auth-form-panel .select2-container--default .select2-selection--single
+.select2-selection__arrow {
+    height: 45px;
+    right: 9px;
 }
 
 .select2-dropdown {
-    overflow: hidden;
-    border: 1px solid var(--servora-border) !important;
-    border-radius: 7px !important;
-    z-index: 99999;
-}
-
-.select2-container--default .select2-search--dropdown {
-    padding: 8px;
-}
-
-.select2-container--default .select2-search--dropdown .select2-search__field {
-    min-height: 38px;
-    padding: 8px 10px;
     border: 1px solid var(--servora-border);
-    border-radius: 5px;
-    outline: none;
-    font-size: 12px;
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    box-shadow: 0 10px 30px rgba(14, 26, 48, 0.1);
 }
 
 .select2-container--default .select2-results__option {
-    padding: 9px 12px;
+    padding: 10px 13px;
+
     color: var(--servora-navy);
     font-size: 12px;
 }
 
-.select2-container--default .select2-results__option--highlighted {
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
     background: var(--servora-red);
-    color: #fff;
+    color: #FFFFFF;
 }
 
-.select2-container--default .select2-results__option--selected {
-    background: #FFF0EF;
-    color: var(--servora-red);
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    padding: 9px;
+
+    border: 1px solid var(--servora-border);
+    border-radius: 6px;
+
+    outline: none;
 }
 
-/* Validation */
-.field-feedback {
-    display: block;
-    margin-top: 6px;
+/* -------------------------
+   14. PASSWORD REQUIREMENTS
+------------------------- */
+
+.password-requirements {
+    padding: 13px 14px;
+    margin-top: 10px;
+
+    border: 1px solid #ECEEF2;
+    border-radius: 8px;
+
+    background: #FAFAFB;
+}
+
+.password-requirements p {
+    margin: 0 0 8px;
+
+    color: var(--servora-navy);
+
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
-.field-feedback:empty {
-    display: none;
+.password-requirements ul {
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
 }
 
-.field-feedback.valid {
+.password-requirements li {
+    margin-bottom: 5px;
+
+    color: var(--servora-muted);
+
+    font-size: 10px;
+}
+
+.password-requirements li:last-child {
+    margin-bottom: 0;
+}
+
+.password-requirements li.valid {
     color: #198754;
 }
 
-.field-feedback.invalid {
-    color: #DC3545;
-}
+/* -------------------------
+   15. SUBMIT BUTTON
+------------------------- */
 
-#loginForm input.is-invalid,
-#registerForm input.is-invalid,
-#registerForm select.is-invalid,
-#registerForm textarea.is-invalid {
-    border-color: #DC3545 !important;
-}
-
-#loginForm input.is-valid,
-#registerForm input.is-valid,
-#registerForm select.is-valid,
-#registerForm textarea.is-valid {
-    border-color: #198754 !important;
-}
-
-.phone-input-wrapper:has(input.is-invalid) {
-    border-color: #DC3545;
-}
-
-.phone-input-wrapper:has(input.is-valid) {
-    border-color: #198754;
-}
-
-#registerForm select.is-invalid + .select2 .select2-selection {
-    border-color: #DC3545 !important;
-}
-
-#registerForm select.is-valid + .select2 .select2-selection {
-    border-color: #198754 !important;
-}
-
-/* Submit button */
 .auth-submit {
     width: 100%;
-    min-height: 48px;
+    min-height: 49px;
+
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 9px;
+
+    padding: 13px 18px;
     margin-top: 22px;
-    padding: 12px 18px;
-    border: 0;
-    border-radius: 7px;
+
+    border: none;
+    border-radius: 8px;
+
     background: var(--servora-red);
-    color: #fff;
+    color: #FFFFFF;
+
+    font-family: inherit;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
+
     cursor: pointer;
-    transition: background .2s, transform .2s;
+
+    transition:
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
 }
 
 .auth-submit:hover {
     background: var(--servora-red-dark);
+
+    box-shadow: 0 6px 17px rgba(210, 18, 22, 0.19);
+
+    transform: translateY(-1px);
 }
 
 .auth-submit:active {
-    transform: translateY(1px);
+    transform: translateY(0);
 }
 
 .auth-submit:disabled {
     opacity: .65;
-    cursor: wait;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
-/* Links */
+/* -------------------------
+   16. FORGOT PASSWORD
+------------------------- */
+
+.auth-forgot,
+.forgot-password {
+    display: block;
+
+    color: var(--servora-red);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+.auth-forgot:hover,
+.forgot-password:hover {
+    color: var(--servora-red-dark);
+    text-decoration: underline;
+}
+
+/* -------------------------
+   17. LOGIN / REGISTER SWITCH
+------------------------- */
+
 .auth-switch {
-    margin-top: 22px;
+    margin-top: 24px;
+
     color: var(--servora-muted);
+
     font-size: 12px;
+    line-height: 1.7;
+
     text-align: center;
 }
 
 .auth-switch a {
     color: var(--servora-red);
-    font-weight: 700;
+    font-weight: 800;
+
     text-decoration: none;
 }
 
@@ -945,30 +1210,51 @@ include APP_ROOT . '/app/views/layouts/header.php';
     text-decoration: underline;
 }
 
+/* -------------------------
+   18. BACK TO HOME
+------------------------- */
+
 .auth-back {
-    padding-top: 18px;
-    margin-top: 24px;
-    border-top: 1px solid #ECEEF1;
+    padding-top: 20px;
+    margin-top: 25px;
+
+    border-top: 1px solid #ECEEF2;
+
     text-align: center;
 }
 
 .auth-back a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
     color: var(--servora-muted);
-    font-size: 12px;
+
+    font-size: 11px;
+    font-weight: 700;
+
     text-decoration: none;
+
+    transition: color .2s ease;
 }
 
 .auth-back a:hover {
     color: var(--servora-red);
 }
 
-/* Login messages */
+/* -------------------------
+   19. SUCCESS / ERROR MESSAGES
+------------------------- */
+
 .auth-message {
-    padding: 12px 14px;
-    margin-bottom: 18px;
-    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 19px;
+
+    border-radius: 8px;
+
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .auth-message.success {
@@ -983,131 +1269,797 @@ include APP_ROOT . '/app/views/layouts/header.php';
     color: #B42318;
 }
 
-/* Success and error modals */
-.registration-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    background: rgba(14, 26, 48, .65);
+.auth-message.warning {
+    border: 1px solid #FFE69C;
+    background: #FFF8E1;
+    color: #856404;
 }
 
-.registration-modal.show {
-    display: flex;
-}
+/* -------------------------
+   20. BOOTSTRAP ALERTS
+------------------------- */
 
-.registration-modal-content {
-    position: relative;
-    width: 100%;
-    max-width: 410px;
-    padding: 32px 27px;
-    border-radius: 12px;
-    background: #fff;
-    text-align: center;
-    box-shadow: 0 15px 50px rgba(0, 0, 0, .2);
-}
+.auth-card .alert {
+    padding: 12px 14px;
 
-.registration-modal-content h3 {
-    margin: 0 0 10px;
-    color: var(--servora-navy);
-    font-size: 21px;
-    font-weight: 750;
-}
+    border-radius: 8px;
 
-.registration-modal-content p {
-    margin: 0 0 21px;
-    color: var(--servora-muted);
     font-size: 12px;
+    line-height: 1.6;
+}
+
+/* -------------------------
+   21. MODALS
+------------------------- */
+
+.auth-page .modal-content {
+    border: none;
+    border-radius: 15px;
+
+    box-shadow: 0 20px 65px rgba(14, 26, 48, 0.2);
+}
+
+.auth-page .modal-header {
+    padding: 20px 22px;
+
+    border-bottom: 1px solid #ECEEF2;
+}
+
+.auth-page .modal-title {
+    color: var(--servora-navy);
+
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.auth-page .modal-body {
+    padding: 22px;
+
+    color: #596273;
+
+    font-size: 13px;
     line-height: 1.7;
 }
 
-.registration-success-icon,
-.registration-error-icon {
-    width: 58px;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 17px;
-    border-radius: 50%;
-    font-size: 27px;
+.auth-page .modal-footer {
+    padding: 15px 22px;
+
+    border-top: 1px solid #ECEEF2;
 }
 
-.registration-success-icon {
-    background: #E8F8EF;
-    color: #198754;
-}
-
-.registration-error-content {
-    border-top: 4px solid var(--servora-red);
-}
-.registration-error-icon {
-    background: #FFF0EF;
-    color: var(--servora-red);
-}
-
-.registration-login-button {
-    width: 100%;
-    min-height: 45px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 11px 16px;
-    border: 0;
-    border-radius: 7px;
+.auth-page .modal-footer .btn-primary {
+    border-color: var(--servora-red);
     background: var(--servora-red);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
 }
 
-.registration-login-button:hover {
+.auth-page .modal-footer .btn-primary:hover {
+    border-color: var(--servora-red-dark);
     background: var(--servora-red-dark);
-    color: #fff;
 }
 
-.registration-modal-close {
-    position: absolute;
-    top: 11px;
-    right: 11px;
-    width: 30px;
-    height: 30px;
-    border: 0;
-    border-radius: 5px;
-    background: #F1F2F4;
-    color: var(--servora-navy);
-    cursor: pointer;
+/* -------------------------
+   22. FORM HELP TEXT
+------------------------- */
+
+.auth-form-panel small,
+.auth-form-panel .form-text,
+.auth-form-panel .text-muted {
+    color: var(--servora-muted);
+
+    font-size: 10px;
+    line-height: 1.6;
 }
 
-/* Responsive layout */
-@media (max-width: 650px) {
+.auth-form-panel .form-text {
+    margin-top: 6px;
+}
+
+/* -------------------------
+   23. LINKS
+------------------------- */
+
+.auth-page a {
+    transition: color .2s ease;
+}
+
+/* -------------------------
+   24. RESPONSIVE - TABLETS
+------------------------- */
+
+@media (max-width: 768px) {
+
     .auth-page {
-        padding: 25px 12px;
+        min-height: calc(100vh - 65px);
+        padding: 35px 18px 45px;
+    }
+
+    .auth-container {
+        max-width: 560px;
     }
 
     .auth-card {
-        padding: 29px 22px;
+        padding: 34px 30px;
     }
 
-    .form-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
 }
 
-@media (max-width: 420px) {
+/* -------------------------
+   25. RESPONSIVE - MOBILE
+------------------------- */
+
+@media (max-width: 576px) {
+
+    .auth-page {
+        min-height: auto;
+        padding: 25px 14px 35px;
+    }
+
+    .auth-container {
+        max-width: 100%;
+    }
+
     .auth-card {
-        padding: 25px 16px;
+        padding: 27px 20px;
+        border-radius: 13px;
+    }
+
+    .auth-heading {
+        margin-bottom: 24px;
     }
 
     .auth-heading h1 {
         font-size: 25px;
+    }
+
+    .auth-heading p {
+        font-size: 12px;
+    }
+
+    .auth-eyebrow {
+        font-size: 9px;
+    }
+
+    .auth-form-panel .form-group {
+        margin-bottom: 16px;
+    }
+
+    .auth-form-panel input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    .auth-form-panel select,
+    .auth-form-panel textarea {
+        font-size: 12px;
+    }
+
+    .provider-section {
+        padding: 15px;
+    }
+
+    .account-type-grid {
+        gap: 9px;
+    }
+
+    .account-type-card {
+        min-height: 105px;
+        padding: 13px 8px;
+    }
+
+}
+
+/* -------------------------
+   26. RESPONSIVE - SMALL PHONES
+------------------------- */
+
+@media (max-width: 380px) {
+
+    .auth-page {
+        padding: 18px 10px 25px;
+    }
+
+    .auth-card {
+        padding: 23px 15px;
+    }
+
+    .auth-heading h1 {
+        font-size: 23px;
+    }
+
+    .account-type-card h4 {
+        font-size: 11px;
+    }
+
+    .account-type-card p {
+        font-size: 9px;
+    }
+
+    .auth-submit {
+        min-height: 46px;
+        font-size: 12px;
+    }
+
+}
+
+/* -------------------------
+   27. ACCESSIBILITY
+------------------------- */
+
+.auth-page button:focus-visible,
+.auth-page a:focus-visible,
+.auth-page input:focus-visible,
+.auth-page select:focus-visible,
+.auth-page textarea:focus-visible {
+    outline: 3px solid rgba(210, 18, 22, 0.22);
+    outline-offset: 2px;
+}
+
+/* -------------------------
+   28. REDUCED MOTION
+------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .auth-page *,
+    .auth-page *::before,
+    .auth-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+
+/* =========================================================
+   SERVORA CUSTOM REGISTRATION MODALS
+========================================================= */
+
+/* Hide both modals by default */
+.registration-modal {
+    display: none !important;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 99999;
+
+    width: 100%;
+    height: 100%;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(14, 26, 48, 0.65);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+/* Show modal only when JavaScript adds the show class */
+.registration-modal.show {
+    display: flex !important;
+}
+
+/* Modal dialog content */
+.registration-modal > div,
+.registration-modal .registration-modal-content,
+.registration-modal .modal-content {
+    position: relative;
+
+    width: 100%;
+    max-width: 440px;
+
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 32px 28px;
+
+    border: 1px solid rgba(14, 26, 48, 0.06);
+    border-radius: 16px;
+
+    background: #FFFFFF;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+
+    animation: servoraModalAppear .25s ease;
+}
+
+/* Modal heading */
+.registration-modal h2,
+.registration-modal h3,
+.registration-modal .modal-title {
+    margin-bottom: 12px;
+
+    color: #0E1A30;
+
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* Modal description */
+.registration-modal p {
+    color: #778092;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Close button */
+.registration-modal button {
+    cursor: pointer;
+}
+
+/* Login Now link */
+.registration-modal a {
+    color: #D21216;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.registration-modal a:hover {
+    color: #AC1014;
+    text-decoration: underline;
+}
+
+/* Modal animation */
+@keyframes servoraModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Mobile modal */
+@media (max-width: 480px) {
+    .registration-modal {
+        padding: 15px;
+    }
+
+    .registration-modal > div,
+    .registration-modal .registration-modal-content,
+    .registration-modal .modal-content {
+        padding: 25px 20px;
+    }
+
+    .registration-modal h2,
+    .registration-modal h3,
+    .registration-modal .modal-title {
+        font-size: 19px;
+    }
+}
+
+
+/* =========================================================
+   SERVORA AUTH PAGE — COMPACT RESPONSIVE LAYOUT
+   Keeps existing HTML and JavaScript functionality.
+========================================================= */
+
+/* Main page */
+.auth-page {
+    min-height: calc(100vh - 80px);
+    min-height: calc(100svh - 80px);
+    padding: 16px 20px;
+    align-items: center;
+}
+
+/* Wider desktop card */
+.auth-container {
+    width: 100%;
+    max-width: 960px;
+}
+
+.auth-card {
+    padding: 25px 30px;
+    border-radius: 16px;
+}
+
+/* Compact heading */
+.auth-heading {
+    margin-bottom: 17px;
+}
+
+.auth-eyebrow {
+    padding: 5px 12px;
+    margin-bottom: 8px;
+    font-size: 9px;
+}
+
+.auth-heading h1 {
+    margin-bottom: 5px;
+    font-size: clamp(23px, 2.5vw, 29px);
+}
+
+.auth-heading p {
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* Actual form field spacing */
+.auth-form-panel .auth-form-group {
+    min-width: 0;
+    margin-bottom: 11px;
+}
+
+.auth-form-panel label {
+    margin-bottom: 5px;
+    font-size: 11px;
+}
+
+.auth-form-panel input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.auth-form-panel select,
+.auth-form-panel textarea {
+    min-height: 39px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.auth-form-panel textarea {
+    min-height: 65px;
+}
+
+/* Account type cards */
+.account-type-grid {
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.account-type-option {
+    display: block;
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.account-type-card {
+    min-height: 72px;
+    padding: 9px;
+    gap: 3px;
+}
+
+.account-type-card > i {
+    color: #D21216;
+    font-size: 19px;
+}
+
+.account-type-card strong {
+    color: #0E1A30;
+    font-size: 12px;
+}
+
+.account-type-card small {
+    color: #778092;
+    font-size: 10px;
+}
+
+/* Correct selected-card styling.
+   The radio input is a sibling of the card, not inside it. */
+.account-type-option:has(input:checked) .account-type-card {
+    border-color: #D21216;
+    background: #FFF5F5;
+    box-shadow: 0 0 0 2px rgba(210, 18, 22, 0.07);
+}
+
+/* Compact sections */
+.form-section {
+    padding-top: 13px;
+    margin-top: 13px;
+}
+
+.form-section h3 {
+    margin-bottom: 4px;
+    color: #0E1A30;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.form-section .section-description {
+    margin-bottom: 10px;
+    color: #778092;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Personal information: two columns */
+#registerForm > .form-section:nth-of-type(2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 15px;
+    align-items: start;
+}
+
+#registerForm > .form-section:nth-of-type(2) > h3,
+#registerForm > .form-section:nth-of-type(2) > .section-description {
+    grid-column: 1 / -1;
+}
+
+/* Full-width name field */
+#registerForm > .form-section:nth-of-type(2) > .auth-form-group:first-of-type {
+    grid-column: 1 / -1;
+}
+
+/* Password section: two columns */
+.password-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 15px;
+    align-items: start;
+}
+
+.password-section > h3,
+.password-section > .section-description {
+    grid-column: 1 / -1;
+}
+
+/* Compact password requirements */
+.password-requirements {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 10px;
+    padding: 8px 10px;
+    margin-top: 7px;
+}
+
+.password-requirements .password-rule {
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.password-requirements .password-rule i {
+    margin-right: 3px;
+}
+
+/* Password and eye icon */
+.auth-form-panel .password-input-wrapper input {
+    padding-right: 40px;
+}
+
+.auth-form-panel .toggle-password {
+    right: 10px;
+    font-size: 13px;
+}
+
+/* Phone input */
+.phone-input-wrapper {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+}
+
+.phone-input-wrapper .phone-prefix {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 43px;
+    padding: 0 8px;
+    border: 1px solid #E6E8ED;
+    border-right: 0;
+    border-radius: 7px 0 0 7px;
+    background: #F1F2F4;
+    color: #0E1A30;
+    font-size: 12px;
+}
+
+.phone-input-wrapper input {
+    min-width: 0;
+    border-radius: 0 7px 7px 0 !important;
+}
+
+/* Provider section */
+.provider-section {
+    padding: 13px;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.provider-section > .form-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 13px;
+    align-items: start;
+}
+
+.provider-section > .form-section > h3,
+.provider-section > .form-section > .section-description,
+.provider-section > .form-section > .provider-note {
+    grid-column: 1 / -1;
+}
+
+.provider-section > .form-section > .auth-form-group {
+    min-width: 0;
+}
+
+.provider-section textarea {
+    min-height: 65px;
+}
+
+.provider-section .category-help {
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.provider-note {
+    margin-bottom: 10px;
+    padding: 9px 11px;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* Location selects */
+.auth-form-panel .select2-container--default .select2-selection--single {
+    height: 39px;
+}
+
+.auth-form-panel .select2-container--default .select2-selection--single
+.select2-selection__rendered {
+    padding-left: 11px;
+    font-size: 12px;
+    line-height: 37px;
+}
+
+.auth-form-panel .select2-container--default .select2-selection--single
+.select2-selection__arrow {
+    height: 37px;
+}
+
+/* Feedback and hints take only the space they need */
+.field-feedback:empty,
+.input-hint:empty {
+    display: none;
+}
+
+.auth-form-panel .field-feedback {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.auth-form-panel .field-feedback:empty {
+    display: none;
+}
+
+/* Submit buttons */
+.auth-submit {
+    min-height: 42px;
+    padding: 9px 15px;
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+/* Login form */
+#loginPanel {
+    max-width: 470px;
+    margin: 0 auto;
+}
+
+#loginPanel .auth-form-group {
+    margin-bottom: 13px;
+}
+
+#loginPanel .text-end {
+    margin-bottom: 10px !important;
+}
+
+/* Bottom links */
+.auth-switch {
+    margin-top: 13px;
+    font-size: 11px;
+}
+
+.auth-back {
+    padding-top: 12px;
+    margin-top: 13px;
+}
+
+/* Remove empty validation spacing */
+.auth-message:empty {
+    display: none !important;
+}
+
+/* =========================================================
+   LAPTOPS AND SMALL DESKTOP SCREENS
+========================================================= */
+
+@media (min-width: 769px) and (max-width: 1200px) {
+    .auth-container {
+        max-width: 900px;
+    }
+
+    .auth-card {
+        padding: 21px 25px;
+    }
+
+    .auth-page {
+        padding: 12px 16px;
+    }
+}
+
+/* Short desktop screens */
+@media (min-width: 769px) and (max-height: 800px) {
+    .auth-page {
+        align-items: flex-start;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .auth-card {
+        padding-top: 17px;
+        padding-bottom: 17px;
+    }
+
+    .auth-heading {
+        margin-bottom: 10px;
+    }
+
+    .form-section {
+        padding-top: 9px;
+        margin-top: 9px;
+    }
+
+    .auth-form-panel .auth-form-group {
+        margin-bottom: 8px;
+    }
+
+    .auth-switch,
+    .auth-back {
+        margin-top: 9px;
+    }
+}
+
+/* =========================================================
+   TABLETS
+========================================================= */
+
+@media (max-width: 768px) {
+    .auth-page {
+        min-height: auto;
+        padding: 24px 16px 30px;
+        align-items: flex-start;
+    }
+
+    .auth-container {
+        max-width: 620px;
+    }
+
+    .auth-card {
+        padding: 24px;
+    }
+
+    #registerForm > .form-section:nth-of-type(2),
+    .password-section,
+    .provider-section > .form-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 576px) {
+    .auth-page {
+        padding: 17px 11px 24px;
+    }
+
+    .auth-card {
+        padding: 21px 16px;
+        border-radius: 12px;
+    }
+
+    .auth-heading {
+        margin-bottom: 16px;
+    }
+
+    .auth-heading h1 {
+        font-size: 24px;
     }
 
     .account-type-grid {
@@ -1115,25 +2067,635 @@ include APP_ROOT . '/app/views/layouts/header.php';
     }
 
     .account-type-card {
-        padding: 11px 6px;
+        min-height: 76px;
+        padding: 8px 5px;
+    }
+
+    #registerForm > .form-section:nth-of-type(2),
+    .password-section,
+    .provider-section > .form-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #registerForm > .form-section:nth-of-type(2) > *,
+    .password-section > *,
+    .provider-section > .form-section > * {
+        grid-column: 1 !important;
+    }
+
+    .password-requirements {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .provider-section {
+        padding: 11px;
+    }
+
+    .auth-form-panel textarea {
+        min-height: 75px;
+    }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+    .auth-card {
+        padding: 18px 13px;
     }
 
     .account-type-card strong {
-        font-size: 12px;
+        font-size: 10px;
     }
 
-    .account-type-card small {
-        font-size: 10px;
+    .password-requirements {<div class="auth-container">
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   SERVORA AUTHENTICATION UI - FINAL OVERRIDE
+   ========================================= */
+
+:root {
+    --auth-red: #D32F2F;
+    --auth-red-hover: #B92323;
+    --auth-navy: #0E1A30;
+    --auth-muted: #718096;
+    --auth-border: #E2E8F0;
+    --auth-soft-red: #FFF5F4;
+}
+
+/* Page layout */
+.auth-page {
+    min-height: calc(100vh - 80px);
+    padding: 42px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background: #F4F2EE;
+}
+
+.auth-container {
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Different widths for login and registration */
+.auth-container--login {
+    max-width: 440px;
+}
+
+.auth-container--register {
+    max-width: 580px;
+}
+
+/* Main card */
+.auth-card {
+    width: 100%;
+    padding: 36px 38px;
+    background: #FFFFFF;
+    border: 1px solid var(--auth-border);
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(14, 26, 48, 0.055);
+}
+
+/* Heading */
+.auth-heading {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.auth-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    margin-bottom: 13px;
+    border-radius: 30px;
+    background: #FFF0EF;
+    color: var(--auth-red);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.auth-heading h1 {
+    margin: 0 0 9px;
+    color: var(--auth-navy);
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+}
+
+.auth-heading p {
+    max-width: 360px;
+    margin: 0 auto;
+    color: var(--auth-muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+/* Form sections */
+.form-section {
+    padding: 21px 0;
+    border-bottom: 1px solid #EDF0F3;
+}
+
+.form-section:first-child {
+    padding-top: 0;
+}
+
+.form-section h3 {
+    margin-bottom: 5px;
+    color: var(--auth-navy);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.section-description {
+    margin-bottom: 17px;
+    color: var(--auth-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Form fields */
+.auth-form-group {
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+.auth-form-group:last-child {
+    margin-bottom: 0;
+}
+
+.auth-form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--auth-navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#loginForm input,
+#registerForm input:not([type="radio"]),
+#registerForm select,
+#registerForm textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid var(--auth-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--auth-navy);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+#registerForm textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#loginForm input:focus,
+#registerForm input:focus,
+#registerForm select:focus,
+#registerForm textarea:focus {
+    border-color: var(--auth-red);
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, .10);
+}
+
+#loginForm input::placeholder,
+#registerForm input::placeholder,
+#registerForm textarea::placeholder {
+    color: #A0A9B5;
+}
+
+/* Login form spacing and button */
+#loginForm .auth-form-group {
+    margin-bottom: 19px;
+}
+
+#loginForm .text-end {
+    margin-top: -3px;
+    margin-bottom: 17px !important;
+}
+
+#loginForm .text-end a {
+    color: var(--auth-red) !important;
+    font-size: 12px !important;
+    font-weight: 700;
+}
+
+#loginForm .auth-submit {
+    width: 100%;
+}
+
+/* Account type cards */
+.account-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.account-type-option {
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Completely hide the native radio control */
+.account-type-option input[type="radio"] {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.account-type-card {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 15px 12px;
+    border: 1px solid var(--auth-border);
+    border-radius: 10px;
+    background: #FFFFFF;
+    text-align: center;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.account-type-card > i {
+    color: #64748B;
+    font-size: 21px;
+}
+
+.account-type-card strong {
+    color: var(--auth-navy);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.account-type-card small {
+    color: var(--auth-muted);
+    font-size: 11px;
+}
+
+/* Selected card */
+.account-type-option input:checked + .account-type-card {
+    border: 1.5px solid var(--auth-red);
+    background: var(--auth-soft-red);
+    box-shadow: 0 0 0 2px rgba(211, 47, 47, .06);
+}
+
+.account-type-option input:checked + .account-type-card > i,
+.account-type-option input:checked + .account-type-card strong {
+    color: var(--auth-red);
+}
+
+/* Selected checkmark */
+.account-type-option input:checked + .account-type-card::after {
+    content: "✓";
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 19px;
+    height: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--auth-red);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.account-type-option input:focus-visible + .account-type-card {
+    outline: 3px solid rgba(211, 47, 47, .18);
+    outline-offset: 2px;
+}
+
+/* Personal information: name full width, email and phone side by side */
+#registerForm > .form-section:nth-of-type(2) > .auth-form-group {
+    width: 100%;
+}
+
+#registerForm .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+#registerForm .form-row > .auth-form-group {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Joined +91 phone field */
+.phone-input-wrapper {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--auth-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.phone-input-wrapper:focus-within {
+    border-color: var(--auth-red);
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, .10);
+}
+
+.phone-prefix {
+    flex: 0 0 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--auth-border);
+    background: #F8FAFC;
+    color: var(--auth-navy);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.phone-input-wrapper input {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Password fields */
+.password-section {
+    border-bottom: 0;
+}
+
+.password-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.password-fields-grid > .auth-form-group {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Checklist now sits neatly beneath both password fields */
+.password-requirements {
+    box-sizing: border-box;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 13px 14px;
+    margin-top: 13px;
+    border: 1px solid #E9EDF2;
+    border-radius: 9px;
+    background: #F8FAFC;
+}
+
+.password-rule {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #7B8794;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.password-rule.valid {
+    color: #198754;
+}
+
+.password-rule.invalid {
+    color: #DC3545;
+}
+
+/* Password visibility button */
+.password-input-wrapper {
+    position: relative;
+    min-width: 0;
+}
+
+.password-input-wrapper input {
+    padding-right: 43px !important;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #7B8794;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    background: #F1F3F5;
+    color: var(--auth-red);
+}
+
+/* Provider section */
+.provider-note {
+    border-radius: 8px;
+}
+
+/* Select2 */
+#registerForm .select2-container {
+    width: 100% !important;
+}
+
+#registerForm .select2-container--default .select2-selection--single {
+    box-sizing: border-box;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--auth-border);
+    border-radius: 8px;
+}
+
+#registerForm .select2-container--default .select2-selection__rendered {
+    padding-left: 13px;
+    color: var(--auth-navy);
+    font-size: 13px;
+    line-height: normal;
+}
+
+#registerForm .select2-container--default .select2-selection__arrow {
+    height: 44px;
+}
+
+#registerForm .select2-container--default.select2-container--focus
+.select2-selection--single,
+#registerForm .select2-container--default.select2-container--open
+.select2-selection--single {
+    border-color: var(--auth-red);
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, .10);
+}
+
+/* Feedback */
+.field-feedback {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.field-feedback:empty {
+    display: none;
+}
+
+/* Submit buttons */
+.auth-submit {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 20px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--auth-red);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.auth-submit:hover {
+    background: var(--auth-red-hover);
+}
+
+.auth-submit:active {
+    transform: translateY(1px);
+}
+
+.auth-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+/* Links */
+.auth-switch {
+    margin-top: 21px;
+    font-size: 12px;
+}
+
+.auth-back {
+    margin-top: 20px;
+}
+
+/* Tablet */
+@media (max-width: 650px) {
+    .auth-page {
+        padding: 28px 15px;
+    }
+
+    .auth-container--login,
+    .auth-container--register {
+        max-width: 100%;
+    }
+
+    .auth-card {
+        padding: 30px 25px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 18px 12px;
+    }
+
+    .auth-card {
+        padding: 25px 18px;
+        border-radius: 12px;
+    }
+
+    .auth-heading {
+        margin-bottom: 24px;
+    }
+
+    .auth-heading h1 {
+        font-size: 24px;
+    }
+
+    .form-row,
+    .password-fields-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .password-fields-grid > .auth-form-group {
+        margin-bottom: 16px;
+    }
+
+    .account-type-grid {
+        gap: 9px;
+    }
+
+    .account-type-card {
+        min-height: 98px;
+        padding: 12px 7px;
     }
 
     .password-requirements {
         grid-template-columns: 1fr;
+        gap: 9px;
     }
 
     .category-help ul {
         columns: 1;
     }
 }
+
+@media (max-width: 350px) {
+    .auth-card {
+        padding: 22px 14px;
+    }
+
+    .account-type-card strong {
+        font-size: 12px;
+    }
+}
+
 </style>
 
 <script>
@@ -1376,52 +2938,52 @@ document.addEventListener('DOMContentLoaded', function () {
     // LOGIN / REGISTRATION PANEL SWITCHING
     // --------------------------------------------------
 
-    document.getElementById('showRegister').addEventListener(
-        'click',
-        function (event) {
+   // --------------------------------------------------
+// LOGIN / REGISTRATION PANEL SWITCHING
+// --------------------------------------------------
 
-            event.preventDefault();
+const showRegisterLink = document.getElementById('showRegister');
+const showLoginLink = document.getElementById('showLogin');
 
-            loginPanel.style.display = 'none';
-            registerPanel.style.display = 'block';
+// Show only the registration panel.
+showRegisterLink.addEventListener('click', function (event) {
+    event.preventDefault();
 
-            authHeading.textContent = 'Create your account';
+    loginPanel.hidden = true;
+    registerPanel.hidden = false;
 
-            authDescription.textContent =
-                'Create an account to get started with Servora.';
+    authHeading.textContent = 'Create your account';
 
-            hideMessage();
+    authDescription.textContent =
+        'Create an account to get started with Servora.';
 
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        }
-    );
+    hideMessage();
 
-    document.getElementById('showLogin').addEventListener(
-        'click',
-        function (event) {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
 
-            event.preventDefault();
+// Show only the login panel.
+showLoginLink.addEventListener('click', function (event) {
+    event.preventDefault();
 
-            registerPanel.style.display = 'none';
-            loginPanel.style.display = 'block';
+    registerPanel.hidden = true;
+    loginPanel.hidden = false;
 
-            authHeading.textContent = 'Welcome back';
+    authHeading.textContent = 'Welcome back';
 
-            authDescription.textContent =
-                'Sign in to manage your bookings, services and reviews.';
+    authDescription.textContent =
+        'Sign in to manage your bookings, services and reviews.';
 
-            hideMessage();
+    hideMessage();
 
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        }
-    );
-
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
     // --------------------------------------------------
     // SELECT2 INITIALIZATION
     // --------------------------------------------------
@@ -2868,33 +4430,32 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // --------------------------------------------------
-    // INITIAL SCREEN
-    // --------------------------------------------------
+   // --------------------------------------------------
+// INITIAL SCREEN
+// --------------------------------------------------
 
-    const initialTab = <?= json_encode($activeTab) ?>;
+const initialTab = <?= json_encode($activeTab) ?>;
 
-    if (initialTab === 'register') {
+if (initialTab === 'register') {
 
-        loginPanel.style.display = 'none';
-        registerPanel.style.display = 'block';
+    loginPanel.hidden = true;
+    registerPanel.hidden = false;
 
-        authHeading.textContent = 'Create your account';
+    authHeading.textContent = 'Create your account';
 
-        authDescription.textContent =
-            'Create an account to get started with Servora.';
+    authDescription.textContent =
+        'Create an account to get started with Servora.';
 
-    } else {
+} else {
 
-        registerPanel.style.display = 'none';
-        loginPanel.style.display = 'block';
+    registerPanel.hidden = true;
+    loginPanel.hidden = false;
 
-        authHeading.textContent = 'Welcome back';
+    authHeading.textContent = 'Welcome back';
 
-        authDescription.textContent =
-            'Sign in to manage your bookings, services and reviews.';
-    }
-
+    authDescription.textContent =
+        'Sign in to manage your bookings, services and reviews.';
+}
     // --------------------------------------------------
     // PASSWORD RESET SUCCESS MESSAGE
     // --------------------------------------------------

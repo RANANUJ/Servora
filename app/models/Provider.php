@@ -1,4 +1,3 @@
-
 <?php
 
 class Provider extends Model

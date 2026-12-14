@@ -1,4 +1,3 @@
-
 <?php
 
 class Booking extends Model

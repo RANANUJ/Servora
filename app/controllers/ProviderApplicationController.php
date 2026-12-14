@@ -1,4 +1,3 @@
-
 <?php
 
 class ProviderApplicationController extends Controller

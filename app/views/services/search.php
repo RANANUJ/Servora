@@ -1,4 +1,3 @@
-
 <?php require APP_ROOT . '/app/views/layouts/header.php'; ?>
 
 <?php

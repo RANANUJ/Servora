@@ -1,4 +1,3 @@
-
 <?php
 $isCustomerWorkspace = false;
 $workspaceUser = null;

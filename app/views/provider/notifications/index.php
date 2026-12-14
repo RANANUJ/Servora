@@ -1,4 +1,3 @@
-
 <?php
 
 $escape = function ($value) {

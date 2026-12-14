@@ -1,4 +1,3 @@
-
 <?php
 $serviceId = (int) ($service['id'] ?? 0);
 $currentMainCategoryId = (int) ($service['main_category_id'] ?? 0);

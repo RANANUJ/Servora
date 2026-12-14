@@ -1,4 +1,3 @@
-
 <?php
 $bookingWorkspaceUser = null;
 if (!empty($_SESSION['user_id'])) {

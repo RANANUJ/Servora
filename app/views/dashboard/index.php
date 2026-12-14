@@ -1,4 +1,3 @@
-
 <?php
 
 // Prepare customer data safely.

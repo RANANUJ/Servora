@@ -1,4 +1,3 @@
-
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
 <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/homepage-guest-services.css?v=8">

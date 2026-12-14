@@ -1,4 +1,3 @@
-
 <?php
 
 $appEnv = getenv('APP_ENV') ?: 'development';

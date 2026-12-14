@@ -1,4 +1,3 @@
-
 <?php
 
 $status = $provider['application_status'] ?? 'pending';

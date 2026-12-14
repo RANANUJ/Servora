@@ -1,4 +1,3 @@
-
 <?php include APP_ROOT . '/app/views/layouts/header.php'; ?>
 
 <section class="auth-section">

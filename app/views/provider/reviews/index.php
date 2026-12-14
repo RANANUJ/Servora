@@ -1,4 +1,3 @@
-
 <?php
 
 $averageRating = (float) ($ratingSummary['average_rating'] ?? 0);

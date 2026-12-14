@@ -1,4 +1,3 @@
-
 <?php
 $pageTitle = 'Provider Application Details';
 $activePage = 'applications';
