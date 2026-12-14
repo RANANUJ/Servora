@@ -3105,6 +3105,36 @@ body:has(.auth-page) footer {
     }
 }
 
+/* =========================================
+   FIX: PROVIDER BUSINESS FIELDS VISIBILITY
+   ========================================= */
+
+/* Hide provider fields only when the hidden
+   attribute is present. */
+#providerFields[hidden] {
+    display: none !important;
+}
+
+/* Show provider fields when Service Provider
+   is selected and JavaScript removes hidden. */
+#providerFields:not([hidden]) {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+/* Keep all business information sections visible. */
+#providerFields:not([hidden]) .form-section {
+    display: block !important;
+    visibility: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
 
 </style>
 <script>
