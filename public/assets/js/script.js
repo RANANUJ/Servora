@@ -1,15 +1,14 @@
-
 document.addEventListener('DOMContentLoaded', function () {
 
     /*
     |--------------------------------------------------------------------------
-    | IMPORTANT
+    | AUTHENTICATION HANDLERS
     |--------------------------------------------------------------------------
-    | Login and registration are handled inside:
+    | Registration and login are handled in:
     | app/views/auth/index.php
     |
-    | Do not add login or registration submit handlers here.
-    | This prevents duplicate POST requests.
+    | Do not add registration or login submit listeners here.
+    | This file is loaded globally across the website.
     |--------------------------------------------------------------------------
     */
 
