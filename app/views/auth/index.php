@@ -2469,6 +2469,643 @@ body {
     }
 }
 
+/* =========================================
+   SERVORA AUTH - FINAL LAYOUT FIX
+   Desktop: fixed left panel, scrollable form
+   Mobile: normal page scrolling
+   ========================================= */
+
+@media (min-width: 721px) {
+
+    html,
+    body {
+        margin: 0 !important;
+        min-height: 100%;
+        overflow-x: hidden !important;
+    }
+
+    .auth-page {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: 0 !important;
+        overflow: hidden;
+        align-items: stretch;
+    }
+
+    .auth-shell {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        grid-template-columns: 38% 62%;
+        overflow: hidden;
+    }
+
+    /* Left panel: stays fixed and never scrolls */
+    .auth-brand-panel {
+        position: relative !important;
+        top: auto !important;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .brand-content {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+
+    /* Right panel: scrolls independently */
+    .auth-main {
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        padding: 40px clamp(28px, 5vw, 65px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 550px;
+        height: auto;
+        min-height: 0;
+        margin: auto;
+        overflow: visible;
+    }
+
+    .auth-form-panel:not([hidden]) {
+        display: block;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    /* Hide auth footer/legal notice */
+    .auth-legal,
+    .auth-page footer,
+    .auth-shell footer {
+        display: none !important;
+    }
+}
+
+/* Mobile: allow normal scrolling */
+@media (max-width: 720px) {
+
+    html,
+    body {
+        height: auto !important;
+        min-height: 100%;
+        overflow-y: auto !important;
+    }
+
+    .auth-page,
+    .auth-shell {
+        height: auto !important;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible !important;
+    }
+
+    .auth-brand-panel,
+    .auth-main {
+        height: auto !important;
+        min-height: 0;
+        overflow: visible !important;
+    }
+
+    .auth-legal,
+    .auth-page footer,
+    .auth-shell footer {
+        display: none !important;
+    }
+}
+/* Permanently hide footer on login and registration pages */
+.auth-page footer,
+.auth-shell footer,
+.auth-main footer,
+.auth-legal,
+body:has(.auth-page) footer {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* =========================================
+   SERVORA AUTH - COMPLETE CARD HEIGHT FIX
+   Login + Registration
+   ========================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* DESKTOP LAYOUT */
+@media (min-width: 721px) {
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .auth-page {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0 !important;
+        margin: 0;
+        padding: 0 !important;
+        overflow: hidden !important;
+        align-items: stretch;
+    }
+
+    .auth-shell {
+        width: 100%;
+        height: 100%;
+        min-height: 0 !important;
+        max-width: none;
+        margin: 0;
+        grid-template-columns: 38% 62%;
+        overflow: hidden !important;
+        border: 0;
+        border-radius: 0;
+    }
+
+    /* LEFT NAVY PANEL */
+    .auth-brand-panel {
+        position: relative !important;
+        height: 100%;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        align-self: stretch;
+    }
+
+    /* RIGHT COLUMN - INDEPENDENT SCROLLING */
+    .auth-main {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start !important;
+
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0 !important;
+
+        padding: 42px clamp(28px, 5vw, 65px) 50px !important;
+
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #C8CBD1 transparent;
+    }
+
+    /* PROFESSIONAL SCROLLBAR */
+    .auth-main::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    .auth-main::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .auth-main::-webkit-scrollbar-thumb {
+        background: #C8CBD1;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+
+    .auth-main::-webkit-scrollbar-thumb:hover {
+        background: #9299A5;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+
+    /* CARD MUST GROW TO ITS CONTENT */
+    .auth-card {
+        display: block !important;
+
+        flex: 0 0 auto !important;
+        align-self: center;
+
+        width: 100%;
+        max-width: 550px;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        margin: auto !important;
+        padding: 0 0 24px !important;
+
+        overflow: visible !important;
+
+        background: #FFFFFF;
+    }
+
+    /* LOGIN AND REGISTRATION PANELS */
+    .auth-form-panel:not([hidden]) {
+        display: block !important;
+
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        overflow: visible !important;
+    }
+
+    #registerForm,
+    #loginForm {
+        display: block !important;
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* Keep every registration section in normal document flow */
+    #registerPanel .form-section,
+    #registerPanel .password-section,
+    #registerPanel .provider-section {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* Keep submit button completely visible */
+    #registerButton,
+    #loginButton {
+        position: relative;
+        display: flex !important;
+        width: 100%;
+        min-height: 48px;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+    }
+
+    /* Bottom links remain inside the card */
+    .auth-switch {
+        display: block;
+        margin-top: 23px;
+    }
+
+    .auth-bottom-link {
+        display: block;
+        margin-top: 24px;
+        padding-top: 19px;
+        padding-bottom: 5px;
+    }
+
+    /* Hide legal notice and global footer on auth pages */
+    .auth-legal,
+    body:has(.auth-page) footer {
+        display: none !important;
+    }
+}
+
+/* MOBILE AND TABLET LAYOUT */
+@media (max-width: 720px) {
+
+    html,
+    body {
+        width: 100%;
+        height: auto !important;
+        min-height: 100%;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    .auth-page {
+        height: auto !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        padding: 20px 12px !important;
+        overflow: visible !important;
+    }
+
+    .auth-shell {
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .auth-brand-panel {
+        display: none !important;
+    }
+
+    .auth-main {
+        display: block !important;
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 30px 28px 25px !important;
+        overflow: visible !important;
+    }
+
+    .auth-card {
+        display: block !important;
+        width: 100%;
+        max-width: 550px;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 auto !important;
+        padding-bottom: 20px !important;
+        overflow: visible !important;
+    }
+
+    .auth-form-panel:not([hidden]),
+    #registerForm,
+    #loginForm {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .auth-legal,
+    body:has(.auth-page) footer {
+        display: none !important;
+    }
+}
+
+
+/* =========================================
+   SERVORA AUTH - SPACIOUS WHITE FORM CARD
+   ========================================= */
+
+@media (min-width: 721px) {
+
+    /* Right column background and outer spacing */
+    .auth-main {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start !important;
+
+        width: 100%;
+        height: 100%;
+        min-height: 0 !important;
+
+        padding: 40px clamp(28px, 4vw, 55px) 48px !important;
+
+        background: #F4F2EE;
+
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #C8CBD1 transparent;
+    }
+
+    /* White card */
+    .auth-card {
+        display: block !important;
+        flex: 0 0 auto !important;
+
+        width: 100%;
+        max-width: 550px;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        margin: auto !important;
+        padding: 36px 38px 30px !important;
+
+        background: #FFFFFF !important;
+        border: 1px solid #E9E7E3;
+        border-radius: 16px;
+
+        box-shadow: 0 12px 35px rgba(14, 26, 48, 0.07);
+
+        overflow: visible !important;
+    }
+
+    /* Heading spacing */
+    .auth-heading {
+        margin-bottom: 28px !important;
+    }
+
+    /* Form panels */
+    .auth-form-panel:not([hidden]) {
+        display: block !important;
+        width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    #registerForm,
+    #loginForm {
+        width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* Consistent field spacing */
+    .auth-form-group {
+        margin-bottom: 20px !important;
+    }
+
+    .auth-form-group label {
+        margin-bottom: 9px !important;
+    }
+
+    /* Form sections */
+    .form-section {
+        padding-top: 24px !important;
+        padding-bottom: 24px !important;
+    }
+
+    .form-section:first-child {
+        padding-top: 0 !important;
+    }
+
+    .section-heading {
+        margin-bottom: 20px !important;
+    }
+
+    .form-row,
+    .password-fields-grid {
+        column-gap: 16px;
+    }
+
+    /* Password checklist */
+    .password-requirements {
+        margin-top: 5px;
+        padding: 15px !important;
+    }
+
+    /* Submit button */
+    .auth-submit {
+        min-height: 49px;
+        margin-top: 24px !important;
+        margin-bottom: 5px;
+    }
+
+    /* Links */
+    .auth-switch {
+        margin-top: 22px !important;
+    }
+
+    .auth-bottom-link {
+        margin-top: 25px !important;
+        padding-top: 20px !important;
+    }
+
+    /* Scrollbar */
+    .auth-main::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    .auth-main::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .auth-main::-webkit-scrollbar-thumb {
+        background: #C8CBD1;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+
+    /* Hide footer and legal notice */
+    .auth-legal,
+    body:has(.auth-page) footer {
+        display: none !important;
+    }
+}
+
+/* =========================================
+   MOBILE CARD SPACING
+   ========================================= */
+
+@media (max-width: 720px) {
+
+    .auth-page {
+        padding: 20px 14px !important;
+        background: #F4F2EE;
+    }
+
+    .auth-shell {
+        width: 100%;
+        height: auto !important;
+        overflow: visible !important;
+        border: 0;
+        border-radius: 16px;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .auth-main {
+        display: block !important;
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: transparent;
+    }
+
+    .auth-card {
+        display: block !important;
+        width: 100%;
+        max-width: 550px;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        margin: 0 auto !important;
+        padding: 24px 22px 25px !important;
+
+        background: #FFFFFF !important;
+        border: 1px solid #E9E7E3;
+        border-radius: 16px;
+
+        box-shadow: 0 10px 28px rgba(14, 26, 48, 0.06);
+
+        overflow: visible !important;
+    }
+
+    .auth-heading {
+        margin-bottom: 25px !important;
+    }
+
+    .auth-form-group {
+        margin-bottom: 18px !important;
+    }
+
+    .form-section {
+        padding-top: 21px !important;
+        padding-bottom: 21px !important;
+    }
+
+    .form-section:first-child {
+        padding-top: 0 !important;
+    }
+
+    .section-heading {
+        margin-bottom: 17px !important;
+    }
+
+    .auth-submit {
+        margin-top: 21px !important;
+    }
+
+    .auth-switch {
+        margin-top: 20px !important;
+    }
+
+    .auth-bottom-link {
+        margin-top: 22px !important;
+        padding-top: 18px !important;
+    }
+
+    .auth-legal,
+    body:has(.auth-page) footer {
+        display: none !important;
+    }
+}
+
+/* Small mobile screens */
+@media (max-width: 380px) {
+
+    .auth-page {
+        padding: 12px 9px !important;
+    }
+
+    .auth-card {
+        padding: 21px 16px 22px !important;
+    }
+}
+
+
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
