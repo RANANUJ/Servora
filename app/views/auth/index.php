@@ -463,61 +463,7 @@ include APP_ROOT . '/app/views/layouts/header.php';
 
     </div>
 </div>
-
 <style>
-:root {
-    --servora-red: #D21216;
-    --servora-red-dark: #A90F13;
-    --servora-navy: #0E1A30;
-    --servora-bg: #F4F2EE;
-    --servora-border: #E3E6EA;
-    --servora-muted: #77808D;
-}
-
-/* Page */
-.auth-page {
-    min-height: calc(100vh - 80px);
-    padding: 45px 18px;
-    background: var(--servora-bg);
-}
-
-.auth-container {
-    width: 100%;
-    max-width: 720px;
-    margin: 0 auto;
-}
-
-.auth-card {
-    padding: 38px 44px;
-    background: #fff;
-    border: 1px solid var(--servora-border);
-    border-radius: 14px;
-    box-shadow: 0 8px 30px rgba(14, 26, 48, .06);
-}
-
-/* Heading */
-.auth-heading {
-    margin-bottom: 30px;
-    text-align: center;
-}
-
-.auth-eyebrow {
-    display: inline-block;
-    margin-bottom: 9px;
-    color: var(--servora-red);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.auth-heading h1 {
-    margin: 0 0 9px;
-    color: var(--servora-navy);
-    font-size: 30px;
-    font-weight: 750;
-    letter-spacing: -.7px;
-}
-
 .auth-heading p {
     margin: 0;
     color: var(--servora-muted);
@@ -1098,7 +1044,6 @@ include APP_ROOT . '/app/views/layouts/header.php';
 .registration-error-content {
     border-top: 4px solid var(--servora-red);
 }
-
 .registration-error-icon {
     background: #FFF0EF;
     color: var(--servora-red);
@@ -1398,8 +1343,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const firstInvalid = Array.from(
             registerForm.querySelectorAll('.is-invalid')
         ).find(function (field) {
-
-            return field.type !== 'radio' &&
+                        return field.type !== 'radio' &&
                 field.getClientRects().length > 0 &&
                 !field.disabled;
         });
@@ -1698,8 +1642,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 districtSelect,
                 'Select a state first'
             );
-
-            resetLocationSelect(
+                        resetLocationSelect(
                 postOfficeSelect,
                 'Select a district first'
             );
@@ -2197,8 +2140,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!subcategories.length) {
-
-            categoryHelp.textContent =
+                        categoryHelp.textContent =
                 'No service examples are available for this category.';
 
             validateCategory();
@@ -2598,7 +2540,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const response = await fetch(appUrl + '/login', {
                 method: 'POST',
                 body: new FormData(loginForm),
-                credentials: 'same-origin',
+                                credentials: 'same-origin',
 
                 headers: {
                     'Accept': 'application/json'
