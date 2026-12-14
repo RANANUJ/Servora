@@ -5463,14 +5463,15 @@ a {
     }
 
     .servora-main-header .servora-header-actions {
-        margin-top: 15px;
-        flex-wrap: wrap;
+        margin-top: 0 !important;
+        flex-wrap: nowrap !important;
     }
 
     .servora-main-header .servora-header-search {
         max-width: 100%;
     }
 }
+
 
 /* Small mobile screens */
 @media (max-width: 575px) {
@@ -6035,4 +6036,132 @@ body {
 .servora-login-link:focus-visible {
     outline: 3px solid rgba(229, 57, 53, 0.30);
     outline-offset: 3px;
+}
+
+/* =========================================
+   SERVORA HEADER - CONSISTENT HEIGHT & ALIGNMENT
+   Same header dimensions across all pages
+========================================= */
+
+.servora-main-header {
+    width: 100% !important;
+    min-height: 76px !important;
+    height: 76px !important;
+    background: #ffffff !important;
+    position: relative;
+    z-index: 1000;
+}
+
+.servora-main-header .navbar {
+    height: 76px !important;
+    min-height: 76px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.servora-main-header .navbar > .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.servora-main-header .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.servora-main-header .navbar-collapse {
+    align-items: center;
+}
+
+.servora-main-header .servora-nav {
+    align-items: center;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.servora-main-header .servora-header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    flex-wrap: nowrap !important;
+    gap: 18px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    flex-shrink: 0;
+}
+
+.servora-main-header .servora-header-search {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    width: 250px;
+    max-width: 25vw;
+    margin: 0 !important;
+}
+
+.servora-main-header .servora-login-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 42px !important;
+    padding: 0 24px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+}
+
+/* Tablet navigation */
+@media (max-width: 1199px) {
+    .servora-main-header {
+        height: 76px !important;
+        min-height: 76px !important;
+    }
+
+    .servora-main-header .navbar {
+        height: 76px !important;
+        min-height: 76px !important;
+    }
+
+    .servora-main-header .navbar-collapse {
+        padding-top: 0;
+        padding-bottom: 12px;
+    }
+
+    .servora-main-header .servora-header-actions {
+        margin-top: 0 !important;
+        flex-wrap: nowrap !important;
+        gap: 12px !important;
+    }
+
+    .servora-main-header .servora-header-search {
+        width: 220px;
+        max-width: 45vw;
+    }
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+    .servora-main-header,
+    .servora-main-header .navbar {
+        height: 66px !important;
+        min-height: 66px !important;
+    }
+
+    .servora-main-header .navbar-collapse {
+        padding-top: 12px;
+    }
+
+    .servora-main-header .servora-header-actions {
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+    }
+
+    .servora-main-header .servora-header-search {
+        width: 100%;
+        max-width: 100%;
+    }
 }

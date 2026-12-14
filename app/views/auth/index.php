@@ -3135,6 +3135,75 @@ body:has(.auth-page) footer {
     overflow: visible !important;
 }
 
+/* AUTH PAGES - USE THE SAME HEADER AS HOMEPAGE */
+
+.servora-main-header {
+    position: relative !important;
+    z-index: 1000 !important;
+    display: block !important;
+    width: 100% !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+@media (min-width: 721px) {
+    .auth-page {
+        height: calc(100dvh - 76px) !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .auth-shell,
+    .auth-brand-panel,
+    .auth-main {
+        height: 100% !important;
+        min-height: 0 !important;
+    }
+}
+
+@media (max-width: 720px) {
+    .auth-page {
+        height: auto !important;
+        min-height: calc(100dvh - 66px) !important;
+        overflow: visible !important;
+    }
+
+    .auth-shell {
+        height: auto !important;
+    }
+}
+
+
+
+/* =========================================
+   AUTH PAGES - REMOVE EXTRA SPACE ABOVE HEADER
+========================================= */
+
+/* Keep the shared header flush with the top */
+body:has(.auth-page) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+body:has(.auth-page) .servora-main-header {
+    position: relative !important;
+    top: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    transform: none !important;
+}
+
+/* Remove unexpected spacing from navbar */
+body:has(.auth-page) .servora-main-header .navbar {
+    margin-top: 0 !important;
+}
+
+/* Auth content starts immediately below the header */
+body:has(.auth-page) .auth-page {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
 
 </style>
 <script>
