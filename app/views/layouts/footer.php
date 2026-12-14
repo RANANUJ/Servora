@@ -1,7 +1,21 @@
 
 <?php
+
+// Generate a version number for the custom JavaScript file.
+// This changes automatically whenever script.js is modified.
+
+$scriptFilePath = APP_ROOT . '/public/assets/js/script.js';
+
+clearstatcache(true, $scriptFilePath);
+
+$scriptVersion = is_file($scriptFilePath)
+    ? (string) filemtime($scriptFilePath)
+    : '1';
+
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
 $appBasePath = rtrim(parse_url(APP_URL, PHP_URL_PATH) ?: '', '/');
+
 $providerRoutePrefix = $appBasePath . '/provider/';
 
 $isProviderWorkspacePage =
@@ -108,10 +122,10 @@ if ($isProviderWorkspacePage) {
                 All rights reserved.
             </p>
 
-           <div>
-    <a href="<?= APP_URL ?>/privacy-policy">Privacy Policy</a>
-    <a href="<?= APP_URL ?>/terms">Terms of Service</a>
-</div>
+            <div>
+                <a href="<?= APP_URL ?>/privacy-policy">Privacy Policy</a>
+                <a href="<?= APP_URL ?>/terms">Terms of Service</a>
+            </div>
 
         </div>
 
@@ -127,10 +141,11 @@ if ($isProviderWorkspacePage) {
 <!-- BOOTSTRAP JAVASCRIPT -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- SERVORA CUSTOM JAVASCRIPT -->
-<script src="<?= APP_URL ?>/assets/js/script.js"></script>
+<!-- SERVORA CUSTOM JAVASCRIPT: AUTOMATIC CACHE VERSIONING -->
+<script src="<?= APP_URL ?>/assets/js/script.js?v=<?= htmlspecialchars($scriptVersion, ENT_QUOTES, 'UTF-8') ?>"></script>
 
 <!-- Bravos AI Chatbot Widget -->
 <script src="https://api.bravos-ai.com/widget/wgt_AU1V37mZD4kKdhT32y0kNQ.js"></script>
+
 </body>
 </html>
