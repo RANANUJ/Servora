@@ -202,11 +202,22 @@ register_shutdown_function(function (): void {
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 // Automatically load application classes.
+
+// Automatically load application classes.
 spl_autoload_register(function ($className) {
 
     $directories = [
         APP_ROOT . '/app/core/',
+
+        // Search newly organized controller folders first.
+        APP_ROOT . '/app/controllers/auth/',
+        APP_ROOT . '/app/controllers/customer/',
+        APP_ROOT . '/app/controllers/admin/',
+        APP_ROOT . '/app/controllers/provider/',
+
+        // Keep support for controllers not yet reorganized.
         APP_ROOT . '/app/controllers/',
+
         APP_ROOT . '/app/models/',
         APP_ROOT . '/app/middleware/'
     ];

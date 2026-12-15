@@ -36,12 +36,16 @@ $router->get('/contact', function () {
 });
 
 
+
+// ==========================================
+// AUTHENTICATION ROUTES
+// ==========================================
+
 // Login page
 $router->get('/login', function () {
     $controller = new AuthController();
     $controller->login();
 });
-
 
 // Registration page
 $router->get('/register', function () {
@@ -49,13 +53,11 @@ $router->get('/register', function () {
     $controller->register();
 });
 
-
 // Handle registration
 $router->post('/register', function () {
-    $controller = new AuthController();
+    $controller = new RegistrationController();
     $controller->registerSubmit();
 });
-
 
 // Handle login
 $router->post('/login', function () {
@@ -63,32 +65,33 @@ $router->post('/login', function () {
     $controller->loginSubmit();
 });
 
-
 // Password recovery
 $router->get('/forgot-password', function () {
-    $controller = new AuthController();
+    $controller = new PasswordController();
     $controller->forgotPassword();
 });
 
 $router->post('/forgot-password', function () {
-    $controller = new AuthController();
+    $controller = new PasswordController();
     $controller->forgotPasswordSubmit();
 });
 
 $router->get('/reset-password', function () {
-    $controller = new AuthController();
+    $controller = new PasswordController();
     $controller->resetPassword();
 });
 
 $router->post('/reset-password', function () {
-    $controller = new AuthController();
+    $controller = new PasswordController();
     $controller->resetPasswordSubmit();
 });
+
 // Verify customer or provider email address
 $router->get('/email/verify', function () {
-    $controller = new AuthController();
+    $controller = new EmailVerificationController();
     $controller->verifyEmail();
 });
+
 
 // Browse services
 $router->get('/services', function () {
@@ -145,6 +148,7 @@ $router->get('/google/oauth/success', function () {
 });
 
 
+
 /*
 |--------------------------------------------------------------------------
 | CUSTOMER DASHBOARD ROUTES
@@ -153,109 +157,82 @@ $router->get('/google/oauth/success', function () {
 
 // Customer dashboard
 $router->get('/dashboard', function () {
-    $controller = new DashboardController();
-    $controller->index();
+    (new DashboardController())->index();
 });
-
 
 // Customer bookings
 $router->get('/dashboard/bookings', function () {
-    $controller = new DashboardController();
-    $controller->myBookings();
+    (new DashboardController())->myBookings();
 });
-
 
 // Customer reviews
 $router->get('/dashboard/my-reviews', function () {
-    $controller = new DashboardController();
-    $controller->myReviews();
+    (new DashboardController())->myReviews();
 });
-
 
 // Customer notifications
 $router->get('/dashboard/notifications', function () {
-    $controller = new DashboardController();
-    $controller->notifications();
+    (new CustomerNotificationController())->notifications();
 });
-
 
 // Customer notification popup feed
 $router->get('/dashboard/notifications/feed', function () {
-    $controller = new DashboardController();
-    $controller->notificationFeed();
+    (new CustomerNotificationController())->notificationFeed();
 });
 
 // Delete one customer notification
 $router->post('/dashboard/notifications/delete', function () {
-    $controller = new DashboardController();
-    $controller->deleteNotification();
+    (new CustomerNotificationController())->deleteNotification();
 });
 
 // Delete all customer notifications
 $router->post('/dashboard/notifications/delete-all', function () {
-    $controller = new DashboardController();
-    $controller->deleteAllNotifications();
+    (new CustomerNotificationController())->deleteAllNotifications();
 });
-
 
 // Mark one notification as read
 $router->post('/dashboard/notifications/read', function () {
-    $controller = new DashboardController();
-    $controller->markNotificationRead();
+    (new CustomerNotificationController())->markNotificationRead();
 });
-
 
 // Mark all notifications as read
 $router->post('/dashboard/notifications/read-all', function () {
-    $controller = new DashboardController();
-    $controller->markAllNotificationsRead();
+    (new CustomerNotificationController())->markAllNotificationsRead();
 });
-
 
 // Customer profile page
 $router->get('/dashboard/profile', function () {
-    $controller = new DashboardController();
-    $controller->profile();
+    (new CustomerProfileController())->profile();
 });
-
 
 // Update customer profile
 $router->post('/dashboard/profile/update', function () {
-    $controller = new DashboardController();
-    $controller->updateProfile();
+    (new CustomerProfileController())->updateProfile();
 });
-
 
 // Upload or change customer profile photo
 $router->post('/dashboard/profile/upload-image', function () {
-    $controller = new DashboardController();
-    $controller->uploadProfileImage();
+    (new CustomerProfileController())->uploadProfileImage();
 });
 
 // Delete customer profile photo
 $router->post('/dashboard/profile/delete-image', function () {
-    $controller = new DashboardController();
-    $controller->deleteProfileImage();
+    (new CustomerProfileController())->deleteProfileImage();
 });
 
 // Customer account settings
 $router->get('/dashboard/settings', function () {
-    $controller = new DashboardController();
-    $controller->accountSettings();
+    (new CustomerAccountController())->accountSettings();
 });
-
 
 // Update customer password
 $router->post('/dashboard/settings/password', function () {
-    $controller = new DashboardController();
-    $controller->updatePassword();
+    (new CustomerAccountController())->updatePassword();
 });
-
 
 // Customer help and support
 $router->get('/dashboard/help', function () {
-    $controller = new DashboardController();
-    $controller->helpSupport();
+    (new CustomerAccountController())->helpSupport();
 });
 
 
