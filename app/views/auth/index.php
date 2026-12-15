@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -16,8 +16,7 @@ $activeTab = $activeTab ?? 'login';
 if (!in_array($activeTab, ['login', 'register'], true)) {
     $activeTab = 'login';
 }
-
-include APP_ROOT . '/app/views/layouts/header.php';
+ include __DIR__ . '/../layouts/header.php';
 
 ?>
 
