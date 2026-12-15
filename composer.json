@@ -1,6 +1,5 @@
 {
     "require": {
-        "phpmailer/phpmailer": "^7.5",
         "minishlink/web-push": "11.0"
     },
     "config": {
