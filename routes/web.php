@@ -487,13 +487,21 @@ $router->post('/provider/profile/photo/delete', function () {
     $controller->deleteBusinessImage();
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN DASHBOARD ROUTES
 |--------------------------------------------------------------------------
 */
 
+// Initialize admin controllers.
 $adminController = new AdminController();
+$adminUserController = new AdminUserController();
+$adminCatalogController = new AdminCatalogController();
+$adminBookingController = new AdminBookingController();
+$adminNotificationController = new AdminNotificationController();
+$adminReportController = new AdminReportController();
+$adminSettingsController = new AdminSettingsController();
 
 
 // Admin dashboard
@@ -525,131 +533,153 @@ $router->post(
 );
 
 
-
-
 // Admin user management
-$router->get('/admin/users', [$adminController, 'users']);
+$router->get(
+    '/admin/users',
+    [$adminUserController, 'users']
+);
 
 $router->post(
     '/admin/users/update-status',
-    [$adminController, 'updateUserStatus']
+    [$adminUserController, 'updateUserStatus']
 );
 
 
 // Admin provider management
-$router->get('/admin/providers', [$adminController, 'providers']);
+$router->get(
+    '/admin/providers',
+    [$adminUserController, 'providers']
+);
 
 $router->post(
     '/admin/providers/update-status',
-    [$adminController, 'updateProviderStatus']
+    [$adminUserController, 'updateProviderStatus']
 );
 
 
 // Admin category management
-$router->get('/admin/categories', [$adminController, 'categories']);
+$router->get(
+    '/admin/categories',
+    [$adminCatalogController, 'categories']
+);
 
 $router->post(
     '/admin/categories/save',
-    [$adminController, 'saveCategory']
+    [$adminCatalogController, 'saveCategory']
 );
 
 $router->post(
     '/admin/categories/update-status',
-    [$adminController, 'updateCategoryStatus']
+    [$adminCatalogController, 'updateCategoryStatus']
 );
 
 
 // Admin service management
-$router->get('/admin/services', [$adminController, 'services']);
+$router->get(
+    '/admin/services',
+    [$adminCatalogController, 'services']
+);
 
 $router->post(
     '/admin/services/update-status',
-    [$adminController, 'updateServiceStatus']
+    [$adminCatalogController, 'updateServiceStatus']
 );
 
 
 // Admin booking management
-$router->get('/admin/bookings', [$adminController, 'bookings']);
+$router->get(
+    '/admin/bookings',
+    [$adminBookingController, 'bookings']
+);
 
 $router->post(
     '/admin/bookings/update-status',
-    [$adminController, 'updateBookingStatus']
+    [$adminBookingController, 'updateBookingStatus']
 );
 
 
 // Admin review management
-$router->get('/admin/reviews', [$adminController, 'reviews']);
+$router->get(
+    '/admin/reviews',
+    [$adminBookingController, 'reviews']
+);
 
 $router->post(
     '/admin/reviews/update-status',
-    [$adminController, 'updateReviewStatus']
+    [$adminBookingController, 'updateReviewStatus']
 );
 
 
 // Admin contact messages
-$router->get('/admin/messages', [$adminController, 'messages']);
+$router->get(
+    '/admin/messages',
+    [$adminReportController, 'messages']
+);
 
 $router->post(
     '/admin/messages/update-status',
-    [$adminController, 'updateMessageStatus']
+    [$adminReportController, 'updateMessageStatus']
 );
 
 
 // Admin reports
-$router->get('/admin/reports', [$adminController, 'reports']);
+$router->get(
+    '/admin/reports',
+    [$adminReportController, 'reports']
+);
 
 
 // Admin notifications
 
-// Admin notification popup
+// Notification popup feed
 $router->get(
     '/admin/notifications/feed',
-    [$adminController, 'notificationFeed']
+    [$adminNotificationController, 'notificationFeed']
 );
 
 $router->post(
     '/admin/notifications/popup/read',
-    [$adminController, 'notificationMarkReadAjax']
+    [$adminNotificationController, 'notificationMarkReadAjax']
 );
 
 $router->post(
     '/admin/notifications/popup/delete',
-    [$adminController, 'notificationDeleteAjax']
+    [$adminNotificationController, 'notificationDeleteAjax']
 );
 
-// Existing notifications page (will be retired after popup integration)
+// Full notifications page
 $router->get(
     '/admin/notifications',
-    [$adminController, 'notifications']
+    [$adminNotificationController, 'notifications']
 );
 
 
-
 // Admin settings
-
-// Admin settings
-$router->get('/admin/settings', [$adminController, 'settings']);
+$router->get(
+    '/admin/settings',
+    [$adminSettingsController, 'settings']
+);
 
 $router->post(
     '/admin/settings/profile',
-    [$adminController, 'updateAdminProfile']
+    [$adminSettingsController, 'updateAdminProfile']
 );
 
 $router->post(
     '/admin/settings/password',
-    [$adminController, 'updateAdminPassword']
+    [$adminSettingsController, 'updateAdminPassword']
 );
 
 // Upload or replace admin profile photo
 $router->post(
     '/admin/settings/profile/upload-image',
-    [$adminController, 'uploadAdminProfileImage']
+    [$adminSettingsController, 'uploadAdminProfileImage']
 );
 
 // Delete admin profile photo
 $router->post(
     '/admin/settings/profile/delete-image',
-    [$adminController, 'deleteAdminProfileImage']
+    [$adminSettingsController, 'deleteAdminProfileImage']
 );
 
 
