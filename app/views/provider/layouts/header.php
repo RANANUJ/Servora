@@ -1,3 +1,4 @@
+
 <?php
 
 $activePage = $activePage ?? 'dashboard';
@@ -5,29 +6,64 @@ $activePage = $activePage ?? 'dashboard';
 $providerName = $_SESSION['user_name'] ?? 'Provider';
 $providerInitial = strtoupper(substr(trim($providerName), 0, 1));
 
-// Load the business photo for the currently signed-in provider.
+// Load provider business and personal profile photos.
 $providerHeaderRecord = null;
+$providerUserRecord = null;
+
 $providerBusinessImageUrl = null;
+$providerPersonalImageUrl = null;
+$providerHeaderImageUrl = null;
 
 if (!empty($_SESSION['user_id'])) {
-    $providerHeaderModel = new Provider();
-    $providerHeaderRecord = $providerHeaderModel->findByUserId($_SESSION['user_id']);
 
+    // Load provider business profile.
+    $providerHeaderModel = new Provider();
+
+    $providerHeaderRecord = $providerHeaderModel->findByUserId(
+        $_SESSION['user_id']
+    );
+
+    // Load user's personal profile photo.
+    $userHeaderModel = new User();
+
+    $providerUserRecord = $userHeaderModel->findById(
+        $_SESSION['user_id']
+    );
+
+    // Business photo URL.
     if (!empty($providerHeaderRecord['business_image'])) {
+
         $providerBusinessImageUrl = APP_URL . '/' . ltrim(
             $providerHeaderRecord['business_image'],
             '/'
         );
     }
+
+    // Personal profile photo URL.
+    if (!empty($providerUserRecord['profile_image'])) {
+
+        $providerPersonalImageUrl = APP_URL . '/' . ltrim(
+            $providerUserRecord['profile_image'],
+            '/'
+        );
+    }
+
+    // Avatar priority: business photo, personal photo.
+    $providerHeaderImageUrl = $providerBusinessImageUrl
+        ?: $providerPersonalImageUrl;
 }
 
+// Provider profile CSRF token.
 $providerHeaderCsrfToken = $_SESSION['provider_profile_csrf_token'] ?? '';
 
 if ($providerHeaderCsrfToken === '') {
+
     $_SESSION['provider_profile_csrf_token'] = bin2hex(random_bytes(32));
+
     $providerHeaderCsrfToken = $_SESSION['provider_profile_csrf_token'];
 }
 
+// Provider sidebar navigation.
 $navigation = [
     [
         'title' => 'MAIN MENU',
@@ -360,15 +396,15 @@ $navigation = [
 
                         <span class="topbar-avatar">
 
-                            <?php if ($providerBusinessImageUrl): ?>
+                            <?php if ($providerHeaderImageUrl): ?>
 
                                 <img
                                     src="<?= htmlspecialchars(
-                                        $providerBusinessImageUrl,
+                                        $providerHeaderImageUrl,
                                         ENT_QUOTES,
                                         'UTF-8'
                                     ) ?>"
-                                    alt="Business profile photo"
+                                    alt="Provider profile photo"
                                 >
 
                             <?php else: ?>

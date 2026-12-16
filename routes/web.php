@@ -270,54 +270,43 @@ $router->post('/booking/review', function () {
 });
 
 
+
+/*
+|--------------------------------------------------------------------------
+| PROVIDER SUBCATEGORIES
+|--------------------------------------------------------------------------
+*/
+
+// Fetch provider service subcategories using AJAX.
+$router->get('/provider/subcategories', function () {
+    (new ProviderServiceController())->providerSubcategories();
+});
+
+
 /*
 |--------------------------------------------------------------------------
 | PROVIDER APPLICATION ROUTES
 |--------------------------------------------------------------------------
 */
 
-
-// Fetch provider subcategories using AJAX
-// Fetch provider service subcategories using AJAX
-$router->get('/provider/subcategories', function () {
-    $controller = new ProviderController();
-    $controller->providerSubcategories();
-});
-
-
-// Display provider application status
+// Display provider application status.
 $router->get(
     '/provider/application/status',
     [new ProviderApplicationController(), 'status']
 );
 
-
-// Display rejected application edit form
+// Display rejected application edit form.
 $router->get(
     '/provider/application/edit',
     [new ProviderApplicationController(), 'edit']
 );
 
-
-// Save and resubmit rejected application
+// Save and resubmit rejected application.
 $router->post(
     '/provider/application/resubmit',
     [new ProviderApplicationController(), 'update']
 );
-$router->get('/provider/notifications/open', function () {
-    $controller = new ProviderController();
-    $controller->openNotification();
-});
 
-$router->post('/provider/notifications/mark-read', function () {
-    $controller = new ProviderController();
-    $controller->markNotificationRead();
-});
-
-$router->post('/provider/notifications/delete', function () {
-    $controller = new ProviderController();
-    $controller->deleteNotification();
-});
 
 /*
 |--------------------------------------------------------------------------
@@ -325,55 +314,73 @@ $router->post('/provider/notifications/delete', function () {
 |--------------------------------------------------------------------------
 */
 
-// Provider dashboard
+// Provider dashboard.
 $router->get('/provider/dashboard', function () {
-    $controller = new ProviderController();
-    $controller->dashboard();
+    (new ProviderDashboardController())->dashboard();
 });
 
-
-// Provider bookings
+// Provider bookings.
 $router->get('/provider/bookings', function () {
-    $controller = new ProviderController();
-    $controller->bookings();
+    (new ProviderBookingController())->bookings();
 });
 
-
-// Provider booking details
+// Provider booking details.
 $router->get('/provider/bookings/details', function () {
-    $controller = new ProviderController();
-    $controller->bookingDetails();
+    (new ProviderBookingController())->bookingDetails();
 });
 
-
-// Update provider booking status
+// Update provider booking status.
 $router->post('/provider/bookings/update-status', function () {
-    $controller = new ProviderController();
-    $controller->updateBookingStatus();
+    (new ProviderBookingController())->updateBookingStatus();
 });
 
-
-// Provider reviews
+// Provider reviews.
 $router->get('/provider/reviews', function () {
-    $controller = new ProviderController();
-    $controller->reviews();
+    (new ProviderReviewController())->reviews();
 });
 
 
-// Provider notification popup feed
+/*
+|--------------------------------------------------------------------------
+| PROVIDER NOTIFICATION ROUTES
+|--------------------------------------------------------------------------
+*/
+
+// Provider notification page.
+$router->get('/provider/notifications', function () {
+    (new ProviderNotificationController())->notifications();
+});
+
+// Open a provider notification.
+$router->get('/provider/notifications/open', function () {
+    (new ProviderNotificationController())->openNotification();
+});
+
+// Mark provider notification as read.
+$router->post('/provider/notifications/mark-read', function () {
+    (new ProviderNotificationController())->markNotificationRead();
+});
+
+// Delete provider notification.
+$router->post('/provider/notifications/delete', function () {
+    (new ProviderNotificationController())->deleteNotification();
+});
+
+// Provider notification popup feed.
 $router->get('/provider/notifications/feed', function () {
-    (new ProviderController())->notificationFeed();
+    (new ProviderNotificationAjaxController())->notificationFeed();
 });
 
-// Mark provider notification as read using AJAX
+// Mark provider popup notification as read.
 $router->post('/provider/notifications/popup/read', function () {
-    (new ProviderController())->notificationMarkReadAjax();
+    (new ProviderNotificationAjaxController())->notificationMarkReadAjax();
 });
 
-// Delete provider notification using AJAX
+// Delete provider popup notification.
 $router->post('/provider/notifications/popup/delete', function () {
-    (new ProviderController())->notificationDeleteAjax();
+    (new ProviderNotificationAjaxController())->notificationDeleteAjax();
 });
+
 
 /*
 |--------------------------------------------------------------------------
@@ -381,52 +388,39 @@ $router->post('/provider/notifications/popup/delete', function () {
 |--------------------------------------------------------------------------
 */
 
-// Provider services
+// Provider services.
 $router->get('/provider/services', function () {
-    $controller = new ProviderController();
-    $controller->services();
+    (new ProviderServiceController())->services();
 });
 
-
-// Create service page
+// Create service page.
 $router->get('/provider/services/create', function () {
-    $controller = new ProviderController();
-    $controller->createService();
+    (new ProviderServiceController())->createService();
 });
 
-
-// Save new service
+// Save new service.
 $router->post('/provider/services/store', function () {
-    $controller = new ProviderController();
-    $controller->storeService();
+    (new ProviderServiceController())->storeService();
 });
 
-
-// Edit existing service
+// Edit existing service.
 $router->get('/provider/services/edit', function () {
-    $controller = new ProviderController();
-    $controller->editService();
+    (new ProviderServiceEditController())->editService();
 });
 
-
-// Update existing service
+// Update existing service.
 $router->post('/provider/services/update', function () {
-    $controller = new ProviderController();
-    $controller->updateService();
+    (new ProviderServiceEditController())->updateService();
 });
 
-
-// Activate or pause service
+// Activate or pause service.
 $router->post('/provider/services/toggle-status', function () {
-    $controller = new ProviderController();
-    $controller->toggleServiceStatus();
+    (new ProviderServiceManagementController())->toggleServiceStatus();
 });
 
-
-// Delete service
+// Delete service.
 $router->post('/provider/services/delete', function () {
-    $controller = new ProviderController();
-    $controller->deleteService();
+    (new ProviderServiceManagementController())->deleteService();
 });
 
 
@@ -436,55 +430,34 @@ $router->post('/provider/services/delete', function () {
 |--------------------------------------------------------------------------
 */
 
-// Edit provider business profile
+// Edit provider business profile.
 $router->get('/provider/profile/edit', function () {
-    $controller = new ProviderController();
-    $controller->editProfile();
+    (new ProviderProfileController())->editProfile();
 });
 
-
-// Update provider business profile
+// Update provider business profile.
 $router->post('/provider/profile/update', function () {
-    $controller = new ProviderController();
-    $controller->updateProfile();
+    (new ProviderProfileController())->updateProfile();
 });
 
-
-// Deactivate provider account
+// Deactivate provider account.
 $router->post('/provider/account/deactivate', function () {
-    $controller = new ProviderController();
-    $controller->deactivateAccount();
+    (new ProviderAccountController())->deactivateAccount();
 });
 
-
-// Reactivate provider account
+// Reactivate provider account.
 $router->post('/provider/account/reactivate', function () {
-    $controller = new ProviderController();
-    $controller->reactivateAccount();
+    (new ProviderAccountController())->reactivateAccount();
 });
 
-// Provider notifications
-$router->get('/provider/notifications', function () {
-    $controller = new ProviderController();
-    $controller->notifications();
-});
-
-// Update provider business profile
-$router->post('/provider/profile/update', function () {
-    $controller = new ProviderController();
-    $controller->updateProfile();
-});
-
-// Upload or replace business profile photo
+// Upload or replace business profile photo.
 $router->post('/provider/profile/photo/upload', function () {
-    $controller = new ProviderController();
-    $controller->uploadBusinessImage();
+    (new ProviderProfileImageController())->uploadBusinessImage();
 });
 
-// Delete business profile photo
+// Delete business profile photo.
 $router->post('/provider/profile/photo/delete', function () {
-    $controller = new ProviderController();
-    $controller->deleteBusinessImage();
+    (new ProviderProfileImageController())->deleteBusinessImage();
 });
 
 
